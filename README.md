@@ -2,7 +2,7 @@
 
 A Chinese vocabulary app for spaced-repetition flashcards and dictation (听写) practice. Import your word list, hear each word read aloud, and write it from memory.
 
-It runs entirely in your browser as a single HTML file, with no account, no server, and no install.
+It runs entirely in your browser from one HTML file plus a `data/` folder for story cards, with no account, no server, and no install.
 
 ## Features
 
@@ -28,6 +28,20 @@ Pick a session size of 5, 10, 20, or all of the available words. When a session 
 **Reading** shows your textbook passages with pinyin above each character. Tap any word to hear it and see its meaning, along with any matching words in your deck. Words from your deck are underlined, and the deck words in each lesson are listed at the top. Play a single line or the whole lesson aloud, and turn the pinyin or underlining off. Tap a word that isn't in your deck and its dictionary definition appears (the dictionary downloads once, about 4 MB, then works offline). **Edit text** fixes wrong or missing characters and works out the pinyin again. Passages come from passage files or lesson packs (see below). **Remove passage** takes the open passage out of the deck (tap twice to confirm, then **Undo** if you change your mind).
 
 **Decks** lets you find a deck's readings in your textbook PDF, import word lists from CSV, Excel, or lesson packs (with **Undo** right after adding to a deck), switch between decks, mark words mastered, set a daily limit for new words in Spaced review, pick the voice that reads words aloud under **Voice** (with a **Test** button), choose a light, dark, or system theme under **Appearance**, and back up or restore your progress.
+
+**Câu chuyện chữ (story cards)** help you remember how to write a character from its parts. A bottom sheet with three layers:
+
+1. The big character, its pinyin, and the Hán Việt reading with the Vietnamese meaning, e.g. `GIA · nhà`.
+2. Tap it: the character drawn with each part in its own colour, the part names (marked **nghĩa** for the meaning part or **âm** for the sound part), a one-line hook, the story, and Vietnamese words that share the character (hoàng gia 皇家, chuyên gia 专家). The story is labelled **nguồn gốc** when it follows the character's real etymology and **mẹo nhớ** when it's only a memory trick. False friends get a ⚠️ note.
+3. Tap a part: other characters in your decks with that part, and a **cùng âm Hán Việt** row of characters in your decks with the same Hán Việt reading.
+
+Characters with no data say "chưa có câu chuyện". Where it appears:
+
+- **Review:** a **Câu chuyện chữ** button on the back of each flashcard.
+- **Reading:** the same button in the word panel.
+- **Quiz:** a **Câu chuyện chữ** button with each answer, and a **Gợi ý cách viết** hint that shows only each character's hook, never the character. A wrong answer opens the story card for the characters you missed before you move on. In paper mode it opens when you tap **I missed it**, and closing it goes to the next word. Turn this off under **Decks → Story cards**.
+- **Same sound, which character?** When your decks have three or more characters with the same Hán Việt reading, each new quiz adds one question like "vị giác: which one is vị?" with 未 / 位 / 味 / 胃 as choices.
+- **Importing:** a word list lists any characters that aren't in `data/characters.json`. Choose **Continue without them** to import anyway. **Decks → Story cards** shows how many characters in the current deck have a card.
 
 ## Importing words
 
@@ -139,7 +153,8 @@ After that, intervals adapt to how each word goes. **Again** also brings the wor
 | `M` | Mark as mastered | |
 | `R` | Replay audio (after flipping) | Replay audio |
 | `Enter` | Start or continue a session | Check answer, then next word |
-| `Esc` | Close stroke order | Leave the answer box, or close stroke order |
+| `Esc` | Close stroke order or the story card | Leave the answer box, or close stroke order or the story card |
+| `1`–`4` | | Pick an answer (same-sound question) |
 
 ## Requirements
 
@@ -155,9 +170,9 @@ Because of that, progress doesn't sync between devices automatically. To move it
 
 ## Running it yourself
 
-The whole app is one file, `index.html`.
+The app is `index.html` plus the `data/` folder for story cards.
 
-- **Locally:** Download it and open it in your browser.
+- **Locally:** Download both and open `index.html` in your browser. Browsers block a page opened straight from a file from reading `data/`, so story cards say "chưa có câu chuyện" that way. Serve the folder instead, for example with `python3 -m http.server`, then open http://localhost:8000.
 - **On GitHub Pages:** Fork or copy this repository, then go to **Settings → Pages** and deploy from the `main` branch, `/ (root)` folder.
 
 ## Credits
@@ -167,5 +182,11 @@ The whole app is one file, `index.html`.
 - Pinyin for imported and scanned passages: [pinyin-pro](https://github.com/zh-lx/pinyin-pro).
 - Reading textbook PDFs: [PDF.js](https://mozilla.github.io/pdf.js/).
 - Dictionary: [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) (CC BY-SA 4.0), via [cedict-json](https://github.com/matt-tingen/cedict-json).
+- Story card data (`data/`), the same files as in the chinese-notebook app, built by its `tools/build_story.py`:
+  - `characters.json`: one entry per character, with `pinyin`, `hanViet`, `meaning_vi`, `parts` (`char`, `name_vi`, `role`), `hook_vi`, `story_vi`, `storyType` (`origin` or `mnemonic`), `vietWords`, `falseFriend_vi`, and `needsReview: true` when the reading, meaning or parts couldn't be taken from the sources.
+  - `parts.json`: one fixed colour per part.
+  - `strokes/NN.json`: stroke shapes, each tagged with its part.
+  - Sources: parts, roles, etymology type and stroke shapes from [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) (dictionary LGPL-3.0; stroke graphics from the Arphic PL fonts, Arphic Public License). Hán Việt readings come from [hanviet-pinyin-wordlist](https://github.com/ph0ngp/hanviet-pinyin-wordlist) by Phong Phan (MIT) and the Unicode [Unihan](https://www.unicode.org/charts/unihan.html) database (Unicode License). Vietnamese meanings and words come from [CVDICT](https://github.com/ph0ngp/CVDICT) (CC BY-SA 4.0).
+  - Licence texts are in `data/LICENSES/`.
 - Stroke order: [Hanzi Writer](https://hanziwriter.org/), with stroke data from [Make Me a Hanzi](https://github.com/skishore/makemeahanzi).
 - Fonts: Figtree and Noto Serif SC from Google Fonts.

@@ -244,6 +244,59 @@ main.has-sheet{padding-bottom:48vh}
   .rate .mst{grid-column:1/-1}
   .brand span{display:none}
 }
+/* story cards */
+.story-back{position:fixed;inset:0;z-index:24;background:rgba(0,0,0,.28)}
+.story{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--surface);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.18);padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:86vh;overflow:auto;overscroll-behavior:contain}
+.st-in{max-width:640px;margin:0 auto}
+.st-top{display:flex;align-items:center;gap:8px;min-height:28px}
+.st-eye{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.st-miss{color:var(--grid)}
+.st-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.st-tabs button{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:2px 12px;font-size:22px;color:var(--ink)}
+.st-tabs button.on{border-color:var(--jade);background:var(--jade-soft)}
+.st-l1{display:flex;align-items:center;gap:18px;width:100%;text-align:left;background:none;border:0;padding:4px 0 10px;color:var(--ink);font:inherit}
+.st-big{font-size:68px;line-height:1}
+.st-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.st-py{color:var(--jade);font-weight:700;font-size:20px}
+.st-hv{font-weight:700;font-size:17px;letter-spacing:.02em}
+.st-empty{margin-top:8px;padding:14px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center}
+.st-l2{border-top:1px solid var(--line);padding-top:12px}
+.st-art{display:flex;gap:14px;align-items:flex-start}
+.st-glyphbox{flex:none;width:124px;height:124px;display:grid;place-items:center;border:2px solid var(--grid-soft);border-radius:12px;background:var(--surface-2);color:var(--ink)}
+.st-glyph{width:108px;height:108px}
+.st-glyphbox .st-big{font-size:84px}
+.st-parts{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.st-part{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:10px;background:var(--surface);padding:5px 10px;color:var(--ink);font:inherit}
+.st-part.on{background:var(--surface-2);box-shadow:0 0 0 1px var(--pc)}
+.st-pc{color:var(--pc);font-size:24px;font-weight:700;line-height:1.1}
+.st-pn{flex:1;font-size:14px;min-width:0}
+.st-role{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 7px}
+.st-hook{margin:14px 0 4px;font-size:18px;line-height:1.35}
+.st-story{margin:4px 0 0;line-height:1.55}
+.st-tag{display:inline-block;margin-right:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border-radius:999px;padding:0 8px;vertical-align:2px}
+.st-tag.origin{color:var(--jade);border:1px solid var(--jade)}
+.st-tag.mnemonic{color:var(--grid);border:1px solid var(--grid)}
+.st-row{margin-top:14px}
+.st-row .st-eye{margin-bottom:6px}
+.st-words{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px}
+.st-words .han{color:var(--muted);margin-left:2px;font-size:18px}
+.st-false{display:flex;gap:8px;align-items:flex-start;margin-top:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--miss);background:var(--miss-bg);font-size:15px}
+.st-false svg{flex:none;color:var(--miss);margin-top:1px}
+.st-l3{margin-top:6px}
+.st-pchar{color:var(--pc,var(--ink));font-size:16px;text-transform:none}
+.st-chars{display:flex;flex-wrap:wrap;gap:6px}
+.st-mini{display:inline-flex;flex-direction:column;align-items:center;min-width:46px;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:3px 8px;color:var(--ink);font:inherit}
+.st-mini .han{font-size:22px;line-height:1.2}
+.st-mini small{font-size:11px;color:var(--muted);min-height:1em}
+.st-hints{margin:2px 0 0;padding:0;list-style:none;font-size:15px;text-align:center}
+.ss-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:360px}
+.ss-opts button{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 0;font-size:40px;color:var(--ink)}
+.ss-opts button.ok{border-color:var(--ok);background:var(--ok-bg)}
+.ss-opts button.bad{border-color:var(--bad);background:var(--bad-bg)}
+.cover-note{margin:8px 0 0;padding:10px 12px;border:1px solid var(--miss);background:var(--miss-bg);border-radius:10px;font-size:14px}
+.cover-note .han{font-size:19px;letter-spacing:.04em}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .st-glyph g,:root:not([data-theme="light"]) .st-pc,:root:not([data-theme="light"]) .st-pchar{filter:brightness(1.45) saturate(.9)}}
+:root[data-theme="dark"] .st-glyph g,:root[data-theme="dark"] .st-pc,:root[data-theme="dark"] .st-pchar{filter:brightness(1.45) saturate(.9)}
 @media (prefers-reduced-motion:no-preference){
   .card.enter{animation:in .18s ease-out}
   @keyframes in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -263,6 +316,8 @@ main.has-sheet{padding-bottom:48vh}
 </div></header>
 <main id="app"><p class="hint">Loading your decks…</p></main>
 <div id="strokes" class="stk hidden" role="dialog" aria-label="Stroke order"></div>
+<div id="storyback" class="story-back hidden"></div>
+<div id="story" class="story hidden" role="dialog" aria-label="Câu chuyện chữ"></div>
 <div id="toast" class="toast hidden" role="status"></div>
 
 <script>
@@ -323,7 +378,7 @@ const Store = {
 };
 
 /* ---------- state ---------- */
-const DEFAULTS = {newPerDay:15, rate:0.8, retention:0.9, sessKind:"srs", sessSize:20, theme:"auto", voice:"", readView:"text"};
+const DEFAULTS = {autoStory:true, newPerDay:15, rate:0.8, retention:0.9, sessKind:"srs", sessSize:20, theme:"auto", voice:"", readView:"text"};
 const S = {
   meta: null,           // {decks:[{id,name}], current, settings}
   decks: {},            // id -> {name, cards, nextId}
@@ -619,7 +674,7 @@ function rateHTML(suggest){
 function backHTML(c, showWord=true, strokeBtn=true){
   const exs = splitExamples(c);
   return `${showWord ? `<div class="tzg-row">${[...c.w].map(ch=>tzg(ch)).join("")}</div>` : ""}
-    <div class="row" style="justify-content:center"><span class="py">${esc(c.p)}</span>${strokeBtn ? `<button type="button" class="btn sm" data-act="strokes" data-w="${esc(c.w)}">笔顺 Stroke order</button>` : ""}</div>
+    <div class="row" style="justify-content:center"><span class="py">${esc(c.p)}</span>${strokeBtn ? `<button type="button" class="btn sm" data-act="strokes" data-w="${esc(c.w)}">笔顺 Stroke order</button><button type="button" class="btn sm" data-act="story" data-w="${esc(c.w)}">Câu chuyện chữ</button>` : ""}</div>
     <div class="mean">${esc(c.m)}</div>
     ${exs.length ? `<ul class="exs">${exs.map(e=>`<li><button type="button" class="icon-btn" data-say="${esc(e.zh)}" aria-label="Play ${esc(e.zh)}">${ICON_PLAY}</button><span class="zh">${esc(e.zh)}</span><small>${esc(e.en)}</small></li>`).join("")}</ul>` : ""}`;
 }
@@ -699,10 +754,10 @@ function renderReview(){
 }
 
 /* ---------- quiz ---------- */
-let Q = {phase:"setup", n:10, type:"word", how:"type", items:[], i:0, res:[], check:null, shown:false, hint:false};
+let Q = {phase:"setup", n:10, type:"word", how:"type", items:[], i:0, res:[], check:null, shown:false, hint:false, hooks:null, pick:null};
 function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-const quizTarget = it => it.phrase ? it.phrase.zh : it.card.w;
-function quizSpeak(slow){ const it = Q.items[Q.i]; if (!it) return; TTS.speak(it.phrase ? it.phrase.zh : dictationSpeech(it.card), slow ? 0.7 : 1); }
+const quizTarget = it => it.ss ? it.ss.c : it.phrase ? it.phrase.zh : it.card.w;
+function quizSpeak(slow){ const it = Q.items[Q.i]; if (!it || it.ss) return; TTS.speak(it.phrase ? it.phrase.zh : dictationSpeech(it.card), slow ? 0.7 : 1); }
 function startQuiz(items){
   const deck = curDeck(); if (!deck || !deck.cards.length) return;
   if (!items) {
@@ -713,8 +768,9 @@ function startQuiz(items){
       if (Q.type === "phrase") { const ex = splitExamples(card); if (ex.length) phrase = ex[Math.floor(Math.random()*ex.length)]; }
       return {card, phrase};
     });
+    if (items.length >= 5) { const ss = Story.sameSoundItem(deck.cards); if (ss) items.push(ss); }   // one "same sound" question when the deck has one
   }
-  Q.items = shuffle(items.slice()); Q.i = 0; Q.res = []; Q.check = null; Q.shown = false; Q.hint = false; Q.phase = "run";
+  Q.items = shuffle(items.slice()); Q.i = 0; Q.res = []; Q.check = null; Q.shown = false; Q.hint = false; Q.hooks = null; Q.pick = null; Q.phase = "run";
   render(); quizSpeak();
 }
 function quizRecord(ok, input){
@@ -729,19 +785,35 @@ function quizCheck(){
   Q.check = checkAnswer(inp.value, quizTarget(Q.items[Q.i]));
   quizRecord(Q.check.correct, inp.value);
   render(); TTS.speak(quizTarget(Q.items[Q.i])); quizStrokes();
+  if (!Q.check.correct && S.meta.settings.autoStory !== false) Story.open(Q.check.b.filter((c, i) => !Q.check.okB[i]), {auto:true});
 }
 // The stroke panel covers the bottom of the card, so it carries the quiz's own buttons.
 function quizStrokes(){
   const last = Q.i >= Q.items.length - 1;
   Strokes.open(quizTarget(Q.items[Q.i]), Q.how === "paper"
-    ? `<button class="btn danger" data-act="qmiss">I missed it (1)</button><button class="btn primary" data-act="qgot">I got it (2)</button>`
-    : `<button class="btn primary" data-act="qnext">${last ? "See results (Enter)" : "Next word (Enter)"}</button>`);
+    ? `<button class="btn danger" data-act="qmiss">I missed it (1)</button><button class="btn primary" data-act="qgot">I got it (2)</button><button class="btn" data-act="story" data-w="${esc(quizTarget(Q.items[Q.i]))}">Câu chuyện chữ</button>`
+    : `<button class="btn primary" data-act="qnext">${last ? "See results (Enter)" : "Next word (Enter)"}</button><button class="btn" data-act="story" data-w="${esc(quizTarget(Q.items[Q.i]))}">Câu chuyện chữ</button>`);
 }
-function quizSelf(ok){ if (!Q.shown || Q.res[Q.i]) return; quizRecord(ok, ""); quizNext(); }
+function quizSelf(ok){
+  if (!Q.shown || Q.res[Q.i]) return; quizRecord(ok, "");
+  if (!ok && S.meta.settings.autoStory !== false) { if (Strokes.word) Strokes.close(); return Story.open(quizTarget(Q.items[Q.i]), {auto:true, onClose:quizNext}); }
+  quizNext();
+}
+async function quizHooks(){   // hint: only each character's hook, never the character
+  const it = Q.items[Q.i], hs = await Story.hints(quizTarget(it));
+  if (Q.items[Q.i] !== it) return;
+  Q.hooks = hs || []; if (!hs) toast("Story cards couldn’t load. Check your connection.");
+  render();
+}
+function quizPick(k){   // same-sound question
+  const it = Q.items[Q.i]; if (!it || !it.ss || Q.pick != null || !it.ss.opts[k]) return;
+  Q.pick = k; const ok = it.ss.opts[k] === it.ss.c; quizRecord(ok, ok ? "" : it.ss.opts[k]); render();
+  if (!ok && S.meta.settings.autoStory !== false) Story.open([it.ss.c, it.ss.opts[k]], {auto:true});
+}
 function quizReveal(){ if (Q.how !== "paper" || Q.shown) return; Q.shown = true; render(); TTS.speak(quizTarget(Q.items[Q.i])); quizStrokes(); }
 function quizNext(){
   if (Strokes.word) Strokes.close();
-  if (Q.i < Q.items.length - 1) { Q.i++; Q.check = null; Q.shown = false; Q.hint = false; render(); quizSpeak(); }
+  if (Q.i < Q.items.length - 1) { Q.i++; Q.check = null; Q.shown = false; Q.hint = false; Q.hooks = null; Q.pick = null; render(); quizSpeak(); }
   else { Q.phase = "done"; render(); }
 }
 function renderQuiz(){
@@ -763,29 +835,40 @@ function renderQuiz(){
     const it = Q.items[Q.i], target = quizTarget(it), n = [...normalize(target)].length, N = Q.items.length;
     const right = Q.res.filter(r => r && r.ok).length, answered = Q.res.filter(Boolean).length;
     let inner = "";
-    if (Q.how === "type") {
+    const hookBtn = Q.hooks ? (Q.hooks.length ? `<ul class="st-hints">${Q.hooks.map(x => `<li><b>Chữ ${x.i + 1}:</b> ${esc(x.hook)}</li>`).join("")}</ul>` : `<span class="hint">Chưa có gợi ý cho từ này.</span>`)
+      : `<button class="linkish" data-act="qhooks">Gợi ý cách viết</button>`;
+    const storyBtn = `<button class="btn" data-act="story" data-w="${esc(target)}">Câu chuyện chữ</button>`;
+    if (it.ss) {
+      const s = it.ss, done = Q.pick != null;
+      inner = `<p class="st-eye" style="margin:26px 0 0">Same sound, which character?</p>
+        <div style="font-size:20px;text-align:center"><b>${esc(s.viet)}</b>: which one is “${esc(s.hv)}”?</div>
+        <div class="ss-opts">${s.opts.map((x, k) => `<button type="button" class="han ${done ? (x === s.c ? "ok" : k === Q.pick ? "bad" : "") : ""}" data-ss-pick="${k}" ${done ? "disabled" : ""}>${esc(x)}</button>`).join("")}</div>
+        ${done ? `<div class="verdict ${s.opts[Q.pick] === s.c ? "ok" : "bad"}">${s.opts[Q.pick] === s.c ? "Correct" : "Not quite"}</div>
+          <div class="hint" style="text-align:center"><span class="han" style="font-size:18px;color:var(--ink)">${esc(s.hanzi)}</span> = ${esc(s.viet)}<br>${esc(s.why)}</div>
+          <div class="row">${storyBtn}<button class="btn primary" data-act="qnext">${Q.i < N-1 ? "Next word (Enter)" : "See results (Enter)"}</button></div>` : ""}`;
+    } else if (Q.how === "type") {
       inner = !Q.check
         ? `<div class="tzg-row">${Array.from({length:n},()=>tzg("","xs")).join("")}</div>
            <div class="answer"><input id="qans" lang="zh-CN" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type what you hear" aria-label="Your answer"><button class="btn primary" data-act="qcheck">Check</button></div>
-           <div>${Q.hint ? `<span class="hint">${esc(it.phrase ? it.phrase.en : it.card.m)}</span>` : `<button class="linkish" data-act="qhint">Show meaning hint</button>`}</div>`
+           <div class="row" style="justify-content:center">${Q.hint ? `<span class="hint">${esc(it.phrase ? it.phrase.en : it.card.m)}</span>` : `<button class="linkish" data-act="qhint">Show meaning hint</button>`}${Q.hooks ? "" : hookBtn}</div>${Q.hooks ? hookBtn : ""}`
         : `<div class="verdict ${Q.check.correct?"ok":"bad"}">${Q.check.correct ? "Correct" : "Not quite"}</div>${diffHTML(Q.check)}
            <div class="py" style="font-size:20px">${esc(it.card.p)}</div><div class="mean">${esc(it.phrase ? it.phrase.en : it.card.m)}</div>
-           <button class="btn primary" data-act="qnext">${Q.i < N-1 ? "Next word (Enter)" : "See results (Enter)"}</button>`;
+           <div class="row">${storyBtn}<button class="btn primary" data-act="qnext">${Q.i < N-1 ? "Next word (Enter)" : "See results (Enter)"}</button></div>`;
     } else {
       inner = !Q.shown
         ? `<div class="tzg-row">${Array.from({length:n},()=>tzg("","xs")).join("")}</div><p class="hint">Write it on paper, then check.</p>
-           <button class="btn primary" data-act="qreveal">Show answer (Space)</button>`
+           ${hookBtn}<button class="btn primary" data-act="qreveal">Show answer (Space)</button>`
         : `<div class="tzg-row">${[...normalize(target)].map(ch => tzg(ch, "sm")).join("")}</div>
            <div class="py" style="font-size:20px">${esc(it.card.p)}</div><div class="mean">${esc(it.phrase ? it.phrase.en : it.card.m)}</div>
-           <div class="row"><button class="btn danger" data-act="qmiss">I missed it (1)</button><button class="btn primary" data-act="qgot">I got it (2)</button></div>`;
+           <div class="row"><button class="btn danger" data-act="qmiss">I missed it (1)</button><button class="btn primary" data-act="qgot">I got it (2)</button>${storyBtn}</div>`;
     }
     html = `<div class="row" style="justify-content:space-between"><b>Word ${Q.i+1} of ${N}</b><span class="hint">${answered ? `${right} of ${answered} right` : ""}</span><button class="linkish" data-act="qend">End quiz</button></div>
       <div class="qbar"><span style="width:${(Q.i/N)*100}%"></span></div>
-      <div class="card enter" style="min-height:320px"><span class="cardtag">${it.phrase ? "Phrase" : "Word"}</span>
-        <div class="row" style="margin-top:10px"><button type="button" class="big-play" data-act="qplay" aria-label="Play again">${ICON_PLAY}</button><button class="btn" data-act="qslow">Slower</button></div>
+      <div class="card enter" style="min-height:320px"><span class="cardtag">${it.ss ? "Cùng âm" : it.phrase ? "Phrase" : "Word"}</span>
+        ${it.ss ? "" : `<div class="row" style="margin-top:10px"><button type="button" class="big-play" data-act="qplay" aria-label="Play again">${ICON_PLAY}</button><button class="btn" data-act="qslow">Slower</button></div>`}
         ${inner}
       </div>
-      <p class="keys">${Q.how === "type" ? "<kbd>Enter</kbd> check, then <kbd>Enter</kbd> for the next word. <kbd>Esc</kbd> then <kbd>R</kbd> replays." : "<kbd>R</kbd> replay, <kbd>Space</kbd> show answer, <kbd>1</kbd> missed, <kbd>2</kbd> got it."}</p>`;
+      <p class="keys">${it.ss ? "<kbd>1</kbd>–<kbd>4</kbd> pick, then <kbd>Enter</kbd> for the next word." : Q.how === "type" ? "<kbd>Enter</kbd> check, then <kbd>Enter</kbd> for the next word. <kbd>Esc</kbd> then <kbd>R</kbd> replays." : "<kbd>R</kbd> replay, <kbd>Space</kbd> show answer, <kbd>1</kbd> missed, <kbd>2</kbd> got it."}</p>`;
   } else {
     const N = Q.items.length, right = Q.res.filter(r => r && r.ok).length, missed = Q.items.filter((_,i) => !(Q.res[i] && Q.res[i].ok));
     const pct = N ? right / N : 0;
@@ -794,7 +877,7 @@ function renderQuiz(){
       ${missed.length ? `<p>The ${missed.length} word${missed.length>1?"s":""} you missed ${missed.length>1?"are":"is"} now in your flashcard reviews.</p>` : ""}</div>
       <ul class="qres">${Q.items.map((it,i) => { const r = Q.res[i] || {ok:false, input:""}; const t = quizTarget(it);
         return `<li><div class="tzg-row">${[...normalize(t)].map(ch => tzg(ch, "xs " + (r.ok ? "ok" : "bad"))).join("")}</div>
-          <div class="info"><b>${esc(it.card.p)}</b> ${esc(it.phrase ? it.phrase.en : it.card.m)}${!r.ok && r.input ? `<div class="wrote">You wrote <span class="zh">${esc(r.input)}</span></div>` : ""}</div>
+          <div class="info">${it.ss ? `<b>Cùng âm</b> ${esc(it.ss.viet)} · ${esc(it.ss.hv)}` : `<b>${esc(it.card.p)}</b> ${esc(it.phrase ? it.phrase.en : it.card.m)}`}${!r.ok && r.input ? `<div class="wrote">${it.ss ? "You picked" : "You wrote"} <span class="zh">${esc(r.input)}</span></div>` : ""}</div>
           <button type="button" class="icon-btn" data-say="${esc(t)}" aria-label="Play ${esc(t)}">${ICON_PLAY}</button></li>`; }).join("")}</ul>
       <div class="row">${missed.length ? `<button class="btn primary" data-act="qretry">Retry the ${missed.length} missed</button>` : ""}<button class="btn ${missed.length ? "" : "primary"}" data-act="qnew">New quiz</button><button class="btn" data-act="qsetup">Change settings</button></div></div>`;
   }
@@ -872,6 +955,142 @@ const Strokes = {
   }
 };
 
+/* ---------- story cards (câu chuyện chữ) ----------
+   Remember how to write a character by its parts, with a short story and links to Vietnamese words
+   through Hán Việt. Data: data/characters.json and data/parts.json (each part has one fixed colour),
+   stroke shapes in data/strokes/NN.json (Make Me a Hanzi). Loaded the first time a card is needed.
+   Layer 1: big character, pinyin, HÁN VIỆT · nghĩa. Layer 2 (tap): coloured parts, hook, story,
+   Vietnamese words, false-friend note. Layer 3 (tap a part): that part's family in your decks,
+   and characters in your decks with the same Hán Việt reading. */
+const Story = {
+  data: null, parts: null, loading: null, strokeShards: {}, st: null,
+  HAN: /[㐀-鿿豈-﫿\u{20000}-\u{2FFFF}]/u,
+  WARN: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3 2 21h20L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  hanOf(w){ return [...String(w || "")].filter(c => this.HAN.test(c)); },
+  load(){
+    if (!this.loading) this.loading = Promise.all([fetch("data/characters.json").then(r => r.json()), fetch("data/parts.json").then(r => r.json())])
+      .then(([c, p]) => { this.data = c; this.parts = p; return c; })
+      .catch(e => { this.loading = null; throw e; });
+    return this.loading;
+  },
+  strokes(c){
+    const n = String(c.codePointAt(0) % 64).padStart(2, "0");
+    if (!this.strokeShards[n]) this.strokeShards[n] = fetch(`data/strokes/${n}.json`).then(r => r.ok ? r.json() : {}).catch(() => { delete this.strokeShards[n]; return {}; });
+    return this.strokeShards[n].then(d => d[c] || null);
+  },
+  entry(c){ return (this.data && this.data[c]) || null; },
+  color(p){ return (this.parts && this.parts[p]) || "var(--muted)"; },
+  deckChars(){ const s = new Set(); for (const d of Object.values(S.decks)) for (const c of d.cards || []) this.hanOf(c.w).forEach(x => s.add(x)); return s; },
+  pyOf(c){ const card = curDeck() && curDeck().cards.find(x => x.w === c); return card ? card.p : ""; },
+  family(part, self){ const out = []; this.deckChars().forEach(c => { const e = this.entry(c); if (c !== self && e && (e.parts || []).some(x => x.char === part)) out.push(c); }); return out; },
+  sameSound(c){
+    const e = this.entry(c); if (!e || !e.hanViet) return [];
+    const hv = e.hanViet.toLowerCase(), out = [];
+    this.deckChars().forEach(x => { const f = this.entry(x); if (x !== c && f && (f.hanViet || "").toLowerCase() === hv) out.push(x); });
+    return out;
+  },
+  async glyph(c, e){
+    const s = await this.strokes(c).catch(() => null); if (!s) return "";
+    const parts = (e && e.parts) || [];
+    const paths = s.s.map((d, i) => { const pi = s.p[i]; return `<path d="${d}" fill="${pi >= 0 && parts[pi] ? this.color(parts[pi].char) : "currentColor"}"/>`; }).join("");
+    return `<svg class="st-glyph" viewBox="0 0 1024 1024" role="img" aria-label="${esc(c)}"><g transform="scale(1,-1) translate(0,-900)">${paths}</g></svg>`;
+  },
+  row(list, label){
+    if (!list.length) return `<div class="st-row"><div class="st-eye">${label}</div><div class="hint">Chưa có chữ nào khác trong bộ thẻ của bạn.</div></div>`;
+    return `<div class="st-row"><div class="st-eye">${label}</div><div class="st-chars">${list.slice(0, 24).map(x => { const f = this.entry(x);
+      return `<button type="button" class="st-mini" data-goto="${esc(x)}"><span class="han">${esc(x)}</span><small>${esc(f && f.hanViet ? f.hanViet : "")}</small></button>`; }).join("")}
+      ${list.length > 24 ? `<span class="hint">+${list.length - 24}</span>` : ""}</div></div>`;
+  },
+  async render(){
+    const sh = $("#story"), st = this.st; if (!sh || !st) return;
+    const c = st.chars[st.i], e = this.entry(c), py = (e && e.pinyin) || this.pyOf(c);
+    const hv = e && e.hanViet ? e.hanViet.toLocaleUpperCase("vi") : "";
+    const tabs = st.chars.length > 1 ? `<div class="st-tabs" role="tablist">${st.chars.map((x, i) => `<button type="button" role="tab" class="${i === st.i ? "on" : ""}" data-sttab="${i}" aria-selected="${i === st.i}"><span class="han">${esc(x)}</span></button>`).join("")}</div>` : "";
+    const hasMore = e && (e.story_vi || (e.parts || []).length);
+    const l1 = `<button type="button" class="st-l1" data-l1 aria-expanded="${st.layer >= 2}">
+        <span class="st-big han">${esc(c)}</span>
+        <span class="st-meta"><span class="st-py">${esc(py)}</span>${e && (hv || e.meaning_vi) ? `<span class="st-hv">${esc([hv, e.meaning_vi].filter(Boolean).join(" · "))}</span>` : ""}
+        ${hasMore ? `<span class="hint">${st.layer >= 2 ? "Thu gọn" : "Chạm để xem cách nhớ"}</span>` : ""}</span></button>`;
+    let l2 = "", l3 = "";
+    if (!hasMore) l2 = `<div class="st-empty">Chưa có câu chuyện cho chữ này.</div>`;
+    else if (st.layer >= 2) {
+      const parts = e.parts || [];
+      l2 = `<div class="st-l2">
+        <div class="st-art"><div class="st-glyphbox" data-glyph><span class="st-big han">${esc(c)}</span></div>
+          <div class="st-parts">${parts.map((p, i) => `<button type="button" class="st-part ${st.part === i ? "on" : ""}" data-part="${i}" style="--pc:${this.color(p.char)}"><span class="st-pc han">${esc(p.char)}</span><span class="st-pn">${esc(p.name_vi || "")}</span><span class="st-role">${p.role === "sound" ? "âm" : "nghĩa"}</span></button>`).join("") || `<span class="hint">Chữ này không tách thành bộ phận.</span>`}</div></div>
+        ${e.hook_vi ? `<h3 class="st-hook">${esc(e.hook_vi)}</h3>` : ""}
+        ${e.story_vi ? `<p class="st-story"><span class="st-tag ${e.storyType === "origin" ? "origin" : "mnemonic"}">${e.storyType === "origin" ? "nguồn gốc" : "mẹo nhớ"}</span>${esc(e.story_vi)}</p>` : `<div class="st-empty">Chưa có câu chuyện cho chữ này.</div>`}
+        ${(e.vietWords || []).length ? `<div class="st-row"><div class="st-eye">Từ tiếng Việt</div><ul class="st-words">${e.vietWords.map(w => `<li><b>${esc(w.viet)}</b> <span class="han">${esc(w.hanzi)}</span></li>`).join("")}</ul></div>` : ""}
+        ${e.falseFriend_vi ? `<div class="st-false">${this.WARN}<span>${esc(e.falseFriend_vi)}</span></div>` : ""}
+        ${e.needsReview ? `<div class="hint" style="margin-top:10px">Dữ liệu chữ này chưa được kiểm tra kỹ.</div>` : ""}</div>`;
+      const p = st.part != null ? parts[st.part] : null;
+      if (p && st.layer >= 3) l3 = `<div class="st-l3" style="--pc:${this.color(p.char)}">${this.row(this.family(p.char, c), `Họ của <span class="han st-pchar">${esc(p.char)}</span> trong bộ thẻ của bạn`)}${e.hanViet ? this.row(this.sameSound(c), `Cùng âm Hán Việt · ${esc(e.hanViet)}`) : ""}</div>`;
+      else if (e.hanViet && this.sameSound(c).length) l3 = `<div class="st-l3">${this.row(this.sameSound(c), `Cùng âm Hán Việt · ${esc(e.hanViet)}`)}</div>`;
+    }
+    sh.innerHTML = `<div class="st-in"><div class="st-top">${st.auto ? `<span class="st-eye st-miss">Xem lại chữ vừa nhầm</span>` : ""}<button type="button" class="linkish" data-stclose style="margin-left:auto">Đóng</button></div>
+      ${tabs}${l1}${l2}${l3}
+      ${st.auto ? `<div class="row" style="justify-content:center;margin-top:14px"><button type="button" class="btn primary" data-stclose>Tiếp tục (Enter)</button></div>` : ""}</div>`;
+    sh.classList.remove("hidden"); $("#storyback").classList.remove("hidden");
+    const l3el = sh.querySelector(".st-l3");
+    if (st.layer >= 3 && l3el && l3el.scrollIntoView) l3el.scrollIntoView({block:"nearest", behavior:"smooth"});
+    const gb = sh.querySelector("[data-glyph]");
+    if (gb) { const svg = await this.glyph(c, e); if (svg && sh.contains(gb)) gb.innerHTML = svg; }
+  },
+  click(t){
+    const st = this.st, ds = t.dataset; if (!st) return;
+    if (ds.stclose != null) return this.close();
+    if (ds.sttab != null) { st.i = +ds.sttab; st.part = null; st.layer = Math.min(st.layer, 2); return this.render(); }
+    if (ds.l1 != null) { st.layer = st.layer >= 2 ? 1 : 2; st.part = null; return this.render(); }
+    if (ds.part != null) { const i = +ds.part; if (st.part === i && st.layer >= 3) { st.part = null; st.layer = 2; } else { st.part = i; st.layer = 3; } return this.render(); }
+    if (ds.goto) { if (!st.chars.includes(ds.goto)) st.chars.push(ds.goto); st.i = st.chars.indexOf(ds.goto); st.part = null; st.layer = 2; this.render(); $("#story").scrollTop = 0; }
+  },
+  async open(chars, opts={}){
+    const list = [...new Set(Array.isArray(chars) ? chars : this.hanOf(chars))]; if (!list.length) { if (opts.onClose) opts.onClose(); return; }
+    this.st = {chars:list, i:Math.max(0, list.indexOf(opts.start)), layer:opts.layer || (opts.auto ? 2 : 1), part:null, auto:!!opts.auto, onClose:opts.onClose || null};
+    const sh = $("#story"); sh.innerHTML = `<div class="st-in"><p class="hint">Đang tải…</p></div>`; sh.classList.remove("hidden"); $("#storyback").classList.remove("hidden");
+    try { await this.load(); } catch (e) { /* offline: the card says there's no story yet */ }
+    if (this.st && this.st.chars === list) { await this.render(); sh.scrollTop = 0; }
+  },
+  close(){
+    const sh = $("#story"); if (!sh || sh.classList.contains("hidden")) return;
+    sh.classList.add("hidden"); sh.innerHTML = ""; $("#storyback").classList.add("hidden");
+    const cb = this.st && this.st.onClose; this.st = null; if (cb) cb();
+  },
+  isOpen(){ const sh = $("#story"); return !!sh && !sh.classList.contains("hidden"); },
+  async hints(word){   // hook_vi only, so the characters themselves stay hidden
+    try { await this.load(); } catch (e) { return null; }
+    return this.hanOf(word).map((c, i) => ({i, hook: (this.entry(c) || {}).hook_vi})).filter(x => x.hook);
+  },
+  async missing(words){
+    try { await this.load(); } catch (e) { return null; }
+    return [...new Set(words.flatMap(w => this.hanOf(w)))].filter(c => !this.entry(c));
+  },
+  // "Same sound, which character?": a deck character with at least two others sharing its Hán Việt reading
+  sameSoundItem(cards){
+    if (!this.data) return null;
+    const cands = [];
+    for (const card of cards) for (const c of this.hanOf(card.w)) {
+      const e = this.entry(c); if (!e || !e.hanViet || !(e.vietWords || []).length) continue;
+      const others = this.sameSound(c); if (others.length < 2) continue;
+      const w = e.vietWords.find(x => this.hanOf(x.hanzi).includes(c)); if (w) cands.push({c, card, e, w, others});
+    }
+    if (!cands.length) return null;
+    const {c, card, e, w, others} = cands[Math.floor(Math.random() * cands.length)];
+    const opts = shuffle([c, ...shuffle(others.slice()).slice(0, 3)]);
+    return {card, phrase:null, ss:{c, viet:w.viet, hanzi:w.hanzi, hv:e.hanViet, opts, why: opts.map(x => `${x} ${(this.entry(x) || {}).meaning_vi || ""}`.trim()).join(" · ")}};
+  }
+};
+document.addEventListener("click", e => {
+  if (!Story.isOpen()) return;
+  if (e.target.id === "storyback") { e.stopPropagation(); return Story.close(); }
+  const t = e.target.closest("#story button"); if (t) { e.stopPropagation(); Story.click(t); }
+}, true);
+document.addEventListener("keydown", e => {
+  if (!Story.isOpen()) return;
+  if (e.key === "Escape" || (e.key === "Enter" && Story.st && Story.st.auto && e.target.tagName !== "BUTTON")) { e.preventDefault(); e.stopImmediatePropagation(); return Story.close(); }
+  if (!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)) e.stopImmediatePropagation();   // keep review and quiz shortcuts from firing behind the card
+}, true);
+
 /* ---------- reading ---------- */
 let R = {lesson:null, sel:null};
 const curLesson = () => ((curDeck() && curDeck().lessons) || []).find(l => l.id === R.lesson);
@@ -946,7 +1165,7 @@ function sheetHTML(){
   return `<div class="sheet" role="dialog" aria-label="Word details"><div class="sheet-in">
     <div class="tzg-row">${[...s.w].map(ch => tzg(ch, "sm")).join("")}</div>
     <div class="sgrow">
-      <div class="row"><span class="py" style="font-size:22px">${esc(s.p)}</span><button class="icon-btn" data-say="${esc(s.w)}" aria-label="Play ${esc(s.w)}">${ICON_PLAY}</button><button type="button" class="btn sm" data-act="strokes" data-w="${esc(s.w)}">笔顺 Stroke order</button><button class="linkish" data-act="rclose" style="margin-left:auto">Close</button></div>
+      <div class="row"><span class="py" style="font-size:22px">${esc(s.p)}</span><button class="icon-btn" data-say="${esc(s.w)}" aria-label="Play ${esc(s.w)}">${ICON_PLAY}</button><button type="button" class="btn sm" data-act="strokes" data-w="${esc(s.w)}">笔顺 Stroke order</button><button type="button" class="btn sm" data-act="story" data-w="${esc(s.w)}">Câu chuyện chữ</button><button class="linkish" data-act="rclose" style="margin-left:auto">Close</button></div>
       ${s.m ? `<div style="font-size:18px">${esc(s.m)}</div>` : ""}
       ${oddWord([s.w, s.p, ""]) ? `<p class="odd-note">This character doesn’t look right: it has no known pinyin, so it was probably copied wrongly from the PDF. Compare it with your book and correct it. <button class="linkish" data-act="redit">Edit text</button></p>` : ""}
       ${s.m || cards.some(c => c.w === s.w) ? "" : dictHTML(s)}
@@ -1598,9 +1817,10 @@ function renderDecks(){
       <div class="field"><label for="ptitle">Passage title</label><input id="ptitle" value="${esc(D.pending.lessons.find(l => l.title)?.title || D.pending.name)}"></div>`
       : `<p class="hint">${D.pending.cards.slice(0,6).map(c=>esc(c.w)).join("、")}${D.pending.cards.length>6?"…":""}</p>`}
       <div class="field"><label for="dn">Deck name</label><input id="dn" value="${esc(D.pending.name)}"></div>
-      <div class="row"><button class="btn primary" data-act="dcreate">Create deck</button>
+      ${(D.pending.noStory || []).length ? `<div class="cover-note">${D.pending.noStory.length} character${D.pending.noStory.length === 1 ? " has" : "s have"} no story card yet (not in <code>data/characters.json</code>): <span class="han">${esc(D.pending.noStory.join(" "))}</span><br>They can still be studied and dictated; their story card will say “chưa có câu chuyện”.</div>` : ""}
+      ${(D.pending.noStory || []).length && !D.pending.storyOk ? `<div class="row" style="margin-top:10px"><button class="btn primary" data-act="dstoryok">Continue without them</button><button class="btn" data-act="dcancel">Cancel</button></div></div>` : `<div class="row"><button class="btn primary" data-act="dcreate">Create deck</button>
       ${tgt ? `<button class="btn" data-act="dmerge" data-target="${tgt.id}">Add to “${esc(tgt.name)}”</button>` : ""}
-      <button class="btn" data-act="dcancel">Cancel</button></div></div>` : "";
+      <button class="btn" data-act="dcancel">Cancel</button></div></div>`}` : "";
   const deck = curDeck(), p = curProg();
   const rows = deck ? deck.cards.map(c => { const st = p.srs[c.id]||{}; const lvl = st.read ? (st.read.ivl>0 ? fmtIvl(st.read.ivl*DAY) : "1d") : "new";
     return `<tr><td class="han">${esc(c.w)}</td><td>${esc(c.p)}</td><td>${esc(c.m)}</td><td>${st.m?'<span class="pill m">Mastered</span>':`<span class="pill" title="Next flashcard review">${lvl}</span>`}</td>
@@ -1619,6 +1839,9 @@ function renderDecks(){
     <h3>Words in “${esc(deck?.name||"")}”</h3>
     <p class="hint" style="margin:0">Progress shows how long until each word’s next flashcard review.</p>
     <div class="tbl-wrap"><table><thead><tr><th>Word</th><th>Pinyin</th><th>Meaning</th><th>Progress</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <h3>Story cards</h3>
+    <label class="tog"><input type="checkbox" data-tog="autoStory" ${S.meta.settings.autoStory === false ? "" : "checked"}>Show the story card after a missed dictation word</label>
+    <p class="hint" id="storycover">${storyCoverText()}</p>
     <h3>Daily new-word limit</h3>
     <p class="hint" style="margin:0 0 6px">Applies to Spaced review only. Study all ignores it.</p>
     <label class="row hint">New words per mode each day <input type="number" min="1" max="200" value="${S.meta.settings.newPerDay}" data-act="newper" style="width:80px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--surface-2)"></label>
@@ -1657,7 +1880,7 @@ function renderDecks(){
     } catch (e) { toast("That file isn’t a 听写本 backup."); }
   };
   const drop = $("#drop"), fi = $("#dfile");
-  const handle = async file => { try { let r = await readFile(file); if (Array.isArray(r)) r = {cards:r, lessons:[], name:file.name.replace(/\.[^.]+$/,"").replace(/_/g," ")}; if (!r.cards.length && !r.lessons.length) return toast("No words found. Check that the first column holds the Chinese word."); D.pending = r; render(); } catch (e) { toast(e.message || "Couldn’t read that file."); } };
+  const handle = async file => { try { let r = await readFile(file); if (Array.isArray(r)) r = {cards:r, lessons:[], name:file.name.replace(/\.[^.]+$/,"").replace(/_/g," ")}; if (!r.cards.length && !r.lessons.length) return toast("No words found. Check that the first column holds the Chinese word."); r.noStory = r.cards.length ? await Story.missing(r.cards.map(c => c.w)) : null; D.pending = r; render(); } catch (e) { toast(e.message || "Couldn’t read that file."); } };
   fi.onchange = () => fi.files[0] && handle(fi.files[0]);
   drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
   drop.ondragleave = () => drop.classList.remove("over");
@@ -1669,6 +1892,11 @@ async function exportBackup(){
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([json], {type:"application/json"})); a.download = filename;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function storyCoverText(){
+  if (!Story.data) { Story.load().then(() => { const el = $("#storycover"); if (el) el.innerHTML = storyCoverText(); }).catch(() => {}); return "Checking which characters have story cards…"; }
+  const deck = curDeck(), chars = [...new Set((deck ? deck.cards : []).flatMap(c => Story.hanOf(c.w)))], miss = chars.filter(c => !Story.entry(c));
+  return `${chars.length - miss.length} of ${chars.length} characters in this deck have a story card.${miss.length ? ` Missing: <span class="han" style="font-size:17px">${esc(miss.join(" "))}</span>` : ""}`;
 }
 function newAllowanceGap(){ return Math.max(0, modeStats().fresh.length - newAllowance()); }
 function addLessons(deck, lessons){
@@ -1686,7 +1914,8 @@ function addCards(deck, cards){
 document.addEventListener("click", e => {
   const t = e.target.closest("button, [data-act], [data-tk]"); if (!t) return;
   const ds = t.dataset;
-  if (ds.tab) { if (Strokes.word) Strokes.close(); S.tab = ds.tab; D.confirm = null; window.speechSynthesis?.cancel?.(); render(); if (S.tab==="review") autoPlay(); return; }
+  if (ds.ssPick != null) return quizPick(+ds.ssPick);
+  if (ds.tab) { if (Strokes.word) Strokes.close(); Story.close(); S.tab = ds.tab; D.confirm = null; window.speechSynthesis?.cancel?.(); render(); if (S.tab==="review") autoPlay(); return; }
   if (ds.ss) { const [k, v] = ds.ss.split(":"); S.meta.settings[k] = (k === "sessSize" && v !== "all") ? +v : v; saveMeta(); return render(); }
   if (ds.rate && t.tagName === "BUTTON") return rate(+ds.rate);
   if (ds.say) return TTS.speak(ds.say);
@@ -1731,6 +1960,9 @@ document.addEventListener("click", e => {
     case "qplay": return quizSpeak();
     case "qslow": return quizSpeak(true);
     case "qhint": Q.hint = true; return render();
+    case "qhooks": return quizHooks();
+    case "story": return Story.open(ds.w);
+    case "dstoryok": D.pending.storyOk = true; return render();
     case "qend": { if (Strokes.word) Strokes.close(); const done = Q.res.length; if (!done) { Q.phase = "setup"; return render(); } Q.items = Q.items.slice(0, done); Q.phase = "done"; return render(); }
     case "qretry": { const missed = Q.items.filter((_,i) => !(Q.res[i] && Q.res[i].ok)); return startQuiz(missed); }
     case "qsetup": Q.phase = "setup"; return render();
@@ -1794,7 +2026,7 @@ document.addEventListener("input", e => {
   if (ds.act === "rate") { S.meta.settings.rate = +e.target.value; saveMeta(); }
   if (ds.act === "newper") { const v = Math.max(1, Math.min(200, +e.target.value || 15)); S.meta.settings.newPerDay = v; saveMeta(); if (sess.phase !== "run") resetSession(); }
 });
-$("#deckSel").addEventListener("change", e => { if (F && F.phase === "results") F = null; Q.phase = "setup"; R.lesson = null; R.sel = null; S.meta.current = e.target.value; saveMeta(); resetSession(); window.speechSynthesis?.cancel?.(); render(); });
+$("#deckSel").addEventListener("change", e => { Story.close(); if (F && F.phase === "results") F = null; Q.phase = "setup"; R.lesson = null; R.sel = null; S.meta.current = e.target.value; saveMeta(); resetSession(); window.speechSynthesis?.cancel?.(); render(); });
 document.addEventListener("keydown", e => {
   if (e.isComposing || e.keyCode === 229) return;
   const inInput = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
@@ -1820,6 +2052,12 @@ document.addEventListener("keydown", e => {
       return;
     }
     if (inInput) return;
+    const cur = Q.items[Q.i];
+    if (cur && cur.ss) {
+      if (Q.pick == null && /^[1-4]$/.test(e.key)) return quizPick(+e.key - 1);
+      if (Q.pick != null && e.key === "Enter") { e.preventDefault(); return quizNext(); }
+      return;
+    }
     if (Q.how === "type" && Q.check && e.key === "Enter") { e.preventDefault(); return quizNext(); }
     if (Q.how === "paper") {
       if (e.key === " ") { e.preventDefault(); return quizReveal(); }
