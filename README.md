@@ -182,7 +182,7 @@ The app is `index.html` plus the `data/` folder for story cards.
 - Pinyin for imported and scanned passages: [pinyin-pro](https://github.com/zh-lx/pinyin-pro).
 - Reading textbook PDFs: [PDF.js](https://mozilla.github.io/pdf.js/).
 - Dictionary: [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) (CC BY-SA 4.0), via [cedict-json](https://github.com/matt-tingen/cedict-json).
-- Story card data (`data/`), the same files as in the chinese-notebook app, built by its `tools/build_story.py`:
+- Story card data (`data/`): copies of the files in the chinese-notebook app, which is the single source. Don't edit `data/` here: change or rebuild the data there with `tools/build_story.py`, then run its `tools/sync_story_data.py` with the path to this repo, which copies the files and checks that both repos match byte for byte. To give more of your characters a card, use **Decks → Story cards → Copy missing characters** and add them to that repo's `tools/story_extra_chars.txt` before rebuilding. The files:
   - `characters.json`: one entry per character, with `pinyin`, `hanViet`, `meaning_vi`, `parts` (`char`, `name_vi`, `role`), `hook_vi`, `story_vi`, `storyType` (`origin` or `mnemonic`), `vietWords`, `falseFriend_vi`, and `needsReview: true` when the reading, meaning or parts couldn't be taken from the sources.
   - `parts.json`: one fixed colour per part.
   - `strokes/NN.json`: stroke shapes, each tagged with its part.

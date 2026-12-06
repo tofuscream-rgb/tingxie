@@ -517,11 +517,11 @@
 },
 {
 "char":"台",
-"name_vi":"ông, bàn (đài)",
+"name_vi":"bàn, cái bàn (đài)",
 "role":"sound"
 }
 ],
-"hook_vi":"Bên trái phụ nữ, bên phải ông",
+"hook_vi":"Bên trái phụ nữ, bên phải bàn",
 "story_vi":"Chữ hình thanh: 女 (phụ nữ) chỉ nghĩa, 台 gợi âm đọc (Hán Việt: đài). Nghĩa: bắt đầu, khởi đầu.",
 "storyType":"origin",
 "vietWords":[
@@ -794,12 +794,12 @@
 },
 {
 "char":"台",
-"name_vi":"ông, bàn (đài)",
+"name_vi":"bàn, cái bàn (đài)",
 "role":"meaning"
 }
 ],
-"hook_vi":"Bên trái nước, bên phải ông",
-"story_vi":"Chữ hội ý: ghép 氵 (nước) với 台 (ông) để gợi nghĩa “quản lý, cai trị”.",
+"hook_vi":"Bên trái nước, bên phải bàn",
+"story_vi":"Chữ hội ý: ghép 氵 (nước) với 台 (bàn) để gợi nghĩa “quản lý, cai trị”.",
 "storyType":"origin",
 "vietWords":[
 {
@@ -2747,7 +2747,7 @@
 "愿":{
 "pinyin":"yuàn",
 "hanViet":"nguyện",
-"meaning_vi":"thành thật và thận trọng, mong muốn",
+"meaning_vi":"mong muốn, hy vọng",
 "parts":[
 {
 "char":"原",
@@ -2761,7 +2761,7 @@
 }
 ],
 "hook_vi":"Trước đây che tim từ phía trên bên trái",
-"story_vi":"Chữ hình thanh: 心 (tim) chỉ nghĩa, 原 gợi âm đọc (Hán Việt: nguyên). Nghĩa: thành thật và thận trọng, mong muốn.",
+"story_vi":"Chữ hình thanh: 心 (tim) chỉ nghĩa, 原 gợi âm đọc (Hán Việt: nguyên). Nghĩa: mong muốn, hy vọng.",
 "storyType":"origin",
 "vietWords":[
 {
@@ -3145,7 +3145,7 @@
 "台":{
 "pinyin":"tái",
 "hanViet":"đài",
-"meaning_vi":"ông, bàn",
+"meaning_vi":"bàn, cái bàn",
 "parts":[
 {
 "char":"厶",
@@ -3159,7 +3159,7 @@
 }
 ],
 "hook_vi":"Trên là riêng tư, dưới là miệng",
-"story_vi":"Mẹo nhớ: 厶 (riêng tư) cộng 口 (miệng) thành 台 “ông, bàn”.",
+"story_vi":"Mẹo nhớ: 厶 (riêng tư) cộng 口 (miệng) thành 台 “bàn, cái bàn”.",
 "storyType":"mnemonic",
 "vietWords":[
 {
@@ -7465,12 +7465,12 @@
 },
 {
 "char":"余",
-"name_vi":"tôi, thừa (dư)",
+"name_vi":"thừa, thặng (dư)",
 "role":"meaning"
 }
 ],
-"hook_vi":"Bên trái gò đất, bên phải tôi",
-"story_vi":"Chữ hội ý: ghép 阝 (gò đất) với 余 (tôi) để gợi nghĩa “loại bỏ, gỡ bỏ”.",
+"hook_vi":"Bên trái gò đất, bên phải thừa",
+"story_vi":"Chữ hội ý: ghép 阝 (gò đất) với 余 (thừa) để gợi nghĩa “loại bỏ, gỡ bỏ”.",
 "storyType":"origin",
 "vietWords":[
 {
@@ -7677,7 +7677,7 @@
 "色":{
 "pinyin":"sè",
 "hanViet":"sắc",
-"meaning_vi":"màu sắc, Lượng từ",
+"meaning_vi":"màu sắc, vẻ ngoài",
 "parts":[
 {
 "char":"⺈",
@@ -7691,7 +7691,7 @@
 }
 ],
 "hook_vi":"Trên là con dao, dưới là khao khát",
-"story_vi":"Chữ hội ý: ghép ⺈ (con dao) với 巴 (khao khát) để gợi nghĩa “màu sắc, Lượng từ”.",
+"story_vi":"Chữ hội ý: ghép ⺈ (con dao) với 巴 (khao khát) để gợi nghĩa “màu sắc, vẻ ngoài”.",
 "storyType":"origin",
 "vietWords":[
 {
@@ -8730,7 +8730,7 @@
 "哇":{
 "pinyin":"wa",
 "hanViet":"oa",
-"meaning_vi":"thay thế, Wow!",
+"meaning_vi":"Wow!, âm thanh trẻ con khóc",
 "parts":[
 {
 "char":"口",
@@ -8744,7 +8744,7 @@
 }
 ],
 "hook_vi":"Bên trái miệng, bên phải thẻ ngọc",
-"story_vi":"Chữ hình thanh: 口 (miệng) chỉ nghĩa, 圭 gợi âm đọc (Hán Việt: khuê). Nghĩa: thay thế, Wow!.",
+"story_vi":"Chữ hình thanh: 口 (miệng) chỉ nghĩa, 圭 gợi âm đọc (Hán Việt: khuê). Nghĩa: Wow!, âm thanh trẻ con khóc.",
 "storyType":"origin",
 "vietWords":[],
 "falseFriend_vi":null
@@ -9600,7 +9600,7 @@
 "拟":{
 "pinyin":"nǐ",
 "hanViet":"nghĩ",
-"meaning_vi":"nghi ngờ, đa nghi",
+"meaning_vi":"dự định, phác thảo",
 "parts":[
 {
 "char":"扌",
@@ -9614,7 +9614,7 @@
 }
 ],
 "hook_vi":"Bên trái tay, bên phải sử dụng",
-"story_vi":"Chữ hình thanh: 扌 (tay) chỉ nghĩa, 以 gợi âm đọc (Hán Việt: dĩ). Nghĩa: nghi ngờ, đa nghi.",
+"story_vi":"Chữ hình thanh: 扌 (tay) chỉ nghĩa, 以 gợi âm đọc (Hán Việt: dĩ). Nghĩa: dự định, phác thảo.",
 "storyType":"origin",
 "vietWords":[],
 "falseFriend_vi":null
@@ -13165,7 +13165,7 @@
 "钟":{
 "pinyin":"zhōng",
 "hanViet":"chung",
-"meaning_vi":"cốc không quai, ly rượu",
+"meaning_vi":"một cái chuông, đồng hồ",
 "parts":[
 {
 "char":"钅",
@@ -13179,7 +13179,7 @@
 }
 ],
 "hook_vi":"Bên trái kim loại, bên phải bên trong",
-"story_vi":"Chữ hình thanh: 钅 (kim loại) chỉ nghĩa, 中 gợi âm đọc (Hán Việt: trung). Nghĩa: cốc không quai, ly rượu.",
+"story_vi":"Chữ hình thanh: 钅 (kim loại) chỉ nghĩa, 中 gợi âm đọc (Hán Việt: trung). Nghĩa: một cái chuông, đồng hồ.",
 "storyType":"origin",
 "vietWords":[
 {
@@ -15151,11 +15151,11 @@
 },
 {
 "char":"台",
-"name_vi":"ông, bàn (đài)",
+"name_vi":"bàn, cái bàn (đài)",
 "role":"sound"
 }
 ],
-"hook_vi":"Bên trái thịt, bên phải ông",
+"hook_vi":"Bên trái thịt, bên phải bàn",
 "story_vi":"Chữ hình thanh: ⺼ (thịt) chỉ nghĩa, 台 gợi âm đọc (Hán Việt: đài). Nghĩa: bào thai, lượng từ cho lứa.",
 "storyType":"origin",
 "vietWords":[
@@ -15866,7 +15866,7 @@
 "拐":{
 "pinyin":"guǎi",
 "hanViet":"quải",
-"meaning_vi":"rẽ, bắt cóc",
+"meaning_vi":"gậy, gậy đi bộ",
 "parts":[
 {
 "char":"扌",
@@ -15880,7 +15880,7 @@
 }
 ],
 "hook_vi":"Bên trái tay, bên phải khác",
-"story_vi":"Chữ hội ý: ghép 扌 (tay) với 另 (khác) để gợi nghĩa “rẽ, bắt cóc”.",
+"story_vi":"Chữ hội ý: ghép 扌 (tay) với 另 (khác) để gợi nghĩa “gậy, gậy đi bộ”.",
 "storyType":"origin",
 "vietWords":[],
 "falseFriend_vi":null
@@ -16165,7 +16165,7 @@
 },
 {
 "char":"丰",
-"name_vi":"sum suê (phong)",
+"name_vi":"dồi dào (phong)",
 "role":"meaning"
 },
 {
@@ -16174,8 +16174,8 @@
 "role":"meaning"
 }
 ],
-"hook_vi":"Trên là mái nhà, dưới là sum suê + miệng",
-"story_vi":"Mẹo nhớ: 宀 (mái nhà) cộng 丰 (sum suê) cộng 口 (miệng) thành 害 “gây hại cho, gây rắc rối cho”.",
+"hook_vi":"Trên là mái nhà, dưới là dồi dào + miệng",
+"story_vi":"Mẹo nhớ: 宀 (mái nhà) cộng 丰 (dồi dào) cộng 口 (miệng) thành 害 “gây hại cho, gây rắc rối cho”.",
 "storyType":"mnemonic",
 "vietWords":[
 {
@@ -17107,7 +17107,7 @@
 "药":{
 "pinyin":"yào",
 "hanViet":"dược",
-"meaning_vi":"lá của cây diên vĩ, thuốc",
+"meaning_vi":"thuốc, dược phẩm",
 "parts":[
 {
 "char":"艹",
@@ -17121,7 +17121,7 @@
 }
 ],
 "hook_vi":"Trên là cỏ, dưới là hẹn",
-"story_vi":"Chữ hình thanh: 艹 (cỏ) chỉ nghĩa, 约 gợi âm đọc (Hán Việt: yêu). Nghĩa: lá của cây diên vĩ, thuốc.",
+"story_vi":"Chữ hình thanh: 艹 (cỏ) chỉ nghĩa, 约 gợi âm đọc (Hán Việt: yêu). Nghĩa: thuốc, dược phẩm.",
 "storyType":"origin",
 "vietWords":[
 {
@@ -17309,10 +17309,10 @@
 "马":{
 "pinyin":"mǎ",
 "hanViet":"mã",
-"meaning_vi":"ngựa, Lượng từ",
+"meaning_vi":"ngựa, quân mã trong cờ tướng",
 "parts":[],
 "hook_vi":"Hình vẽ: ngựa",
-"story_vi":"Chữ tượng hình: dạng phồn thể 馬 vốn là hình vẽ gợi “ngựa, Lượng từ”; 马 là dạng giản thể.",
+"story_vi":"Chữ tượng hình: dạng phồn thể 馬 vốn là hình vẽ gợi “ngựa, quân mã trong cờ tướng”; 马 là dạng giản thể.",
 "storyType":"origin",
 "vietWords":[
 {
@@ -20113,7 +20113,7 @@
 "谊":{
 "pinyin":"yì",
 "hanViet":"nghị",
-"meaning_vi":"tình bạn, cũng đọc là yí",
+"meaning_vi":"tình bạn",
 "parts":[
 {
 "char":"讠",
@@ -20127,7 +20127,7 @@
 }
 ],
 "hook_vi":"Bên trái lời nói, bên phải thích hợp",
-"story_vi":"Mẹo nhớ: 讠 (lời nói) cộng 宜 (thích hợp) thành 谊 “tình bạn, cũng đọc là yí”.",
+"story_vi":"Mẹo nhớ: 讠 (lời nói) cộng 宜 (thích hợp) thành 谊 “tình bạn”.",
 "storyType":"mnemonic",
 "vietWords":[],
 "falseFriend_vi":null
@@ -21009,7 +21009,7 @@
 "证":{
 "pinyin":"zhèng",
 "hanViet":"chứng",
-"meaning_vi":"khiển trách, chứng chỉ",
+"meaning_vi":"chứng chỉ, bằng chứng",
 "parts":[
 {
 "char":"讠",
@@ -21023,7 +21023,7 @@
 }
 ],
 "hook_vi":"Bên trái lời nói, bên phải thẳng",
-"story_vi":"Mẹo nhớ: 讠 (lời nói) cộng 正 (thẳng) thành 证 “khiển trách, chứng chỉ”.",
+"story_vi":"Mẹo nhớ: 讠 (lời nói) cộng 正 (thẳng) thành 证 “chứng chỉ, bằng chứng”.",
 "storyType":"mnemonic",
 "vietWords":[
 {
@@ -22353,7 +22353,7 @@
 "游":{
 "pinyin":"yóu",
 "hanViet":"du",
-"meaning_vi":"bơi, đi",
+"meaning_vi":"đi, du lịch",
 "parts":[
 {
 "char":"氵",
@@ -22367,7 +22367,7 @@
 }
 ],
 "hook_vi":"Bên trái nước, bên phải du",
-"story_vi":"Chữ hội ý: ghép 氵 (nước) với 斿 (du) để gợi nghĩa “bơi, đi”.",
+"story_vi":"Chữ hội ý: ghép 氵 (nước) với 斿 (du) để gợi nghĩa “đi, du lịch”.",
 "storyType":"origin",
 "vietWords":[
 {
@@ -22388,7 +22388,7 @@
 "瓮":{
 "pinyin":"wèng",
 "hanViet":"úng",
-"meaning_vi":"đồ gốm đựng nước, lọ đất",
+"meaning_vi":"đồ gốm đựng nước",
 "parts":[
 {
 "char":"公",
@@ -22402,7 +22402,7 @@
 }
 ],
 "hook_vi":"Trên là công cộng, dưới là ngói",
-"story_vi":"Chữ hình thanh: 瓦 (ngói) chỉ nghĩa, 公 gợi âm đọc (Hán Việt: công). Nghĩa: đồ gốm đựng nước, lọ đất.",
+"story_vi":"Chữ hình thanh: 瓦 (ngói) chỉ nghĩa, 公 gợi âm đọc (Hán Việt: công). Nghĩa: đồ gốm đựng nước.",
 "storyType":"origin",
 "vietWords":[],
 "falseFriend_vi":null
@@ -22516,7 +22516,7 @@
 "衣":{
 "pinyin":"yī",
 "hanViet":"y",
-"meaning_vi":"quần áo, Lượng từ",
+"meaning_vi":"quần áo, mặc",
 "parts":[
 {
 "char":"亠",
@@ -22525,7 +22525,7 @@
 }
 ],
 "hook_vi":"Hình vẽ: quần áo",
-"story_vi":"Chữ tượng hình: nét chữ vốn là hình vẽ gợi “quần áo, Lượng từ”.",
+"story_vi":"Chữ tượng hình: nét chữ vốn là hình vẽ gợi “quần áo, mặc”.",
 "storyType":"origin",
 "vietWords":[
 {
@@ -22662,7 +22662,7 @@
 "制":{
 "pinyin":"zhì",
 "hanViet":"chế",
-"meaning_vi":"hệ thống, kiểm soát",
+"meaning_vi":"sản xuất, làm",
 "parts":[
 {
 "char":"巾",
@@ -22676,7 +22676,7 @@
 }
 ],
 "hook_vi":"Bên trái khăn, bên phải con dao",
-"story_vi":"Chữ hình thanh: 刂 (con dao) chỉ nghĩa, 巾 gợi âm đọc (Hán Việt: cân). Nghĩa: hệ thống, kiểm soát.",
+"story_vi":"Chữ hình thanh: 刂 (con dao) chỉ nghĩa, 巾 gợi âm đọc (Hán Việt: cân). Nghĩa: sản xuất, làm.",
 "storyType":"origin",
 "vietWords":[
 {
@@ -22877,7 +22877,7 @@
 "余":{
 "pinyin":"yú",
 "hanViet":"dư",
-"meaning_vi":"tôi, thừa",
+"meaning_vi":"thừa, thặng",
 "parts":[
 {
 "char":"人",
@@ -23901,7 +23901,7 @@
 "闽":{
 "pinyin":"mǐn",
 "hanViet":"mân",
-"meaning_vi":"cũng đọc là Mín",
+"meaning_vi":null,
 "parts":[
 {
 "char":"门",
@@ -23915,10 +23915,11 @@
 }
 ],
 "hook_vi":"Cửa trùm lên sâu bọ",
-"story_vi":"Chữ hình thanh: 虫 (sâu bọ) chỉ nghĩa, 门 gợi âm đọc (Hán Việt: môn). Nghĩa: cũng đọc là Mín.",
+"story_vi":"Chữ hình thanh: 虫 (sâu bọ) chỉ nghĩa, 门 gợi âm đọc (Hán Việt: môn). Nghĩa: nghĩa của chữ.",
 "storyType":"origin",
 "vietWords":[],
-"falseFriend_vi":null
+"falseFriend_vi":null,
+"needsReview":true
 },
 "南":{
 "pinyin":"nán",
@@ -25021,7 +25022,7 @@
 "幸":{
 "pinyin":"xìng",
 "hanViet":"hạnh",
-"meaning_vi":"được tin cậy, thân mật",
+"meaning_vi":"may mắn",
 "parts":[
 {
 "char":"土",
@@ -25040,7 +25041,7 @@
 }
 ],
 "hook_vi":"Trên là đất, dưới là tám + can",
-"story_vi":"Chữ hội ý: ghép 土 (đất) với 丷 (tám) với 干 (can) để gợi nghĩa “được tin cậy, thân mật”.",
+"story_vi":"Chữ hội ý: ghép 土 (đất) với 丷 (tám) với 干 (can) để gợi nghĩa “may mắn”.",
 "storyType":"origin",
 "vietWords":[
 {
@@ -27130,7 +27131,7 @@
 "嘜":{
 "pinyin":"mà",
 "hanViet":"mác",
-"meaning_vi":"dấu, cũng đọc là mà",
+"meaning_vi":"dấu",
 "parts":[
 {
 "char":"口",
@@ -27144,7 +27145,7 @@
 }
 ],
 "hook_vi":"Bên trái miệng, bên phải lúa mạch",
-"story_vi":"Chữ hình thanh: 口 (miệng) chỉ nghĩa, 麥 gợi âm đọc (Hán Việt: mạch). Nghĩa: dấu, cũng đọc là mà.",
+"story_vi":"Chữ hình thanh: 口 (miệng) chỉ nghĩa, 麥 gợi âm đọc (Hán Việt: mạch). Nghĩa: dấu.",
 "storyType":"origin",
 "vietWords":[],
 "falseFriend_vi":null
@@ -27306,7 +27307,7 @@
 "垃":{
 "pinyin":"lā",
 "hanViet":"lạp",
-"meaning_vi":"Tiếng Đài Loan đọc là lè",
+"meaning_vi":null,
 "parts":[
 {
 "char":"土",
@@ -27320,15 +27321,16 @@
 }
 ],
 "hook_vi":"Bên trái đất, bên phải đứng",
-"story_vi":"Chữ hình thanh: 土 (đất) chỉ nghĩa, 立 gợi âm đọc (Hán Việt: lập). Nghĩa: Tiếng Đài Loan đọc là lè.",
+"story_vi":"Chữ hình thanh: 土 (đất) chỉ nghĩa, 立 gợi âm đọc (Hán Việt: lập). Nghĩa: nghĩa của chữ.",
 "storyType":"origin",
 "vietWords":[],
-"falseFriend_vi":null
+"falseFriend_vi":null,
+"needsReview":true
 },
 "圾":{
 "pinyin":"jī",
 "hanViet":"sắc",
-"meaning_vi":"tiếng Đài Loan là sè",
+"meaning_vi":null,
 "parts":[
 {
 "char":"土",
@@ -27342,10 +27344,11 @@
 }
 ],
 "hook_vi":"Bên trái đất, bên phải và",
-"story_vi":"Chữ hình thanh: 土 (đất) chỉ nghĩa, 及 gợi âm đọc (Hán Việt: cập). Nghĩa: tiếng Đài Loan là sè.",
+"story_vi":"Chữ hình thanh: 土 (đất) chỉ nghĩa, 及 gợi âm đọc (Hán Việt: cập). Nghĩa: nghĩa của chữ.",
 "storyType":"origin",
 "vietWords":[],
-"falseFriend_vi":null
+"falseFriend_vi":null,
+"needsReview":true
 },
 "發":{
 "pinyin":"fā",
@@ -27487,7 +27490,7 @@
 "parts":[
 {
 "char":"幸",
-"name_vi":"được tin cậy (hạnh)",
+"name_vi":"may mắn (hạnh)",
 "role":"meaning"
 },
 {
@@ -27501,8 +27504,8 @@
 "role":"meaning"
 }
 ],
-"hook_vi":"Bên trái được tin cậy, bên phải đốt tre + bàn tay",
-"story_vi":"Chữ hội ý: ghép 幸 (được tin cậy) với 卩 (đốt tre) với 又 (bàn tay) để gợi nghĩa “thông báo, thông tin”.",
+"hook_vi":"Bên trái may mắn, bên phải đốt tre + bàn tay",
+"story_vi":"Chữ hội ý: ghép 幸 (may mắn) với 卩 (đốt tre) với 又 (bàn tay) để gợi nghĩa “thông báo, thông tin”.",
 "storyType":"origin",
 "vietWords":[
 {
@@ -27997,7 +28000,7 @@
 "胃":{
 "pinyin":"wèi",
 "hanViet":"vị",
-"meaning_vi":"dạ dày, Lượng từ",
+"meaning_vi":"dạ dày",
 "parts":[
 {
 "char":"田",
@@ -28011,7 +28014,7 @@
 }
 ],
 "hook_vi":"Trên là ruộng, dưới là thịt",
-"story_vi":"Chữ hội ý: ghép 田 (ruộng) với ⺼ (thịt) để gợi nghĩa “dạ dày, Lượng từ”.",
+"story_vi":"Chữ hội ý: ghép 田 (ruộng) với ⺼ (thịt) để gợi nghĩa “dạ dày”.",
 "storyType":"origin",
 "vietWords":[
 {
@@ -29002,7 +29005,7 @@
 "腿":{
 "pinyin":"tuǐ",
 "hanViet":"thối",
-"meaning_vi":"chân, Lượng",
+"meaning_vi":"chân",
 "parts":[
 {
 "char":"⺼",
@@ -29016,7 +29019,7 @@
 }
 ],
 "hook_vi":"Bên trái thịt, bên phải rút lui",
-"story_vi":"Chữ hội ý: ghép ⺼ (thịt) với 退 (rút lui) để gợi nghĩa “chân, Lượng”.",
+"story_vi":"Chữ hội ý: ghép ⺼ (thịt) với 退 (rút lui) để gợi nghĩa “chân”.",
 "storyType":"origin",
 "vietWords":[],
 "falseFriend_vi":null
@@ -29319,7 +29322,7 @@
 "缥":{
 "pinyin":"piāo",
 "hanViet":"phiêu",
-"meaning_vi":"cách phát âm ở Đài Loan, xanh nhạt",
+"meaning_vi":"xanh nhạt, vải lụa màu xanh nhạt",
 "parts":[
 {
 "char":"纟",
@@ -29333,7 +29336,7 @@
 }
 ],
 "hook_vi":"Bên trái sợi tơ, bên phải vé",
-"story_vi":"Chữ hình thanh: 纟 (sợi tơ) chỉ nghĩa, 票 gợi âm đọc (Hán Việt: phiếu). Nghĩa: cách phát âm ở Đài Loan, xanh nhạt.",
+"story_vi":"Chữ hình thanh: 纟 (sợi tơ) chỉ nghĩa, 票 gợi âm đọc (Hán Việt: phiếu). Nghĩa: xanh nhạt, vải lụa màu xanh nhạt.",
 "storyType":"origin",
 "vietWords":[],
 "falseFriend_vi":null
@@ -32076,11 +32079,11 @@
 },
 {
 "char":"台",
-"name_vi":"ông, bàn (đài)",
+"name_vi":"bàn, cái bàn (đài)",
 "role":"sound"
 }
 ],
-"hook_vi":"Bên trái tay, bên phải ông",
+"hook_vi":"Bên trái tay, bên phải bàn",
 "story_vi":"Chữ hình thanh: 扌 (tay) chỉ nghĩa, 台 gợi âm đọc (Hán Việt: đài). Nghĩa: nâng, nhấc.",
 "storyType":"origin",
 "vietWords":[],
@@ -32455,7 +32458,7 @@
 "于":{
 "pinyin":"yú",
 "hanViet":"vu",
-"meaning_vi":"đi, lấy",
+"meaning_vi":"chỉ thời gian hoặc địa điểm",
 "parts":[
 {
 "char":"二",
@@ -32469,7 +32472,7 @@
 }
 ],
 "hook_vi":"Số hai đan vào nét móc",
-"story_vi":"Mẹo nhớ: 二 (số hai) cộng 亅 (nét móc) thành 于 “đi, lấy”.",
+"story_vi":"Mẹo nhớ: 二 (số hai) cộng 亅 (nét móc) thành 于 “chỉ thời gian hoặc địa điểm”.",
 "storyType":"mnemonic",
 "vietWords":[
 {
@@ -32922,11 +32925,11 @@
 },
 {
 "char":"阿",
-"name_vi":"cũng đọc là à (a)",
+"name_vi":"nịnh nọt (a)",
 "role":"sound"
 }
 ],
-"hook_vi":"Bên trái miệng, bên phải cũng đọc là à",
+"hook_vi":"Bên trái miệng, bên phải nịnh nọt",
 "story_vi":"Chữ hình thanh: 口 (miệng) chỉ nghĩa, 阿 gợi âm đọc (Hán Việt: a). Nghĩa: thán từ biểu thị sự ngạc nhiên, A!.",
 "storyType":"origin",
 "vietWords":[],
@@ -36242,7 +36245,7 @@
 "雌":{
 "pinyin":"cí",
 "hanViet":"thư",
-"meaning_vi":"giống cái, Phát âm Đài Loan cī",
+"meaning_vi":"giống cái",
 "parts":[
 {
 "char":"此",
@@ -36256,7 +36259,7 @@
 }
 ],
 "hook_vi":"Bên trái này, bên phải chim đuôi ngắn",
-"story_vi":"Chữ hình thanh: 隹 (chim đuôi ngắn) chỉ nghĩa, 此 gợi âm đọc (Hán Việt: thử). Nghĩa: giống cái, Phát âm Đài Loan cī.",
+"story_vi":"Chữ hình thanh: 隹 (chim đuôi ngắn) chỉ nghĩa, 此 gợi âm đọc (Hán Việt: thử). Nghĩa: giống cái.",
 "storyType":"origin",
 "vietWords":[
 {
@@ -36442,10 +36445,10 @@
 "丰":{
 "pinyin":"fēng",
 "hanViet":"phong",
-"meaning_vi":"sum suê, đẫy đà",
+"meaning_vi":"dồi dào, phong phú",
 "parts":[],
-"hook_vi":"Hình vẽ: sum suê",
-"story_vi":"Chữ tượng hình: dạng phồn thể 豐 vốn là hình vẽ gợi “sum suê, đẫy đà”; 丰 là dạng giản thể.",
+"hook_vi":"Hình vẽ: dồi dào",
+"story_vi":"Chữ tượng hình: dạng phồn thể 豐 vốn là hình vẽ gợi “dồi dào, phong phú”; 丰 là dạng giản thể.",
 "storyType":"origin",
 "vietWords":[
 {
@@ -37876,7 +37879,7 @@
 "雨":{
 "pinyin":"yǔ",
 "hanViet":"vũ",
-"meaning_vi":"mưa, Lượng từ",
+"meaning_vi":"mưa, rơi",
 "parts":[
 {
 "char":"帀",
@@ -37885,7 +37888,7 @@
 }
 ],
 "hook_vi":"Hình vẽ: mưa",
-"story_vi":"Chữ tượng hình: nét chữ vốn là hình vẽ gợi “mưa, Lượng từ”.",
+"story_vi":"Chữ tượng hình: nét chữ vốn là hình vẽ gợi “mưa, rơi”.",
 "storyType":"origin",
 "vietWords":[],
 "falseFriend_vi":null,
@@ -40064,7 +40067,7 @@
 "佛":{
 "pinyin":"fú",
 "hanViet":"phật",
-"meaning_vi":"dường như, trang sức đầu",
+"meaning_vi":"dường như, Phật",
 "parts":[
 {
 "char":"亻",
@@ -40078,7 +40081,7 @@
 }
 ],
 "hook_vi":"Bên trái người, bên phải không",
-"story_vi":"Chữ hình thanh: 亻 (người) chỉ nghĩa, 弗 gợi âm đọc (Hán Việt: phất). Nghĩa: dường như, trang sức đầu.",
+"story_vi":"Chữ hình thanh: 亻 (người) chỉ nghĩa, 弗 gợi âm đọc (Hán Việt: phất). Nghĩa: dường như, Phật.",
 "storyType":"origin",
 "vietWords":[
 {
@@ -40395,5 +40398,430 @@
 }
 ],
 "falseFriend_vi":null
+},
+"萍":{
+"pinyin":"píng",
+"hanViet":"bình",
+"meaning_vi":"bèo nổi",
+"parts":[
+{
+"char":"艹",
+"name_vi":"cỏ",
+"role":"meaning"
+},
+{
+"char":"泙",
+"name_vi":"bình",
+"role":"sound"
+}
+],
+"hook_vi":"Trên là cỏ, dưới là bình",
+"story_vi":"Chữ hình thanh: 艹 (cỏ) chỉ nghĩa, 泙 gợi âm đọc (Hán Việt: bình). Nghĩa: bèo nổi.",
+"storyType":"origin",
+"vietWords":[],
+"falseFriend_vi":null
+},
+"泉":{
+"pinyin":"quán",
+"hanViet":"tuyền",
+"meaning_vi":"suối, miệng suối",
+"parts":[
+{
+"char":"白",
+"name_vi":"trắng",
+"role":"meaning"
+},
+{
+"char":"水",
+"name_vi":"nước",
+"role":"meaning"
+}
+],
+"hook_vi":"Trên là trắng, dưới là nước",
+"story_vi":"Chữ hội ý: ghép 白 (trắng) với 水 (nước) để gợi nghĩa “suối, miệng suối”.",
+"storyType":"origin",
+"vietWords":[],
+"falseFriend_vi":null
+},
+"浪":{
+"pinyin":"làng",
+"hanViet":"lãng",
+"meaning_vi":"sóng, ngọn sóng",
+"parts":[
+{
+"char":"氵",
+"name_vi":"nước",
+"role":"meaning"
+},
+{
+"char":"良",
+"name_vi":"tốt, rất (lương)",
+"role":"sound"
+}
+],
+"hook_vi":"Bên trái nước, bên phải tốt",
+"story_vi":"Chữ hình thanh: 氵 (nước) chỉ nghĩa, 良 gợi âm đọc (Hán Việt: lương). Nghĩa: sóng, ngọn sóng.",
+"storyType":"origin",
+"vietWords":[
+{
+"viet":"lãng phí",
+"hanzi":"浪费"
+},
+{
+"viet":"lãng mạn",
+"hanzi":"浪漫"
+},
+{
+"viet":"lãng nhân",
+"hanzi":"浪人"
+}
+],
+"falseFriend_vi":null
+},
+"迹":{
+"pinyin":"jī",
+"hanViet":"tích",
+"meaning_vi":"dấu chân, vết",
+"parts":[
+{
+"char":"辶",
+"name_vi":"bước đi",
+"role":"meaning"
+},
+{
+"char":"亦",
+"name_vi":"cũng (diệc)",
+"role":"sound"
+}
+],
+"hook_vi":"Bước đi đỡ cũng từ phía dưới bên trái",
+"story_vi":"Chữ hình thanh: 辶 (bước đi) chỉ nghĩa, 亦 gợi âm đọc (Hán Việt: diệc). Nghĩa: dấu chân, vết.",
+"storyType":"origin",
+"vietWords":[
+{
+"viet":"di tích",
+"hanzi":"遗迹"
+},
+{
+"viet":"thánh tích",
+"hanzi":"圣迹"
+},
+{
+"viet":"quỹ tích",
+"hanzi":"轨迹"
+}
+],
+"falseFriend_vi":null
+},
+"悄":{
+"pinyin":"qiāo",
+"hanViet":"tiễu",
+"meaning_vi":"yên lặng, buồn",
+"parts":[
+{
+"char":"忄",
+"name_vi":"tim, lòng",
+"role":"meaning"
+},
+{
+"char":"肖",
+"name_vi":"giống (tiêu)",
+"role":"sound"
+}
+],
+"hook_vi":"Bên trái tim, bên phải giống",
+"story_vi":"Chữ hình thanh: 忄 (tim) chỉ nghĩa, 肖 gợi âm đọc (Hán Việt: tiêu). Nghĩa: yên lặng, buồn.",
+"storyType":"origin",
+"vietWords":[],
+"falseFriend_vi":null
+},
+"泪":{
+"pinyin":"lèi",
+"hanViet":"lệ",
+"meaning_vi":"nước mắt",
+"parts":[
+{
+"char":"氵",
+"name_vi":"nước",
+"role":"meaning"
+},
+{
+"char":"目",
+"name_vi":"mắt",
+"role":"meaning"
+}
+],
+"hook_vi":"Bên trái nước, bên phải mắt",
+"story_vi":"Mẹo nhớ: 氵 (nước) cộng 目 (mắt) thành 泪 “nước mắt”.",
+"storyType":"mnemonic",
+"vietWords":[],
+"falseFriend_vi":null
+},
+"壳":{
+"pinyin":"ké",
+"hanViet":"xác",
+"meaning_vi":"vỏ, lớp vỏ",
+"parts":[
+{
+"char":"士",
+"name_vi":"kẻ sĩ",
+"role":"meaning"
+},
+{
+"char":"冗",
+"name_vi":"thừa (nhũng)",
+"role":"meaning"
+}
+],
+"hook_vi":"Trên là kẻ sĩ, dưới là thừa",
+"story_vi":"Mẹo nhớ: 士 (kẻ sĩ) cộng 冗 (thừa) thành 壳 “vỏ, lớp vỏ”.",
+"storyType":"mnemonic",
+"vietWords":[],
+"falseFriend_vi":null
+},
+"虾":{
+"pinyin":"xiā",
+"hanViet":"hà",
+"meaning_vi":"tôm, tôm sú",
+"parts":[
+{
+"char":"虫",
+"name_vi":"sâu bọ",
+"role":"meaning"
+},
+{
+"char":"下",
+"name_vi":"xuống (hạ)",
+"role":"sound"
+}
+],
+"hook_vi":"Bên trái sâu bọ, bên phải xuống",
+"story_vi":"Chữ hình thanh: 虫 (sâu bọ) chỉ nghĩa, 下 gợi âm đọc (Hán Việt: hạ). Nghĩa: tôm, tôm sú.",
+"storyType":"origin",
+"vietWords":[],
+"falseFriend_vi":null
+},
+"像":{
+"pinyin":"xiàng",
+"hanViet":"tượng",
+"meaning_vi":"giống, như",
+"parts":[
+{
+"char":"亻",
+"name_vi":"người",
+"role":"meaning"
+},
+{
+"char":"象",
+"name_vi":"voi, hình dáng (tượng)",
+"role":"sound"
+}
+],
+"hook_vi":"Bên trái người, bên phải voi",
+"story_vi":"Chữ hình thanh: 亻 (người) chỉ nghĩa, 象 gợi âm đọc (Hán Việt: tượng). Nghĩa: giống, như.",
+"storyType":"origin",
+"vietWords":[
+{
+"viet":"tưởng tượng",
+"hanzi":"想像"
+}
+],
+"falseFriend_vi":null
+},
+"淘":{
+"pinyin":"táo",
+"hanViet":"đào",
+"meaning_vi":"rửa, làm sạch",
+"parts":[
+{
+"char":"氵",
+"name_vi":"nước",
+"role":"meaning"
+},
+{
+"char":"匋",
+"name_vi":"gốm sứ (đào)",
+"role":"sound"
+}
+],
+"hook_vi":"Bên trái nước, bên phải gốm sứ",
+"story_vi":"Chữ hình thanh: 氵 (nước) chỉ nghĩa, 匋 gợi âm đọc (Hán Việt: đào). Nghĩa: rửa, làm sạch.",
+"storyType":"origin",
+"vietWords":[],
+"falseFriend_vi":null
+},
+"珠":{
+"pinyin":"zhū",
+"hanViet":"châu",
+"meaning_vi":"hạt, trân châu",
+"parts":[
+{
+"char":"王",
+"name_vi":"vua, ngọc",
+"role":"meaning"
+},
+{
+"char":"朱",
+"name_vi":"màu son (chu)",
+"role":"sound"
+}
+],
+"hook_vi":"Bên trái vua, bên phải màu son",
+"story_vi":"Chữ hình thanh: 王 (vua) chỉ nghĩa, 朱 gợi âm đọc (Hán Việt: chu). Nghĩa: hạt, trân châu.",
+"storyType":"origin",
+"vietWords":[],
+"falseFriend_vi":null
+},
+"篮":{
+"pinyin":"lán",
+"hanViet":"lam",
+"meaning_vi":"cái rổ, rổ",
+"parts":[
+{
+"char":"⺮",
+"name_vi":"tre",
+"role":"meaning"
+},
+{
+"char":"监",
+"name_vi":"giám sát (giam)",
+"role":"sound"
+}
+],
+"hook_vi":"Trên là tre, dưới là giám sát",
+"story_vi":"Chữ hình thanh: ⺮ (tre) chỉ nghĩa, 监 gợi âm đọc (Hán Việt: giam). Nghĩa: cái rổ, rổ.",
+"storyType":"origin",
+"vietWords":[],
+"falseFriend_vi":null
+},
+"亮":{
+"pinyin":"liàng",
+"hanViet":"lượng",
+"meaning_vi":"sáng, ánh",
+"parts":[
+{
+"char":"亠",
+"name_vi":"đầu (nắp)",
+"role":"meaning"
+},
+{
+"char":"口",
+"name_vi":"miệng",
+"role":"meaning"
+},
+{
+"char":"冖",
+"name_vi":"khăn trùm",
+"role":"meaning"
+},
+{
+"char":"几",
+"name_vi":"ghế",
+"role":"meaning"
+}
+],
+"hook_vi":"Hình vẽ: sáng",
+"story_vi":"Chữ tượng hình: nét chữ vốn là hình vẽ gợi “sáng, ánh”.",
+"storyType":"origin",
+"vietWords":[],
+"falseFriend_vi":null
+},
+"晶":{
+"pinyin":"jīng",
+"hanViet":"tinh",
+"meaning_vi":"tinh thể",
+"parts":[
+{
+"char":"日",
+"name_vi":"mặt trời",
+"role":"meaning"
+},
+{
+"char":"日",
+"name_vi":"mặt trời",
+"role":"meaning"
+},
+{
+"char":"日",
+"name_vi":"mặt trời",
+"role":"meaning"
+}
+],
+"hook_vi":"Trên là mặt trời, dưới là mặt trời + mặt trời",
+"story_vi":"Chữ hội ý: ghép 日 (mặt trời) với 日 (mặt trời) với 日 (mặt trời) để gợi nghĩa “tinh thể”.",
+"storyType":"origin",
+"vietWords":[
+{
+"viet":"kết tinh",
+"hanzi":"结晶"
+},
+{
+"viet":"tinh thể",
+"hanzi":"晶体"
+},
+{
+"viet":"đơn tinh",
+"hanzi":"单晶"
+}
+],
+"falseFriend_vi":null
+},
+"坪":{
+"pinyin":"píng",
+"hanViet":"bình",
+"meaning_vi":"đồng bằng, bình",
+"parts":[
+{
+"char":"土",
+"name_vi":"đất",
+"role":"meaning"
+},
+{
+"char":"平",
+"name_vi":"phẳng, bằng (bình)",
+"role":"sound"
+}
+],
+"hook_vi":"Bên trái đất, bên phải phẳng",
+"story_vi":"Chữ hình thanh: 土 (đất) chỉ nghĩa, 平 gợi âm đọc (Hán Việt: bình). Nghĩa: đồng bằng, bình.",
+"storyType":"origin",
+"vietWords":[],
+"falseFriend_vi":null
+},
+"展":{
+"pinyin":"zhǎn",
+"hanViet":"triển",
+"meaning_vi":"mở ra, mở rộng",
+"parts":[
+{
+"char":"尸",
+"name_vi":"thân người",
+"role":"meaning"
+},
+{
+"char":"衣",
+"name_vi":"áo",
+"role":"meaning"
+}
+],
+"hook_vi":"Thân người che áo từ phía trên bên trái",
+"story_vi":"Chữ hội ý: ghép 尸 (thân người) với 衣 (áo) để gợi nghĩa “mở ra, mở rộng”.",
+"storyType":"origin",
+"vietWords":[
+{
+"viet":"phát triển",
+"hanzi":"发展"
+},
+{
+"viet":"tiến triển",
+"hanzi":"进展"
+},
+{
+"viet":"triển vọng",
+"hanzi":"展望"
+}
+],
+"falseFriend_vi":null,
+"needsReview":true
 }
 }

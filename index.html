@@ -1896,7 +1896,7 @@ async function exportBackup(){
 function storyCoverText(){
   if (!Story.data) { Story.load().then(() => { const el = $("#storycover"); if (el) el.innerHTML = storyCoverText(); }).catch(() => {}); return "Checking which characters have story cards…"; }
   const deck = curDeck(), chars = [...new Set((deck ? deck.cards : []).flatMap(c => Story.hanOf(c.w)))], miss = chars.filter(c => !Story.entry(c));
-  return `${chars.length - miss.length} of ${chars.length} characters in this deck have a story card.${miss.length ? ` Missing: <span class="han" style="font-size:17px">${esc(miss.join(" "))}</span>` : ""}`;
+  return `${chars.length - miss.length} of ${chars.length} characters in this deck have a story card.${miss.length ? ` Missing: <span class="han" style="font-size:17px">${esc(miss.join(" "))}</span> <button class="linkish" data-act="copymiss" data-chars="${esc(miss.join(""))}">Copy missing characters</button>` : ""}`;
 }
 function newAllowanceGap(){ return Math.max(0, modeStats().fresh.length - newAllowance()); }
 function addLessons(deck, lessons){
@@ -1963,6 +1963,7 @@ document.addEventListener("click", e => {
     case "qhooks": return quizHooks();
     case "story": return Story.open(ds.w);
     case "dstoryok": D.pending.storyOk = true; return render();
+    case "copymiss": return navigator.clipboard.writeText(ds.chars).then(() => toast("Copied. Add them to the story card data to give them cards."), () => toast(ds.chars));
     case "qend": { if (Strokes.word) Strokes.close(); const done = Q.res.length; if (!done) { Q.phase = "setup"; return render(); } Q.items = Q.items.slice(0, done); Q.phase = "done"; return render(); }
     case "qretry": { const missed = Q.items.filter((_,i) => !(Q.res[i] && Q.res[i].ok)); return startQuiz(missed); }
     case "qsetup": Q.phase = "setup"; return render();
