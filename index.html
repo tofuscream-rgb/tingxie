@@ -242,6 +242,45 @@ h3{margin:22px 0 10px;font-size:18px}
 .bk-info b{font-size:18px}
 .bk-acts{margin-top:6px;gap:6px}
 .bk-edit{margin-top:8px;display:flex;flex-direction:column;gap:2px}
+.focusbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--jade-soft);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px}
+.focusbar span{flex:1;min-width:160px}
+.nb-sum .nb-stat{display:flex;flex-direction:column;gap:2px;min-width:130px;flex:1}
+.nb-stat b{font-size:24px}
+.nb-stat span:not(.nb-bar){font-size:13px;color:var(--muted)}
+.nb-bar{display:block;height:6px;background:var(--surface-2);border-radius:3px;overflow:hidden;min-width:60px}
+.nb-bar span{display:block;height:100%;background:var(--jade);border-radius:3px}
+.nb-pick select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.nb-u{margin:12px 0;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:10px 12px}
+.nb-u>summary{display:flex;flex-wrap:wrap;align-items:center;gap:10px;cursor:pointer;font-size:18px;min-height:44px}
+.nb-u>summary .nb-bar{flex:1;max-width:200px}
+.nb-uacts{gap:6px;margin:4px 0 8px}
+.nb-ls{list-style:none;margin:0;padding:0}
+.nb-l{border-top:1px solid var(--line)}
+.nb-lhead{display:flex;align-items:center;gap:10px;min-height:52px}
+.nb-lhead input[type=checkbox]{width:22px;height:22px;flex:none}
+.nb-lhead .nb-bar{width:70px;flex:none}
+.nb-ltitle{flex:1;text-align:left;background:none;border:0;padding:10px 0;color:var(--ink);font:inherit;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;cursor:pointer}
+.nb-ltitle b{font-size:18px}
+.nb-meta{flex-basis:100%;font-size:13px}
+.nb-body{padding:4px 0 14px 32px}
+.nb-body section{margin:10px 0}
+.nb-body h3{font-size:16px;margin:0 0 6px}
+.nb-group h4{margin:8px 0 4px;font-size:15px}
+.nb-table{width:100%;border-collapse:collapse}
+.nb-table td{border-top:1px solid var(--line);padding:6px 6px;vertical-align:top;font-size:15px}
+.nb-ch{font-size:26px;line-height:1;border:1px solid var(--line);background:var(--surface-2);border-radius:8px;min-width:46px;min-height:46px;padding:6px;color:var(--ink);cursor:pointer;margin:2px}
+.nb-py{white-space:nowrap;color:var(--jade);font-size:16px}
+.nb-tags{white-space:nowrap;text-align:right}
+.nb-tag{display:inline-block;font-size:12px;border-radius:6px;padding:2px 5px;margin-left:3px;background:var(--surface-2);border:1px solid var(--line)}
+.nb-tag.recog{background:#E5EEF9;color:#2D5B8C;border-color:#C9DAEE}
+.nb-tag.write{background:#F7E9E4;color:#9A4A33;border-color:#EBCFC5}
+.nb-tag.words{background:#EEE8F6;color:#62489A;border-color:#DCD0EC}
+.nb-tag.ok{color:var(--jade)}
+.nb-tag.miss,.nb-tag.warn{color:var(--bad)}
+.nb-src{font-family:system-ui,sans-serif;font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 4px;color:var(--muted)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .nb-tag.recog{background:#1f2d3d;color:#9cc0e8;border-color:#2e4157}:root:not([data-theme="light"]) .nb-tag.write{background:#3a2621;color:#e5a58f;border-color:#55362d}:root:not([data-theme="light"]) .nb-tag.words{background:#2d2640;color:#c3b0ea;border-color:#433761}}
+:root[data-theme="dark"] .nb-tag.recog{background:#1f2d3d;color:#9cc0e8;border-color:#2e4157}:root[data-theme="dark"] .nb-tag.write{background:#3a2621;color:#e5a58f;border-color:#55362d}:root[data-theme="dark"] .nb-tag.words{background:#2d2640;color:#c3b0ea;border-color:#433761}
+@media (max-width:600px){.nb-body{padding-left:0}.nb-table td{font-size:14px}}
 .an-sum p{margin:4px 0}
 .an-flagc{color:var(--bad);font-weight:600}
 .an-u{margin:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:8px 10px}
@@ -544,7 +583,7 @@ function schedule(prev, g, now=Date.now()){
    "practice" Study all: every non-mastered word in random order. Ratings never touch the schedule.
 */
 const practiceRounds = {};                                     // "deckId:mode" -> Set of ids practised this round
-const roundSet = () => (practiceRounds[S.meta.current + ":" + S.mode] ||= new Set());
+const roundSet = () => (practiceRounds[S.meta.current + ":" + S.mode + (Focus && Focus.deck === S.meta.current ? ":" + Focus.label : "")] ||= new Set());
 const blankSession = () => ({phase:"setup", kind:null, queue:[], total:0, finished:new Set(), again:0,
   cur:null, flipped:false, isNew:{}, relearn:{}, due:0, fresh:0});
 let sess = blankSession();
@@ -561,9 +600,10 @@ function modeStats(){                                          // deck-level cou
   const deck = curDeck(), p = curProg(), now = Date.now();
   const out = {total:0, fresh:[], due:[], reviewed:0, mastered:0};
   if (!deck) return out;
-  out.total = deck.cards.length;
+  const cards = focusCards();
+  out.total = cards.length;
   const due = [];
-  for (const c of deck.cards) {
+  for (const c of cards) {
     const st = p.srs[c.id];
     if (st && st.m) { out.mastered++; continue; }
     const s = st && st[S.mode];
@@ -578,7 +618,7 @@ function plannedSession(kind){                                 // which words th
   const z = S.meta.settings.sessSize, n = z === "all" ? Infinity : +z;
   if (kind === "practice") {
     const done = roundSet(), p = curProg();
-    const pool = curDeck().cards.filter(c => !(p.srs[c.id]||{}).m && !done.has(c.id)).map(c => c.id);
+    const pool = focusCards().filter(c => !(p.srs[c.id]||{}).m && !done.has(c.id)).map(c => c.id);
     return {ids: shuffle(pool).slice(0, n), pool: pool.length, due:0, fresh:0};
   }
   const st = modeStats(), freshOk = st.fresh.slice(0, newAllowance());
@@ -679,6 +719,7 @@ function render(){
   else if (S.tab === "reading") renderReading();
   else if (S.tab === "books") renderBooks();
   else renderDecks();
+  if ((S.tab === "review" || S.tab === "quiz") && Focus && Focus.deck === S.meta.current) $("#app").insertAdjacentHTML("afterbegin", focusBarHTML());
 }
 function noticeHTML(){
   if (!("speechSynthesis" in window)) return `<div class="notice">This browser can’t speak. Try Chrome, Edge or Safari for audio and dictation.</div>`;
@@ -792,20 +833,21 @@ function quizSpeak(slow){ const it = Q.items[Q.i]; if (!it || it.ss) return; TTS
 function startQuiz(items){
   const deck = curDeck(); if (!deck || !deck.cards.length) return;
   if (!items) {
-    const pool = shuffle(deck.cards.slice());
+    const pool = shuffle(focusCards().slice());
     const n = Q.n === "all" ? pool.length : Math.min(Q.n, pool.length);
     items = pool.slice(0, n).map(card => {
       let phrase = null;
       if (Q.type === "phrase") { const ex = splitExamples(card); if (ex.length) phrase = ex[Math.floor(Math.random()*ex.length)]; }
       return {card, phrase};
     });
-    if (items.length >= 5) { const ss = Story.sameSoundItem(deck.cards); if (ss) items.push(ss); }   // one "same sound" question when the deck has one
+    if (items.length >= 5) { const ss = Story.sameSoundItem(focusCards()); if (ss) items.push(ss); }   // one "same sound" question when the deck has one
   }
   Q.items = shuffle(items.slice()); Q.i = 0; Q.res = []; Q.check = null; Q.shown = false; Q.hint = false; Q.hooks = null; Q.pick = null; Q.phase = "run";
   render(); quizSpeak();
 }
 function quizRecord(ok, input){
   const it = Q.items[Q.i]; Q.res[Q.i] = {ok, input};
+  if (it.card && !it.ss) { const p = curProg(); p.dict ||= {}; const d = p.dict[it.card.id] ||= {ok:0, miss:0}; if (ok) d.ok++; else d.miss++; d.last = Date.now(); d.lastOk = ok; saveProg(S.meta.current); }
   if (!ok) {
     const p = curProg(), st = p.srs[it.card.id] || {};
     if (!st.m) { p.srs[it.card.id] = Object.assign({}, st, {read: schedule(st.read, 1)}); saveProg(S.meta.current); }
@@ -1234,6 +1276,7 @@ function renderReading(){
       <label class="tog"><input type="checkbox" data-tog="readPy" ${set.readPy === false ? "" : "checked"}>Pinyin</label>
       <label class="tog"><input type="checkbox" data-tog="readHl" ${set.readHl === false ? "" : "checked"}>Underline deck words</label>
       <button class="btn" data-act="rall" style="margin-left:auto">Read whole lesson</button>
+      ${L.bookLesson ? `<button class="btn" data-act="rmark">${(curProg().read || {})[L.id] ? "Read ✓" : "Mark as read"}</button>` : ""}
       <button class="btn" data-act="redit">Edit text</button>
       <button class="btn danger" data-act="rdel">${D.confirm === "l" + L.id ? "Tap again to remove" : "Remove passage"}</button>
     </div>
@@ -1581,8 +1624,9 @@ const Analyzer = {
       await Files.del("scan-" + id);
     } catch (e) { return toast(quotaError(e) ? "Not enough storage space on this device." : "Couldn’t save the analysis."); }
     const n = structure.units.reduce((t, u) => t + u.lessons.length, 0);
-    toast(`Saved ${n} lesson${n === 1 ? "" : "s"} in ${structure.units.length} unit${structure.units.length === 1 ? "" : "s"}.`);
-    this.close();
+    toast(`Saved ${n} lesson${n === 1 ? "" : "s"} in ${structure.units.length} unit${structure.units.length === 1 ? "" : "s"}. Making flashcards…`);
+    this.view = null; this.edit = null; Library.nb = id; render();
+    await Notebook.build(id);
   },
   async discard(){
     const id = this.view, b = Library.get(id);
@@ -1676,12 +1720,321 @@ async function analysisAction(act, el){
   A.keep(); render();
 }
 
+/* ---------- lesson notebooks ----------
+   A saved textbook analysis becomes a deck of its own (Review, Quiz, FSRS and backups all work on it as on any
+   deck) holding one card per official character or word, and one Reading lesson per lesson with text. Cards are
+   identified by word and pinyin, so a character taught in several lessons is one card, while 长 cháng and
+   长 zhǎng stay two. Building again keeps every card's id, so progress is never reset. */
+const CAT_NAMES = {recog:"会认", write:"会写", words:"词语"};
+const normPy = p => String(p || "").toLowerCase().replace(/[\s'’]+/g, "");
+const cardKey = (w, p) => w + "|" + normPy(p);
+// Pinyin for a character as it is read in the lesson (so 长 in 长大 is zhǎng), else its most common reading
+function contextPinyin(w, text, pp){
+  const T = [...text], W = [...w];
+  for (let i = 0; i + W.length <= T.length; i++) if (W.every((c, k) => T[i + k] === c)) {
+    const py = pinyinOf(text, pp); return py.slice(i, i + W.length).join(" ");
+  }
+  return pinyinOf(w, pp).join(" ");
+}
+// A word the dictionary also lists with a neutral tone (告诉 gào su "to tell" beside gào sù "to press charges"):
+// the neutral reading is the everyday one
+function preferNeutral(w, p){
+  const plain = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const ours = p.split(" ");
+  for (const e of Dict.lookup(w)) {
+    const th = e.p.toLowerCase().split(" ");
+    if (th.length === ours.length && plain(th.join(" ")) === plain(p) && th.some((x, i) => plain(x) === x && x !== ours[i])) return th.join(" ");
+  }
+  return p;
+}
+// The first real sense: archaic variants, surnames and cross-references come last
+function firstDefs(entries, n = 3){
+  const weak = d => /^(old |archaic )?variant of|^(also )?surname |^see |^used in /i.test(d);
+  for (const e of entries) { const good = e.defs.filter(d => !weak(d)); if (good.length) return good.slice(0, n).join("; "); }
+  return entries.length ? entries[0].defs.slice(0, n).join("; ") : "";
+}
+const Notebook = {
+  busy:null,
+  deckFor(b){ const id = b.deckId; return id && S.decks[id] ? id : null; },
+  // Create or update the textbook's deck from its saved structure
+  async build(bookId){
+    const b = Library.get(bookId); if (!b || !b.structure) return;
+    this.busy = bookId; if (S.tab === "books") render();
+    try {
+      const pp = await loadPinyin();
+      await Dict.load(); const dictOk = !!Dict.map;
+      this.bookChars = new Set(b.structure.units.flatMap(u => u.lessons.flatMap(L => hanOf((L.title || "") + (L.text || "")))));
+      let did = this.deckFor(b);
+      if (!did) {
+        did = "d" + uid();
+        S.decks[did] = {name: b.title, cards:[], nextId:0, lessons:[], bookId, fromBook: bookId};
+        S.prog[did] = {srs:{}, daily:{}}; S.meta.decks.push({id:did, name:b.title});
+        await Library.update(bookId, {deckId: did});
+      }
+      const deck = S.decks[did], prog = S.prog[did] ||= {srs:{}, daily:{}};
+      deck.bookId = bookId; deck.fromBook = bookId;
+      const byKey = new Map(deck.cards.map(c => [cardKey(c.w, c.p), c]));
+      // The same character with the same reading in your other decks: reuse your meaning, examples and progress
+      const elsewhere = new Map();
+      for (const [id, d] of Object.entries(S.decks)) if (id !== did) for (const c of d.cards || []) { const k = cardKey(c.w, c.p); if (!elsewhere.has(k)) elsewhere.set(k, {c, id}); }
+      let made = 0, reused = 0;
+      const lessonsOut = [];
+      for (const u of b.structure.units) for (const L of u.lessons) {
+        const ctx = (L.title || "") + "\n" + (L.text || ""), segWords = segmentWords(L.text || "");
+        L.cards = {recog:[], write:[], words:[]};
+        for (const cat of ["recog", "write", "words"]) for (const w of L[cat] || []) {
+          let p = contextPinyin(w, ctx, pp);
+          if (dictOk && [...w].length > 1) p = preferNeutral(w, p);
+          const k = cardKey(w, p);
+          let c = byKey.get(k);
+          if (!c) {
+            const other = elsewhere.get(k);
+            c = {id: "c" + (deck.nextId++), w, p, m:"", ex:"", exen:"", cats:[], src:[], check:[]};
+            if (other && (other.c.m || other.c.ex)) {
+              Object.assign(c, {m: other.c.m || "", ex: other.c.ex || "", exen: other.c.exen || "", from:"deck"});
+              const st = S.prog[other.id] && S.prog[other.id].srs[other.c.id]; if (st) prog.srs[c.id] = structuredClone(st);
+              reused++;
+            } else this.fill(c, L, segWords, dictOk);
+            deck.cards.push(c); byKey.set(k, c); made++;
+          }
+          c.cats = uniq((c.cats || []).concat(cat));
+          c.src = (c.src || []).filter(s => s.l !== L.id).concat({b: bookId, l: L.id});
+          L.cards[cat].push(c.id);
+        }
+        if (L.text && hanOf(L.text).length) lessonsOut.push(this.reading(L, deck, pp));
+      }
+      // Reading lessons built from this textbook are replaced; your other lessons stay
+      deck.lessons = (deck.lessons || []).filter(l => !l.bookLesson).concat(lessonsOut);
+      saveDeck(did); saveProg(did); saveMeta(); renderDeckSel();
+      await Library.update(bookId, {structure: b.structure, notebook: {builtAt: Date.now(), dict: dictOk}});
+      toast(`${b.title}: ${deck.cards.length} cards${made && made !== deck.cards.length ? ` (${made} new)` : ""}${reused ? `, ${reused} using your own notes and progress from another deck` : ""}, and ${lessonsOut.length} readings.${dictOk ? "" : " The dictionary couldn’t load, so meanings are missing: build again when online."}`);
+    } catch (e) {
+      console.warn(e); toast(quotaError(e) ? "Not enough storage space for the flashcards." : "Couldn’t make the flashcards. Check your connection and try again.");
+    } finally { this.busy = null; if (S.tab === "books") render(); }
+  },
+  // Meaning and examples from the dictionary and the lesson itself; anything not found is left empty and flagged
+  fill(c, L, segWords, dictOk){
+    c.check = [];
+    if (dictOk) { c.m = firstDefs(Dict.lookup(c.w, c.p)); c.mFrom = c.m ? "CC-CEDICT" : ""; }
+    if (!c.m) c.check.push("meaning");
+    if ([...c.w].length === 1) {
+      // Examples: the lesson's official words with this character first, then words from the lesson text
+      const official = (L.words || []).filter(w => w.includes(c.w) && w !== c.w);
+      const fromText = segWords.filter(w => w.includes(c.w) && w !== c.w && [...w].length <= 4 && (!dictOk || Dict.map.has(w)));
+      let ex = uniq(official.concat(fromText)).slice(0, 3);
+      c.exFrom = official.length ? "textbook" : ex.length ? "lesson text" : "";
+      // Still short of examples: dictionary words made only of characters this textbook uses
+      if (ex.length < 2 && dictOk) {
+        const more = (dictWordsWith(c.w) || []).filter(w => !ex.includes(w) && [...w].every(ch => ch === c.w || this.bookChars.has(ch))).slice(0, 2 - ex.length);
+        if (more.length) { if (!ex.length) c.exFrom = "dictionary"; ex = ex.concat(more); }
+      }
+      c.ex = ex.join("、");
+      if (dictOk) c.exen = ex.map(w => (Dict.lookup(w)[0] || {defs:[""]}).defs[0] || "(?)").join(", ");
+      if (!ex.length) c.check.push("examples");
+      else if (!dictOk || /\(\?\)/.test(c.exen)) c.check.push("example translations");
+    } else {
+      // A word: the sentence of the lesson that uses it
+      const sent = (L.text || "").split(/(?<=[。！？])|\n+/).map(t => t.trim()).find(t => t.includes(c.w));
+      c.ex = sent && [...sent].length <= 30 ? sent : ""; c.exFrom = c.ex ? "lesson text" : "";
+      c.check.push(c.ex ? "example translations" : "examples");
+    }
+  },
+  reading(L, deck, pp){
+    const meanings = new Map(deck.cards.filter(c => c.m).map(c => [c.w, c.m]));
+    const title = L.title || (L.num ? `Lesson ${L.num}` : "Reading"), s = Library.get(deck.bookId)?.structure;
+    const P = n => s && s.offset !== null && s.offset !== undefined && n - s.offset >= 1 ? n - s.offset : null;
+    const a = P(L.from), z = P(L.to);
+    return {id:"b" + L.id, bookLesson: L.id, num: L.num || undefined, title, pages: a ? (a === z ? `${a}` : `${a}–${z}`) : undefined, pdf: L.from ? [L.from, L.to || L.from] : undefined, scanned:true,
+      passages:[{title, py: pinyinOf(title, pp).map((x, i) => isHan([...title][i]) ? x : "").join(" "),
+        paras: L.text.split(/\n+/).map(t => t.trim()).filter(Boolean).map(t => tokenizePara(t, pp, meanings))}]};
+  }
+};
+// Two- and three-character dictionary words containing a character, built once
+let DICT_WORDS = null;
+function dictWordsWith(ch){
+  if (!Dict.map) return null;
+  if (!DICT_WORDS) { DICT_WORDS = new Map(); for (const w of Dict.map.keys()) { const cs = [...w]; if ((cs.length === 2 || cs.length === 3) && cs.every(c => hasHan(c))) for (const c of new Set(cs)) { const a = DICT_WORDS.get(c); if (a) a.push(w); else DICT_WORDS.set(c, [w]); } } }
+  // shorter words first, then those that start with the character
+  return (DICT_WORDS.get(ch) || []).slice().sort((a, b) => [...a].length - [...b].length || (b.startsWith(ch) - a.startsWith(ch)));
+}
+function segmentWords(text){
+  const seg = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("zh", {granularity:"word"}) : null;
+  return seg ? uniq([...seg.segment(text)].map(x => x.segment).filter(w => [...w].length > 1 && [...w].every(ch => hasHan(ch)))) : [];
+}
+
+// Studying part of a deck: Review and Quiz use only these cards until "Whole deck"
+let Focus = null;   // {deck, ids:Set, label, book, lesson}
+const focusCards = () => { const d = curDeck(); if (!d) return []; return Focus && Focus.deck === S.meta.current ? d.cards.filter(c => Focus.ids.has(c.id)) : d.cards; };
+function focusBarHTML(){
+  return `<div class="focusbar"><span>Studying <b class="han">${esc(Focus.label)}</b> · ${focusCards().length} cards</span>
+    ${Focus.book ? `<button class="btn sm" data-nb="back">Back to the notebook</button>` : ""}<button class="btn sm" data-nb="unfocus">Whole deck</button></div>`;
+}
+// What a card's progress says: flashcard familiarity (FSRS) and dictation results are kept apart
+function cardState(p, c){
+  const st = p.srs[c.id] || {}, r = st.read, d = (p.dict || {})[c.id];
+  const familiar = !!st.m || !!(r && r.s >= 7);
+  return {seen: !!r || !!st.m, familiar, mastered: !!st.m, dOk: d ? d.ok : 0, dMiss: d ? d.miss : 0,
+    missed: !!(d && !d.lastOk) || !!(r && r.lapses && !familiar), last: Math.max(r && r.last || 0, d && d.last || 0)};
+}
+const lessonIds = (L, cats = ["recog", "write", "words"]) => uniq(cats.flatMap(k => (L.cards && L.cards[k]) || []));
+function scopeStats(p, deck, ids){
+  const cards = ids.map(id => deck.cards.find(c => c.id === id)).filter(Boolean), sts = cards.map(c => cardState(p, c));
+  const dOk = sts.reduce((t, s) => t + s.dOk, 0), dMiss = sts.reduce((t, s) => t + s.dMiss, 0);
+  return {n: cards.length, seen: sts.filter(s => s.seen).length, familiar: sts.filter(s => s.familiar).length, missed: cards.filter((c, i) => sts[i].missed),
+    dict: dOk + dMiss ? Math.round(dOk / (dOk + dMiss) * 100) : null, last: Math.max(0, ...sts.map(s => s.last))};
+}
+const bar = (a, n) => `<span class="nb-bar" title="${a} of ${n}"><span style="width:${n ? a / n * 100 : 0}%"></span></span>`;
+const ago = t => { if (!t) return "never"; const d = Math.floor((Date.now() - t) / DAY); return d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
+const NB = {open:new Set(), sel:new Set(), filter:"all"};
+function notebookHTML(b){
+  const did = Notebook.deckFor(b), deck = did && S.decks[did], p = did && S.prog[did], s = b.structure;
+  const head = `<div class="row"><button class="btn" data-nb="close">← Shelf</button><h2 class="han" style="margin:0">${esc(b.title)}</h2></div>`;
+  if (!s) return head + `<div class="panel"><p>Analyse this textbook first to find its lessons.</p><button class="btn primary" data-bk="analyse" data-id="${esc(b.id)}">Analyse</button></div>`;
+  if (Notebook.busy === b.id) return head + `<div class="panel"><p>Making the flashcards and readings…</p></div>`;
+  if (!deck) return head + `<div class="panel"><p>The lessons are saved. Make their flashcards and readings to start studying.</p><button class="btn primary" data-nb="build">Make flashcards and readings</button></div>`;
+  p.read ||= {};
+  const all = s.units.flatMap(u => u.lessons), allIds = uniq(all.flatMap(L => lessonIds(L)));
+  const tot = scopeStats(p, deck, allIds), readN = all.filter(L => p.read["b" + L.id]).length, withText = all.filter(L => L.text).length;
+  const last = all.find(L => L.id === b.lastLesson);
+  const checkN = deck.cards.filter(c => c.check && c.check.length).length;
+  const lessonRow = (L, u) => {
+    const ids = lessonIds(L), st = scopeStats(p, deck, ids), open = NB.open.has(L.id), read = p.read["b" + L.id];
+    const pr = (() => { const o = s.offset; return o !== null && o !== undefined && L.from - o >= 1 ? `p. ${L.from - o}${L.to > L.from ? `–${L.to - o}` : ""}` : L.from ? `PDF p. ${L.from}` : ""; })();
+    return `<li class="nb-l ${open ? "open" : ""}" data-lid="${esc(L.id)}">
+      <div class="nb-lhead">
+        <input type="checkbox" data-nbsel="${esc(L.id)}" ${NB.sel.has(L.id) ? "checked" : ""} aria-label="Select ${esc(L.title)}">
+        <button class="nb-ltitle" data-nb="toggle" data-l="${esc(L.id)}" aria-expanded="${open}">
+          <span class="hint">${esc(L.kind || "")}${L.num ? ` ${L.num}` : ""}</span> <b class="han">${esc(L.title || "Untitled")}</b>
+          <span class="hint nb-meta">${pr}${read ? " · read ✓" : ""} · ${st.familiar}/${st.n} known${st.dict !== null ? ` · dictation ${st.dict}%` : ""}</span>
+        </button>${bar(st.familiar, st.n)}</div>
+      ${open ? lessonBodyHTML(L, deck, p, st, b) : ""}</li>`;
+  };
+  return head + `
+    <div class="panel nb-sum">
+      <div class="row" style="gap:16px;align-items:center">
+        <div class="nb-stat"><b>${tot.familiar}</b><span>of ${tot.n} characters and words known</span>${bar(tot.familiar, tot.n)}</div>
+        <div class="nb-stat"><b>${readN}</b><span>of ${withText} readings read</span>${bar(readN, withText)}</div>
+        <div class="nb-stat"><b>${tot.dict === null ? "–" : tot.dict + "%"}</b><span>dictation right</span></div>
+        <div class="nb-stat"><b>${tot.missed.length}</b><span>to review again</span></div>
+      </div>
+      <div class="row" style="gap:8px;margin-top:10px">
+        ${last ? `<button class="btn primary" data-nb="resume" data-l="${esc(last.id)}">Resume: <span class="han">${esc(last.title)}</span></button>` : ""}
+        <button class="btn" data-nb="cards" data-scope="book">All flashcards</button>
+        <button class="btn" data-nb="weak">Weak characters (${tot.missed.length + allIds.filter(id => { const c = deck.cards.find(x => x.id === id); return c && !cardState(p, c).familiar && cardState(p, c).seen; }).length})</button>
+        <button class="btn" data-nb="build">Update flashcards</button>
+        <button class="btn" data-nb="csv" data-scope="book">Export CSV</button>
+      </div>
+      ${checkN ? `<p class="hint">⚠ ${checkN} card${checkN === 1 ? " has" : "s have"} a meaning, example or translation that couldn't be found. They're marked in the lists below; edit them in Decks.</p>` : ""}
+      ${b.notebook && !b.notebook.dict ? `<p class="an-flag">The dictionary couldn't load when the flashcards were made, so meanings are missing. Tap “Update flashcards” when you're online.</p>` : ""}
+    </div>
+    <div class="panel nb-pick"><div class="row" style="gap:8px;align-items:center">
+      <b>${NB.sel.size ? `${NB.sel.size} lesson${NB.sel.size === 1 ? "" : "s"} selected` : "Study several lessons"}</b>
+      <label class="row hint" style="gap:4px">Characters <select id="nbfilter">${[["all","All official"],["recog","会认 only"],["write","会写 only"],["words","词语 only"],["unfamiliar","Not known yet"],["missed","Missed before"]].map(([v, l]) => `<option value="${v}" ${NB.filter === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <button class="btn sm" data-nb="cards" data-scope="sel" ${NB.sel.size ? "" : "disabled"}>Flashcards</button>
+      <button class="btn sm" data-nb="dict" data-scope="sel" ${NB.sel.size ? "" : "disabled"}>Dictation</button>
+      <button class="btn sm" data-nb="csv" data-scope="sel" ${NB.sel.size ? "" : "disabled"}>Export CSV</button>
+      ${NB.sel.size ? `<button class="linkish" data-nb="selnone">Clear</button>` : `<span class="hint">Tick lessons, or use a unit's buttons.</span>`}
+    </div></div>
+    ${s.units.map(u => { const ids = uniq(u.lessons.flatMap(L => lessonIds(L))), st = scopeStats(p, deck, ids); return `<details class="nb-u" ${u.closed ? "" : "open"} data-u="${esc(u.id)}">
+      <summary><b class="han">${esc(u.title)}</b><span class="hint">${u.lessons.length} lessons · ${st.familiar}/${st.n} known</span>${bar(st.familiar, st.n)}</summary>
+      <div class="row nb-uacts"><button class="btn sm" data-nb="cards" data-scope="unit:${esc(u.id)}">Unit flashcards</button><button class="btn sm" data-nb="dict" data-scope="unit:${esc(u.id)}">Unit dictation</button><button class="btn sm" data-nb="selunit" data-u="${esc(u.id)}">Select all</button></div>
+      <ol class="nb-ls">${u.lessons.map(L => lessonRow(L, u)).join("")}</ol></details>`; }).join("")}`;
+}
+function lessonBodyHTML(L, deck, p, st, b){
+  const card = id => deck.cards.find(c => c.id === id);
+  const list = (cat) => { const ids = (L.cards && L.cards[cat]) || []; if (!ids.length) return ""; return `<div class="nb-group"><h4>${CAT_NAMES[cat]} <span class="hint">${cat === "recog" ? "recognise" : cat === "write" ? "write" : "words"} · ${ids.length}</span></h4>
+    <table class="nb-table"><tbody>${ids.map(card).filter(Boolean).map(c => { const cs = cardState(p, c); return `<tr>
+      <td><button class="nb-ch han" data-nb="story" data-w="${esc(c.w)}" title="Character story">${esc(c.w)}</button></td>
+      <td class="nb-py">${esc(c.p)}</td>
+      <td>${c.m ? esc(c.m) : `<span class="an-flag">no meaning found</span>`}${c.ex ? `<div class="hint han">${esc(c.ex)}${c.exFrom ? ` <span class="nb-src">${c.exFrom === "textbook" ? "textbook" : c.exFrom === "lesson text" ? "from the lesson" : "dictionary"}</span>` : ""}</div>` : ""}</td>
+      <td class="nb-tags">${(c.cats || []).map(k => `<span class="nb-tag ${k}">${CAT_NAMES[k][1]}</span>`).join("")}${cs.familiar ? `<span class="nb-tag ok" title="Known">✓</span>` : ""}${cs.missed ? `<span class="nb-tag miss" title="Missed before">✗</span>` : ""}${c.check && c.check.length ? `<span class="nb-tag warn" title="Missing: ${esc(c.check.join(", "))}">⚠</span>` : ""}</td></tr>`; }).join("")}</tbody></table></div>`; };
+  const missed = st.missed, hasWrite = ((L.cards && L.cards.write) || []).length;
+  const read = p.read["b" + L.id], hasReading = deck.lessons.some(x => x.bookLesson === L.id);
+  return `<div class="nb-body">
+    <section><h3>课文阅读 <span class="hint">Reading</span></h3><div class="row" style="gap:8px">
+      ${hasReading ? `<button class="btn primary" data-nb="read" data-l="${esc(L.id)}">Read the lesson</button><button class="btn" data-nb="markread" data-l="${esc(L.id)}">${read ? "Read ✓ (undo)" : "Mark as read"}</button>` : `<span class="hint">No reading text was found for this lesson.</span>`}</div></section>
+    <section><h3>生字学习 <span class="hint">Characters</span></h3>${list("recog")}${list("write")}${list("words")}${!lessonIds(L).length ? `<p class="hint">No official characters for this lesson.</p>` : ""}</section>
+    <section><h3>生字卡片 <span class="hint">Flashcards</span></h3><div class="row" style="gap:8px">
+      <button class="btn" data-nb="cards" data-scope="lesson:${esc(L.id)}" ${st.n ? "" : "disabled"}>Study ${st.n} cards</button>
+      <span class="hint">${st.seen}/${st.n} studied, ${st.familiar} known</span></div></section>
+    <section><h3>听写练习 <span class="hint">Dictation</span></h3><div class="row" style="gap:8px">
+      ${hasWrite ? `<button class="btn" data-nb="dict" data-scope="lesson:${esc(L.id)}" data-cat="write">会写 characters (${hasWrite})</button>` : ""}
+      <button class="btn" data-nb="dict" data-scope="lesson:${esc(L.id)}" data-cat="all" ${st.n ? "" : "disabled"}>All lesson characters (${st.n})</button>
+      <span class="hint">${st.dict === null ? "No dictation yet" : `${st.dict}% right so far`}</span></div></section>
+    <section><h3>错字复习 <span class="hint">Mistakes</span></h3>${missed.length ? `<p class="han nb-missed">${missed.map(c => `<button class="nb-ch" data-nb="story" data-w="${esc(c.w)}">${esc(c.w)}</button>`).join("")}</p>
+      <div class="row" style="gap:8px"><button class="btn" data-nb="cards" data-scope="ids:${esc(missed.map(c => c.id).join(","))}" data-label="${esc(L.title)}: mistakes">Flashcards</button><button class="btn" data-nb="dict" data-scope="ids:${esc(missed.map(c => c.id).join(","))}" data-label="${esc(L.title)}: mistakes">Dictation</button></div>` : `<p class="hint">Nothing missed yet.</p>`}</section>
+    <section><h3>学习进度 <span class="hint">Progress</span></h3><p class="hint">Reading: ${read ? `read ${ago(read)}` : "not read yet"} · Flashcards: ${st.familiar} of ${st.n} known · Dictation: ${st.dict === null ? "not practised" : `${st.dict}% right`} · Last studied ${ago(st.last)}</p></section>
+  </div>`;
+}
+// Which cards a button means: one lesson, a unit, the whole textbook, the ticked lessons, or a list of ids
+function scopeIds(b, scope, cat){
+  const s = b.structure, all = s.units.flatMap(u => u.lessons);
+  let lessons = [];
+  if (scope === "book") lessons = all;
+  else if (scope === "sel") lessons = all.filter(L => NB.sel.has(L.id));
+  else if (scope.startsWith("unit:")) lessons = (s.units.find(u => u.id === scope.slice(5)) || {lessons:[]}).lessons;
+  else if (scope.startsWith("lesson:")) lessons = all.filter(L => L.id === scope.slice(7));
+  else if (scope.startsWith("ids:")) return {ids: scope.slice(4).split(",").filter(Boolean), lessons: []};
+  const f = cat || NB.filter, did = Notebook.deckFor(b), deck = S.decks[did], p = S.prog[did];
+  let ids = uniq(lessons.flatMap(L => lessonIds(L, ["recog", "write", "words"].includes(f) ? [f] : undefined)));
+  if (f === "unfamiliar" || f === "missed") ids = ids.filter(id => { const c = deck.cards.find(x => x.id === id), cs = c && cardState(p, c); return cs && (f === "missed" ? cs.missed : !cs.familiar); });
+  return {ids, lessons};
+}
+function scopeLabel(b, scope, lessons){
+  if (scope === "book") return b.title;
+  if (scope.startsWith("unit:")) return (b.structure.units.find(u => u.id === scope.slice(5)) || {}).title || "Unit";
+  if (lessons.length === 1) return lessons[0].title;
+  return `${lessons.length} lessons`;
+}
+async function notebookAction(act, el){
+  const b = Library.get(Library.nb), ds = el.dataset;
+  if (act === "close") { Library.nb = null; return render(); }
+  if (act === "unfocus") { Focus = null; resetSession(); Q.phase = "setup"; return render(); }
+  if (act === "back") { const fb = Focus && Focus.book; if (fb) { Library.nb = fb; if (Focus.lesson) NB.open.add(Focus.lesson); } S.tab = "books"; return render(); }
+  if (act === "story") return Story.open(ds.w);
+  if (!b) return;
+  const did = Notebook.deckFor(b);
+  if (act === "build") return Notebook.build(b.id);
+  if (act === "toggle") { NB.open.has(ds.l) ? NB.open.delete(ds.l) : NB.open.add(ds.l); if (NB.open.has(ds.l)) Library.update(b.id, {lastLesson: ds.l}); return render(); }
+  if (act === "resume") { NB.open.add(ds.l); render(); const li = $(`[data-lid="${CSS.escape(ds.l)}"]`); if (li) li.scrollIntoView({block:"start"}); return; }
+  if (act === "selnone") { NB.sel.clear(); return render(); }
+  if (act === "selunit") { const u = b.structure.units.find(x => x.id === ds.u); if (u) u.lessons.forEach(L => NB.sel.add(L.id)); return render(); }
+  if (!did) return;
+  const goDeck = () => { if (S.meta.current !== did) { S.meta.current = did; saveMeta(); renderDeckSel(); } };
+  if (act === "markread") { const p = S.prog[did]; p.read ||= {}; const k = "b" + ds.l; if (p.read[k]) delete p.read[k]; else p.read[k] = Date.now(); saveProg(did); return render(); }
+  if (act === "read") {
+    goDeck(); R.lesson = "b" + ds.l; R.sel = null; await Library.update(b.id, {lastLesson: ds.l});
+    if (S.meta.settings.readView !== "page") { S.meta.settings.readView = "page"; saveMeta(); }
+    S.tab = "reading"; render(); window.scrollTo(0, 0); return;
+  }
+  if (act === "cards" || act === "dict" || act === "weak" || act === "csv") {
+    let {ids, lessons} = act === "weak" ? scopeIds(b, "book", "unfamiliar") : scopeIds(b, ds.scope, ds.cat === "all" ? "all" : ds.cat);
+    if (act === "weak") { const p = S.prog[did], deck = S.decks[did]; ids = ids.filter(id => { const c = deck.cards.find(x => x.id === id); return c && cardState(p, c).seen; }).concat(scopeIds(b, "book", "missed").ids); ids = uniq(ids); }
+    if (!ids.length) return toast(act === "weak" ? "No weak characters yet: study some flashcards or dictation first." : "No characters match. Try another choice.");
+    const label = ds.label || (act === "weak" ? `${b.title}: weak characters` : scopeLabel(b, ds.scope, lessons));
+    if (act === "csv") return exportCardsCSV(S.decks[did].cards.filter(c => ids.includes(c.id)), label);
+    if (lessons.length === 1) await Library.update(b.id, {lastLesson: lessons[0].id});
+    goDeck(); Focus = {deck: did, ids: new Set(ids), label, book: b.id, lesson: lessons.length === 1 ? lessons[0].id : null};
+    resetSession(); Q.phase = "setup"; if (act === "dict") Q.n = "all";
+    S.tab = act === "dict" ? "quiz" : "review"; render(); window.scrollTo(0, 0);
+  }
+}
+// The import format: word, pinyin, translation_en, example, example_en
+function exportCardsCSV(cards, name){
+  const q = v => { const t = String(v ?? ""); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const rows = [["word", "pinyin", "translation_en", "example", "example_en"]].concat(cards.map(c => [c.w, c.p, c.m, c.ex, c.exen]));
+  const blob = new Blob(["\ufeff" + rows.map(r => r.map(q).join(",")).join("\n")], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name.replace(/[\\/:*?"<>|]+/g, " ").trim() + ".csv";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
 /* ---------- textbooks tab ---------- */
 async function bookAction(act, id, el){
   if (act.startsWith("an") && !["analyse", "anresume", "anreview", "anreprocess"].includes(act)) return analysisAction(act, el);
   const L = Library;
   if (act === "analyse" || act === "anresume") return Analyzer.run(id);
   if (act === "anreview") return Analyzer.open(id);
+  if (act === "open") { L.nb = id; await L.update(id, {lastOpened: Date.now()}); render(); window.scrollTo(0, 0); return; }
   if (act === "anreprocess") {
     if (L.confirm !== "re" + id) { L.confirm = "re" + id; return render(); }
     L.confirm = null; return Analyzer.run(id, true);
@@ -1715,7 +2068,7 @@ function analysisButton(b){
   if (Analyzer.job && Analyzer.job.id === b.id) return `<button class="btn sm primary" data-bk="anreview" data-id="${id}">Show progress</button>`;
   if (a.state === "reading") return `<button class="btn sm primary" data-bk="anresume" data-id="${id}">Resume analysis</button>`;
   if (a.state === "review") return `<button class="btn sm primary" data-bk="anreview" data-id="${id}">Check analysis</button>`;
-  if (b.structure) return `<button class="btn sm" data-bk="anreview" data-id="${id}">Lessons</button><button class="btn sm" data-bk="anreprocess" data-id="${id}">${Library.confirm === "re" + b.id ? "Tap again to analyse again" : "Analyse again"}</button>`;
+  if (b.structure) return `<button class="btn sm primary" data-bk="open" data-id="${id}">Open notebook</button><button class="btn sm" data-bk="anreview" data-id="${id}">Edit lessons</button><button class="btn sm" data-bk="anreprocess" data-id="${id}">${Library.confirm === "re" + b.id ? "Tap again to analyse again" : "Analyse again"}</button>`;
   return `<button class="btn sm primary" data-bk="analyse" data-id="${id}">Analyse</button>`;
 }
 function renderBooks(){
@@ -1723,6 +2076,13 @@ function renderBooks(){
   if (Analyzer.view && L.get(Analyzer.view)) {
     if (Analyzer.job && Analyzer.job.id === Analyzer.view || Analyzer.edit) { app.innerHTML = analysisHTML(); wireAnalysis(app); return; }
     if (!Analyzer.job) Analyzer.open(Analyzer.view);
+  }
+  if (L.nb && L.get(L.nb)) {
+    app.innerHTML = notebookHTML(L.get(L.nb));
+    const f = $("#nbfilter"); if (f) f.onchange = () => { NB.filter = f.value; };
+    app.querySelectorAll("[data-nbsel]").forEach(cb => cb.onchange = () => { cb.checked ? NB.sel.add(cb.dataset.nbsel) : NB.sel.delete(cb.dataset.nbsel); render(); });
+    app.querySelectorAll("details.nb-u").forEach(d => d.ontoggle = () => { const u = L.get(L.nb).structure.units.find(x => x.id === d.dataset.u); if (u) u.closed = !d.open; });
+    return;
   }
   const shelf = L.shelf(), archived = L.books.filter(b => b.archived);
   const card = (b, k) => {
@@ -1741,7 +2101,7 @@ function renderBooks(){
         ${analysisLine(b)}
         <div class="row bk-acts">
           ${b.archived ? `<button class="btn sm" data-bk="unarchive" data-id="${esc(b.id)}">Unarchive</button>`
-            : `${analysisButton(b)}<button class="btn sm ${b.structure ? "primary" : ""}" data-bk="read" data-id="${esc(b.id)}">Read</button>
+            : `${analysisButton(b)}<button class="btn sm" data-bk="read" data-id="${esc(b.id)}">Read</button>
                <button class="btn sm" data-bk="up" data-id="${esc(b.id)}" ${k === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
                <button class="btn sm" data-bk="down" data-id="${esc(b.id)}" ${k === shelf.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
                <button class="btn sm" data-bk="archive" data-id="${esc(b.id)}">Archive</button>`}
@@ -2079,7 +2439,7 @@ const quotaError = e => e && (e.name === "QuotaExceededError" || /quota/i.test(e
    this device only. Records hold the details (title, grade, semester, publisher, edition), the shelf order, whether
    it is archived, and, once analysed, its structure. */
 const Library = {
-  books:[], ready:null, loaded:false, busy:null, coverURLs:{}, confirm:null, editing:null, showArchived:false,
+  books:[], ready:null, loaded:false, busy:null, nb:null, coverURLs:{}, confirm:null, editing:null, showArchived:false,
   init(){ return this.ready ||= this.migrate().catch(e => console.warn("library migration", e)).then(() => this.reload()).catch(e => { console.warn("library", e); this.books = []; }).then(() => { this.loaded = true; }); },
   async reload(){ this.books = (await Files.all("books")).sort((a, b) => a.order - b.order || a.added - b.added); },
   get(id){ return this.books.find(b => b.id === id) || null; },
@@ -2299,7 +2659,8 @@ const Book = {
     (async () => {
       try {
         const doc = await this.load();
-        for (let n = 1; n <= doc.numPages; n++) { if (!this.pages[n]) say(`Finding this lesson in your textbook… page ${n} of ${doc.numPages}`); await this.page(n); }
+        const [a, z] = L.pdf ? [Math.max(1, L.pdf[0]), Math.min(doc.numPages, L.pdf[1])] : [1, doc.numPages];
+        for (let n = a; n <= z; n++) { if (!this.pages[n]) say(`Finding this lesson in your textbook… page ${n} of ${doc.numPages}`); await this.page(n); }
         this.map[L.id] = this.match(L, doc.numPages);
       } catch (e) { this.map[L.id] = {error: e.message || "Couldn’t open the linked textbook."}; }
       this.preparing = null;
@@ -2314,6 +2675,9 @@ const Book = {
     })));
     const bigrams = str => { const out = []; for (let i = 0; i + 1 < str.length; i++) out.push(str.slice(i, i + 2)); return out; };
     const lessonPairs = new Set(L.passages.flatMap(p => [p.title, ...p.paras.map(paraText)]).flatMap(t => bigrams([...t].filter(hasHan).join(""))));
+    let pages = [];
+    if (L.pdf) for (let n = Math.max(1, L.pdf[0]); n <= Math.min(total, L.pdf[1]); n++) pages.push(n);
+    else {
     const score = [];
     for (let n = 1; n <= total; n++) {
       const pairs = bigrams(this.pages[n].chars.filter(ch => hasHan(ch.c)).map(ch => ch.c).join("")), hits = pairs.filter(b => lessonPairs.has(b)).length;
@@ -2322,9 +2686,10 @@ const Book = {
     let best = 0; for (let n = 1; n <= total; n++) if (score[n] > (score[best] || 0)) best = n;
     if (!best) return {pages:[]};
     let a = best, b = best; while (score[a - 1]) a--; while (score[b + 1]) b++;
-    const pages = []; for (let n = a; n <= b; n++) pages.push(n);
+    for (let n = a; n <= b; n++) pages.push(n);
     const lessonHits = new Set(pages.flatMap(n => bigrams(this.pages[n].chars.filter(ch => hasHan(ch.c)).map(ch => ch.c).join("")).filter(x => lessonPairs.has(x))));
     if (lessonHits.size < lessonPairs.size * 0.4) return {pages:[]};   // only a few phrases in common: not this lesson
+    }
     // Align the lesson's characters to the pages' characters in reading order (longest common subsequence,
     // taking the earliest match so a sentence repeated in the exercises doesn't steal the lesson's words)
     const P = pages.flatMap(n => this.pages[n].chars), nL = seq.length, nP = P.length, W = nP + 1;
@@ -2591,6 +2956,8 @@ function addCards(deck, cards){
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
+  const nb = e.target.closest("[data-nb]");
+  if (nb) { notebookAction(nb.dataset.nb, nb); return; }
   const bk = e.target.closest("[data-bk]");
   if (bk) { bookAction(bk.dataset.bk, bk.dataset.id, bk); return; }
   const t = e.target.closest("button, [data-act], [data-tk]"); if (!t) return;
@@ -2650,6 +3017,7 @@ document.addEventListener("click", e => {
     case "qsetup": Q.phase = "setup"; return render();
     case "rclose": R.sel = null; return render();
     case "bkcancel": Library.editing = null; return render();
+    case "rmark": { const p = curProg(), L = curLesson(); p.read ||= {}; if (p.read[L.id]) delete p.read[L.id]; else p.read[L.id] = Date.now(); saveProg(S.meta.current); return render(); }
     case "redit": R.edit = curLesson().id; R.sel = null; return render();
     case "ecancel": R.edit = null; return render();
     case "esave": return saveEdit().catch(e => toast(e.message || "Couldn’t save."));

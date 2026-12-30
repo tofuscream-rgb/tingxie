@@ -83,6 +83,30 @@ Reading a big book takes a while, with a progress bar. **Stop** keeps the pages 
 
 PDFs that are scanned images have no text to read, and there's no reliable way to recognise the characters in the browser on an iPad. For those the preview starts empty: add the lessons and their characters by hand, using Show page.
 
+#### Lesson notebooks
+
+Saving an analysis makes the textbook's **notebook**: a deck of its own, named after the book, with one flashcard per official character or word, and one Reading lesson per lesson. **Open notebook** on the shelf shows it as Textbook → Unit → Lesson. Each lesson has:
+
+- **课文阅读 Reading:** opens the lesson in Reading on its own textbook pages (page view goes straight to them, without searching the book), and **Mark as read**.
+- **生字学习 Characters:** the lesson's 会认, 会写 and 词语 lists as tables with pinyin, meaning and example words. Tap a character for its story card.
+- **生字卡片 Flashcards:** Review with just this lesson's cards.
+- **听写练习 Dictation:** the Quiz with the lesson's 会写 characters only, or all of its characters.
+- **错字复习 Mistakes:** characters missed in dictation, or forgotten in flashcards, with buttons to practise them.
+- **学习进度 Progress:** read or not, how many cards are known, dictation accuracy, and when it was last studied.
+
+Units and the whole book have their own buttons, and you can tick several lessons and choose which characters to use (all official, 会认 only, 会写 only, 词语 only, not known yet, missed before). **Resume** goes back to the last lesson you opened, and **Weak characters** practises the ones you've studied but don't know yet, plus your mistakes. While a lesson is being studied, Review and Quiz show a bar with **Back to the notebook** and **Whole deck**.
+
+How the cards are made:
+
+- **Pinyin** comes from pinyin-pro, read in the lesson's context, so a character with two readings gets two cards (长 *cháng* in 弓长张, 长 *zhǎng* in 长大). A character taught in several lessons is one card.
+- **Meanings** come from CC-CEDICT. **Example words** come first from the textbook's own 词语表, then from the lesson text, then from dictionary words made only of characters in this textbook. Each is labelled with where it came from. Words get the sentence of the lesson that uses them.
+- Anything that couldn't be found (a meaning, examples, a translation) is left empty or marked “(?)” and flagged ⚠, never made up. You can edit cards in Decks as usual.
+- If the same character with the same reading is already in one of your other decks, the new card uses your meaning and examples and starts from your progress there. Your other decks are not changed.
+- **Update flashcards** builds again after you edit the lessons: cards keep their ids, so no progress is lost.
+- **Export CSV** saves the cards of the book, or of the ticked lessons, in the usual import format (word, pinyin, translation_en, example, example_en).
+
+Flashcard ratings and dictation results are kept separately: dictation never counts as a flashcard rating, and a word you missed in dictation is added to your flashcard reviews once, as before.
+
 ### Page view: read the real textbook pages
 
 In **Reading**, choose a textbook from your shelf for the current deck to read each lesson on the real textbook pages instead of as plain text. **Read** on a textbook does the same.
