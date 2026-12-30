@@ -73,7 +73,7 @@ The **Textbooks** tab is your shelf of textbook PDFs. Add them once (several at 
 - Each textbook shows its cover: the PDF's first page, or the next one if the first is blank. Under **Edit details** you can pick another page or a picture of your own, and set the title, grade, semester, publisher and edition. The app fills these in from the PDF where it can.
 - Reorder the shelf with the arrows, **Archive** textbooks you've finished (they move to a hidden list), **Download PDF** to get the original file back, or **Delete** it from the device (tap twice).
 - Adding the same PDF twice is caught, and files that aren't PDFs are refused.
-- The files are kept in the browser's IndexedDB storage on this device only. They are never uploaded, and they aren't part of the progress backup. The tab shows how much space is used and whether the browser has agreed to keep the files; browsers can still delete site data when a device runs low on space, and Safari may clear it after a few weeks without visits.
+- The files are kept in the browser's IndexedDB storage on this device only. They are never uploaded. Only the **Complete library** backup includes them (see Your data). The tab shows how much space is used and whether the browser has agreed to keep the files; browsers can still delete site data when a device runs low on space, and Safari may clear it after a few weeks without visits.
 - A textbook linked before this tab existed is moved onto the shelf automatically.
 
 #### Analyse a textbook
@@ -113,6 +113,15 @@ How the cards are made:
 - If the same character with the same reading is already in one of your other decks, the new card uses your meaning and examples and starts from your progress there. Your other decks are not changed.
 - **Update flashcards** builds again after you edit the lessons: cards keep their ids, so no progress is lost.
 - **Export CSV** saves the cards of the book, or of the ticked lessons, in the usual import format (word, pinyin, translation_en, example, example_en).
+
+**Print** (for a lesson, a unit, the whole book, the ticked lessons or a lesson's mistakes) makes A4 pages to print or save as a PDF:
+
+- Choose any of: the original reading pages (as images of the PDF), a vocabulary table, a dictation worksheet with empty writing boxes, and an answer key at the end.
+- Choose whether pinyin and meanings are shown, which characters to include (as for studying), a 田字格, 米字格 or 方格 grid, 12, 16 or 20 mm boxes, and pastel or ink-saving grayscale.
+- Each lesson starts on a new page with the textbook, unit, lesson title and printed page numbers. The text is real text, so it stays selectable and searchable in a saved PDF.
+- Page numbers appear at the bottom in Chrome and Edge. In Safari, turn on page numbers in the print options if you want them.
+
+**Split view** (on an iPad in landscape, or any screen at least 900 px wide) shows the lesson's original textbook pages on the left, and the notebook, flashcards or dictation on the right. The pages stay while you switch between them; **‹ ›** move to the previous or next lesson. Turn it on with **Split view** in the notebook or the study bar.
 
 Flashcard ratings and dictation results are kept separately: dictation never counts as a flashcard rating, and a word you missed in dictation is added to your flashcard reviews once, as before.
 
@@ -226,7 +235,18 @@ After that, intervals adapt to how each word goes. **Again** also brings the wor
 
 Decks and progress are saved in your browser's local storage on each device. Nothing is uploaded anywhere.
 
-Because of that, progress doesn't sync between devices automatically. To move it, use **Decks → Download backup** on one device and **Restore from backup** on the other. Restoring replaces the decks and progress on that device.
+Because of that, nothing syncs between devices automatically, and a browser can delete a website's data: Safari may clear it after a few weeks without a visit, and any browser may when the device runs low on space. Keep a backup somewhere safe, such as iCloud Drive. **Decks → Backup and restore** makes three kinds:
+
+1. **Learning progress** (.json): decks, cards, progress and settings. Small.
+2. **Progress and textbook lessons** (.json): adds each textbook's details, lessons, character lists, notebook and cover, but not the PDFs.
+3. **Complete library** (.zip): everything, including the textbook PDFs. Large: about the size of your PDFs together.
+
+**Restore from a backup** reads the file, shows what it holds (and, for the complete library, whether there's room for the PDFs), then asks:
+
+- **Merge into this device:** adds new decks, cards, lessons and textbooks, and for each card keeps whichever progress is newer. Nothing here is removed. Textbooks are matched by their file, so the same PDF is never stored twice.
+- **Replace everything** (tap twice): makes this device match the backup. Decks, progress and settings not in the backup are removed, and so are textbooks if the backup includes textbooks.
+
+A textbook restored without its PDF shows **The PDF isn't on this device**; **Add the PDF** puts it back, after checking it's the same file. Backups from earlier versions of the app still restore.
 
 ## Running it yourself
 

@@ -93,6 +93,63 @@ main{max-width:880px;margin:0 auto;padding:18px 16px 40px}
 .ink-thumbs .ink-cell{border-width:1px}
 .card.ink-full{position:fixed;inset:0;z-index:70;margin:0;border-radius:0;overflow:auto;min-height:0!important;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 html:has(.card.ink-full){overflow:hidden}
+.bk-kinds{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:8px 0}
+.bk-kinds .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:10px 12px;white-space:normal}
+.bk-kinds small{font-weight:400;color:var(--muted);font-size:13px}
+.restore{margin-top:12px;border-color:var(--jade)}
+.pr-panel{border-color:var(--jade)}
+.pr-opts{display:flex;flex-wrap:wrap;gap:12px 22px;margin:10px 0}
+.pr-opts .field{display:flex;flex-direction:column;gap:4px}
+#splitL{position:fixed;left:0;bottom:0;width:50vw;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 30px;border-right:1px solid var(--line);background:var(--bg);z-index:5}
+body.split-on main{max-width:none;margin:0 0 0 50vw}
+.sp-head{display:flex;align-items:center;gap:8px;position:sticky;top:-10px;background:var(--bg);padding:6px 0;z-index:1}
+.sp-title{flex:1;display:flex;flex-direction:column;min-width:0;text-align:center}
+.sp-page{background:var(--surface);border:1px solid var(--line);border-radius:6px;margin:10px 0;min-height:200px;display:grid;place-items:center;overflow:hidden}
+.sp-page img{display:block;width:100%;height:auto}
+#printroot{display:none}
+@media print{
+  @page{size:A4;margin:14mm 14mm 16mm;@bottom-center{content:counter(page) " / " counter(pages);font-size:9pt;color:#777}}
+  body.printing>*:not(#printroot){display:none!important}
+  body.printing{background:#fff!important;color:#111}
+  body.printing #printroot{display:block}
+  #printroot{--line-c:#79b8a3;--guide-c:#c9e3d9;--head-c:#1f6b55;--soft:#eef7f3;font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;font-size:11pt;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printroot.pr-gray{--line-c:#555;--guide-c:#bbb;--head-c:#111;--soft:#fff}
+  .pr-lesson{break-before:page}
+  .pr-lesson:first-child{break-before:auto}
+  .pr-lesson header{border-bottom:2px solid var(--line-c);margin-bottom:4mm;padding-bottom:2mm}
+  .pr-book{font-size:9.5pt;color:#555}
+  .pr-lesson h1{font-size:18pt;margin:1mm 0;color:var(--head-c)}
+  .pr-pages{font-size:9.5pt;color:#555}
+  #printroot h2{font-size:12.5pt;color:var(--head-c);margin:5mm 0 2mm}
+  #printroot h2 span{font-weight:400;color:#666;font-size:10pt}
+  .pr-page{margin:0 0 4mm;break-inside:avoid;text-align:center}
+  .pr-lesson header{break-after:avoid}
+  .pr-page img{max-width:100%;max-height:228mm}
+  .pr-vocab{width:100%;border-collapse:collapse;font-size:10.5pt}
+  .pr-vocab th{text-align:left;background:var(--soft);border-bottom:1.5px solid var(--line-c);padding:1.5mm 2mm;font-size:9.5pt}
+  .pr-vocab td{border-bottom:.5px solid var(--guide-c);padding:1.5mm 2mm;vertical-align:top}
+  .pr-vocab tr{break-inside:avoid}
+  .pr-w{font-family:"Kaiti SC","STKaiti","KaiTi","Noto Serif SC",serif;font-size:17pt;white-space:nowrap}
+  .pr-ex{font-size:10pt}
+  .pr-en{color:#666;font-size:8.5pt}
+  .pr-cat{font-size:9pt;color:#666;white-space:nowrap}
+  .pr-dict{list-style:decimal;padding-left:8mm;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(80mm,1fr));gap:3mm 8mm}
+  .pr-dict li{break-inside:avoid;display:flex;flex-direction:column;gap:1mm}
+  .pr-prompt{font-size:10pt;min-height:1em}
+  .pr-cells{display:inline-flex;gap:0}
+  .pr-cell{position:relative;width:var(--cell);height:var(--cell);display:inline-block;flex:none}
+  .pr-cell+.pr-cell{margin-left:-.3mm}
+  .pr-cell svg{position:absolute;inset:0;width:100%;height:100%}
+  .pr-box{fill:none;stroke:var(--line-c);stroke-width:2}
+  .pr-guide line{stroke:var(--guide-c);stroke-width:1;stroke-dasharray:4 3}
+  .pr-ch{position:absolute;inset:0;display:grid;place-items:center;font-family:"Kaiti SC","STKaiti","KaiTi","Noto Serif SC",serif;font-size:calc(var(--cell) * .72);line-height:1}
+  .pr-key{break-before:page}
+  .pr-key h3{font-size:11pt;margin:4mm 0 1mm}
+  .pr-key ol{display:flex;flex-wrap:wrap;gap:2mm 6mm;padding-left:6mm;margin:0;font-size:9.5pt}
+  .pr-key li{display:flex;align-items:center;gap:2mm;break-inside:avoid}
+  .pr-key .pr-cell{width:10mm;height:10mm}
+  .pr-key .pr-ch{font-size:7.5mm}
+}
 .tzg.sm{width:64px;height:64px;border-width:1.5px}
 .tzg.sm .ch{font-size:44px}
 .tzg.xs{width:46px;height:46px;border-width:1.5px}
@@ -738,6 +795,7 @@ function render(){
   else if (S.tab === "books") renderBooks();
   else renderDecks();
   if ((S.tab === "review" || S.tab === "quiz") && Focus && Focus.deck === S.meta.current) $("#app").insertAdjacentHTML("afterbegin", focusBarHTML());
+  Split.update();
 }
 function noticeHTML(){
   if (!("speechSynthesis" in window)) return `<div class="notice">This browser can’t speak. Try Chrome, Edge or Safari for audio and dictation.</div>`;
@@ -862,6 +920,7 @@ function startQuiz(items){
     if (items.length >= 5) { const ss = Story.sameSoundItem(focusCards()); if (ss) items.push(ss); }   // one "same sound" question when the deck has one
   }
   if (fresh) Q.lapsed = new Set();   // a retry of missed words keeps this, so a word is pushed back into flashcards once
+  if (items.some(it => it.phrase && !it.phrase.py)) loadPinyin().then(pp => { for (const it of items) if (it.phrase && !it.phrase.py) it.phrase.py = pinyinOf(it.phrase.zh, pp).filter(Boolean).join(" "); }).catch(() => {});
   Q.items = shuffle(items.slice()); Q.ink = []; Q.fix = []; Q.i = 0; Q.res = []; Q.check = null; Q.shown = false; Q.hint = false; Q.hooks = null; Q.pick = null; Q.phase = "run";
   render(); quizSpeak();
 }
@@ -954,7 +1013,7 @@ function renderQuiz(){
            <div class="answer"><input id="qans" lang="zh-CN" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type what you hear" aria-label="Your answer"><button class="btn primary" data-act="qcheck">Check</button></div>
            <div class="row" style="justify-content:center">${Q.hint ? `<span class="hint">${esc(it.phrase ? it.phrase.en : it.card.m)}</span>` : `<button class="linkish" data-act="qhint">Show meaning hint</button>`}${Q.hooks ? "" : hookBtn}</div>${Q.hooks ? hookBtn : ""}`
         : `<div class="verdict ${Q.check.correct?"ok":"bad"}">${Q.check.correct ? "Correct" : "Not quite"}</div>${diffHTML(Q.check)}
-           <div class="py" style="font-size:20px">${esc(it.card.p)}</div><div class="mean">${esc(it.phrase ? it.phrase.en : it.card.m)}</div>
+           <div class="py" style="font-size:20px">${esc(it.phrase && it.phrase.py || it.card.p)}</div><div class="mean">${esc(it.phrase ? it.phrase.en : it.card.m)}</div>
            <div class="row">${storyBtn}<button class="btn primary" data-act="qnext">${Q.i < N-1 ? "Next word (Enter)" : "See results (Enter)"}</button></div>`;
     } else if (Q.how === "ink") {
       Q.ink[Q.i] ||= Ink.make(n);
@@ -967,7 +1026,7 @@ function renderQuiz(){
              <figure><figcaption>You wrote</figcaption><div class="ink-pad" data-ink-pad="orig" data-i="${Q.i}"></div></figure>
              <figure><figcaption>Answer</figcaption><div class="ink-pad" data-ink-pad="ans" data-w="${esc(normalize(target))}"></div></figure>
            </div>
-           <div class="py" style="font-size:20px">${esc(it.card.p)}</div><div class="mean">${esc(it.phrase ? it.phrase.en : it.card.m)}</div>
+           <div class="py" style="font-size:20px">${esc(it.phrase && it.phrase.py || it.card.p)}</div><div class="mean">${esc(it.phrase ? it.phrase.en : it.card.m)}</div>
            ${!it.phrase && exs.length ? `<div class="hint" style="text-align:center">${exs.map(x => `<span class="zh">${esc(x.zh)}</span>${x.en ? ` ${esc(x.en)}` : ""}`).join(" · ")}</div>` : ""}
            ${fix ? `<figure class="ink-fix"><figcaption>Corrected (your first try is kept above)</figcaption>${Ink.toolbarHTML(false)}<div class="ink-pad" data-ink-pad="fix" data-i="${Q.i}"></div></figure>` : ""}
            <div class="row">${Q.res[Q.i] ? `<button class="btn primary" data-act="qnext">${last ? "See results (Enter)" : "Next word (Enter)"}</button>` : `<button class="btn danger" data-act="qmiss">I missed it (1)</button><button class="btn primary" data-act="qgot">I got it (2)</button>`}</div>
@@ -977,7 +1036,7 @@ function renderQuiz(){
         ? `<div class="tzg-row">${Array.from({length:n},()=>tzg("","xs")).join("")}</div><p class="hint">Write it on paper, then check.</p>
            ${hookBtn}<button class="btn primary" data-act="qreveal">Show answer (Space)</button>`
         : `<div class="tzg-row">${[...normalize(target)].map(ch => tzg(ch, "sm")).join("")}</div>
-           <div class="py" style="font-size:20px">${esc(it.card.p)}</div><div class="mean">${esc(it.phrase ? it.phrase.en : it.card.m)}</div>
+           <div class="py" style="font-size:20px">${esc(it.phrase && it.phrase.py || it.card.p)}</div><div class="mean">${esc(it.phrase ? it.phrase.en : it.card.m)}</div>
            <div class="row"><button class="btn danger" data-act="qmiss">I missed it (1)</button><button class="btn primary" data-act="qgot">I got it (2)</button>${storyBtn}</div>`;
     }
     html = `<div class="row" style="justify-content:space-between"><b>Word ${Q.i+1} of ${N}</b><span class="hint">${answered ? `${right} of ${answered} right` : ""}</span><button class="linkish" data-act="qend">End quiz</button></div>
@@ -995,7 +1054,7 @@ function renderQuiz(){
       ${missed.length ? `<p>The ${missed.length} word${missed.length>1?"s":""} you missed ${missed.length>1?"are":"is"} now in your flashcard reviews.</p>` : ""}</div>
       <ul class="qres">${Q.items.map((it,i) => { const r = Q.res[i] || {ok:false, input:""}; const t = quizTarget(it);
         return `<li>${Q.ink[i] && !Ink.blank(Q.ink[i]) ? `<div class="ink-pad ink-thumbs" data-ink-pad="thumb" data-i="${i}" title="What you wrote"></div>` : ""}<div class="tzg-row">${[...normalize(t)].map(ch => tzg(ch, "xs " + (r.ok ? "ok" : "bad"))).join("")}</div>
-          <div class="info">${it.ss ? `<b>Cùng âm</b> ${esc(it.ss.viet)} · ${esc(it.ss.hv)}` : `<b>${esc(it.card.p)}</b> ${esc(it.phrase ? it.phrase.en : it.card.m)}`}${!r.ok && r.input ? `<div class="wrote">${it.ss ? "You picked" : "You wrote"} <span class="zh">${esc(r.input)}</span></div>` : ""}</div>
+          <div class="info">${it.ss ? `<b>Cùng âm</b> ${esc(it.ss.viet)} · ${esc(it.ss.hv)}` : `<b>${esc(it.phrase && it.phrase.py || it.card.p)}</b> ${esc(it.phrase ? it.phrase.en : it.card.m)}`}${!r.ok && r.input ? `<div class="wrote">${it.ss ? "You picked" : "You wrote"} <span class="zh">${esc(r.input)}</span></div>` : ""}</div>
           <button type="button" class="icon-btn" data-say="${esc(t)}" aria-label="Play ${esc(t)}">${ICON_PLAY}</button></li>`; }).join("")}</ul>
       <div class="row">${missed.length ? `<button class="btn primary" data-act="qretry">Retry the ${missed.length} missed</button>` : ""}<button class="btn ${missed.length ? "" : "primary"}" data-act="qnew">New quiz</button><button class="btn" data-act="qsetup">Change settings</button></div></div>`;
   }
@@ -1153,6 +1212,398 @@ const Ink = {
   }
 };
 
+
+/* ---------- ZIP files, for complete library backups ----------
+   A small writer and reader. Files are stored as they are: PDFs and JPEGs are already compressed. */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+async function crc32(blob, onStep){
+  let c = 0xFFFFFFFF; const step = 8 << 20;
+  for (let at = 0; at < blob.size; at += step) {
+    const b = new Uint8Array(await blob.slice(at, at + step).arrayBuffer());
+    for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8);
+    if (onStep) onStep(Math.min(blob.size, at + step));
+  }
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+const Zip = {
+  async make(entries, progress){   // entries: [{name, data: Blob}]
+    const parts = [], central = [], enc = new TextEncoder(), d = new Date();
+    const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    const total = entries.reduce((t, e) => t + e.data.size, 0) || 1;
+    let offset = 0, done = 0;
+    for (const e of entries) {
+      const name = enc.encode(e.name), size = e.data.size;
+      const crc = await crc32(e.data, n => progress && progress((done + n) / total)); done += size;
+      if (size >= 0xFFFFFFFF || offset + size >= 0xFFFFFFFF) throw new Error("too big");
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, time, true); h.setUint16(12, date, true);
+      h.setUint32(14, crc, true); h.setUint32(18, size, true); h.setUint32(22, size, true); h.setUint16(26, name.length, true);
+      parts.push(h.buffer, name, e.data);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, time, true); c.setUint16(14, date, true);
+      c.setUint32(16, crc, true); c.setUint32(20, size, true); c.setUint32(24, size, true); c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
+      central.push(c.buffer, name);
+      offset += 30 + name.length + size;
+    }
+    const cdSize = central.reduce((t, x) => t + x.byteLength, 0), end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, entries.length, true); end.setUint16(10, entries.length, true); end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, end.buffer], {type: "application/zip"});
+  },
+  async read(file){   // -> Map of name -> Blob
+    const tailLen = Math.min(file.size, 65557), tail = new DataView(await file.slice(file.size - tailLen).arrayBuffer());
+    let e = -1; for (let i = tailLen - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error("not a zip");
+    const count = tail.getUint16(e + 10, true), cdSize = tail.getUint32(e + 12, true), cdOff = tail.getUint32(e + 16, true);
+    const cd = new DataView(await file.slice(cdOff, cdOff + cdSize).arrayBuffer()), dec = new TextDecoder(), out = new Map();
+    for (let k = 0, p = 0; k < count; k++) {
+      if (cd.getUint32(p, true) !== 0x02014b50) throw new Error("bad zip");
+      const method = cd.getUint16(p + 10, true), csize = cd.getUint32(p + 20, true), nlen = cd.getUint16(p + 28, true), loc = cd.getUint32(p + 42, true);
+      const name = dec.decode(new Uint8Array(cd.buffer, cd.byteOffset + p + 46, nlen));
+      p += 46 + nlen + cd.getUint16(p + 30, true) + cd.getUint16(p + 32, true);
+      if (name.endsWith("/")) continue;
+      const lh = new DataView(await file.slice(loc, loc + 30).arrayBuffer()), start = loc + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
+      let blob = file.slice(start, start + csize);
+      if (method === 8) { if (typeof DecompressionStream === "undefined") throw new Error("compressed"); blob = await new Response(blob.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob(); }
+      else if (method !== 0) throw new Error("compressed");
+      out.set(name, blob);
+    }
+    return out;
+  }
+};
+function saveBlob(blob, filename){
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+const blobToDataURL = b => new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => fail(r.error); r.readAsDataURL(b); });
+
+/* ---------- backups ----------
+   1. Learning progress (.json): decks, cards, progress and settings.
+   2. Progress and textbook lessons (.json): adds each textbook's record (lessons, character lists, notebook) and cover.
+   3. Complete library (.zip): all of that plus the textbook PDFs.
+   Restoring shows what the file holds, then merges it in or replaces what's here. */
+const SAFE_ID = /^[\w-]{1,40}$/;
+const Backup = {
+  busy: null, pending: null, confirm: false,
+  base(kind){ return {app: "tingxie", version: 3, kind, exported: new Date().toISOString(), meta: S.meta, decks: S.decks, prog: S.prog}; },
+  show(){ const el = $("#bkupbusy"); if (el) el.textContent = this.busy || ""; },
+  async run(kind){
+    if (this.busy) return;
+    try {
+      Store.flushAll();
+      if (kind === "progress") { saveBlob(new Blob([JSON.stringify(this.base(kind))], {type: "application/json"}), `tingxie-progress-${todayKey()}.json`); return; }
+      await Library.init();
+      const books = Library.books.map(b => Object.assign({}, b));
+      if (kind === "library") {
+        const covers = {};
+        for (const b of books) { const c = await Files.get(b.id, "covers"); if (c) covers[b.id] = await blobToDataURL(c); }
+        saveBlob(new Blob([JSON.stringify(Object.assign(this.base(kind), {books, covers}))], {type: "application/json"}), `tingxie-lessons-${todayKey()}.json`);
+        return;
+      }
+      this.busy = "Collecting the textbooks…"; this.show();
+      const entries = [{name: "backup.json", data: new Blob([JSON.stringify(Object.assign(this.base("full"), {books}))], {type: "application/json"})}];
+      for (const b of books) {
+        const c = await Files.get(b.id, "covers"); if (c) entries.push({name: `covers/${b.id}.jpg`, data: c});
+        const f = await Files.get(b.id, "pdfs"); if (f) entries.push({name: `pdfs/${b.id}.pdf`, data: f});
+      }
+      const zip = await Zip.make(entries, f => { this.busy = `Packing the backup… ${Math.round(f * 100)}%`; this.show(); });
+      saveBlob(zip, `tingxie-complete-${todayKey()}.zip`);
+      toast(`Complete backup: ${books.length} textbook${books.length === 1 ? "" : "s"}, ${fmtBytes(zip.size)}. Keep it somewhere safe, like iCloud Drive.`);
+    } catch (e) { console.warn(e); toast(e && e.message === "too big" ? "The library is too big for one backup file (over 4 GB)." : "Couldn’t make the backup. Try closing other tabs and try again."); }
+    finally { this.busy = null; this.show(); }
+  },
+  // Read a backup file without changing anything
+  async open(file){
+    let data, covers = {}, pdfs = {};
+    const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+    if (head[0] === 0x50 && head[1] === 0x4b) {
+      const z = await Zip.read(file), j = z.get("backup.json"); if (!j) throw new Error("bad");
+      data = JSON.parse(await j.text());
+      for (const [n, b] of z) {
+        let m = n.match(/^covers\/([\w-]{1,40})\.jpg$/); if (m) covers[m[1]] = new Blob([b], {type: "image/jpeg"});
+        m = n.match(/^pdfs\/([\w-]{1,40})\.pdf$/); if (m) pdfs[m[1]] = new Blob([b], {type: "application/pdf"});
+      }
+    } else {
+      data = JSON.parse(await file.text());
+      for (const [id, u] of Object.entries(data.covers || {})) if (SAFE_ID.test(id) && typeof u === "string" && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u)) covers[id] = await (await fetch(u)).blob();
+    }
+    this.check(data);
+    for (const id of Object.keys(pdfs)) {   // each PDF really is a PDF
+      const h = new TextDecoder().decode(new Uint8Array(await pdfs[id].slice(0, 1024).arrayBuffer()));
+      if (!h.includes("%PDF-")) delete pdfs[id];
+    }
+    const books = data.books || [], cards = data.meta.decks.reduce((t, d) => t + ((data.decks[d.id] || {}).cards || []).length, 0);
+    return {name: file.name, data, covers, pdfs, books: books.length, files: Object.keys(pdfs).length, decks: data.meta.decks.length, cards,
+      size: Object.values(pdfs).reduce((t, b) => t + b.size, 0)};
+  },
+  check(d){
+    const bad = () => { throw new Error("bad"); };
+    if (!d || d.app !== "tingxie" || !d.meta || !Array.isArray(d.meta.decks) || !d.meta.decks.length || typeof d.decks !== "object" || !d.decks) bad();
+    for (const m of d.meta.decks) {
+      if (!m || !SAFE_ID.test(m.id) || typeof m.name !== "string") bad();
+      const k = d.decks[m.id]; if (!k) continue;
+      if (!Array.isArray(k.cards) || k.cards.some(c => !c || typeof c.w !== "string" || !SAFE_ID.test(String(c.id)))) bad();
+      if (k.lessons !== undefined && !Array.isArray(k.lessons)) bad();
+    }
+    if (d.prog !== undefined && (typeof d.prog !== "object" || d.prog === null)) bad();
+    if (d.books !== undefined && (!Array.isArray(d.books) || d.books.some(b => !b || !SAFE_ID.test(b.id) || typeof b.title !== "string"))) bad();
+  },
+  // A textbook from the backup: matched to one already here by its file's fingerprint, or added
+  async book(rec, p, idMap, replace, report){
+    const local = Library.books.find(x => x.hash && x.hash === rec.hash);
+    const put = async (id, blob, store) => { try { await Files.set(id, blob, store); return true; } catch (e) { report.failed.push(`${rec.title}: ${quotaError(e) ? "not enough storage space" : "couldn’t be saved"}`); return false; } };
+    if (local) {
+      idMap[rec.id] = local.id;
+      if (replace) { Object.assign(local, rec, {id: local.id}); await put(local.id, local, "books"); }
+      if (!Library.files.has(local.id) && p.pdfs[rec.id] && await put(local.id, p.pdfs[rec.id], "pdfs")) report.files++;
+      if (p.covers[rec.id] && (replace || !(await Files.get(local.id, "covers")))) await put(local.id, p.covers[rec.id], "covers");
+      return;
+    }
+    const id = Library.get(rec.id) ? "b" + uid() : rec.id;
+    idMap[rec.id] = id;
+    const r = Object.assign({}, rec, {id, order: Library.books.length});
+    if (p.pdfs[rec.id]) { if (!await put(id, p.pdfs[rec.id], "pdfs")) return; report.files++; }
+    if (p.covers[rec.id]) await put(id, p.covers[rec.id], "covers");
+    if (await put(id, r, "books")) { Library.books.push(r); report.books++; }
+  },
+  mergeSrs(a, b){
+    if (!a) return b; const out = Object.assign({}, a);
+    for (const k of ["read", "write"]) if (b[k] && (!a[k] || (b[k].last || 0) > (a[k].last || 0))) out[k] = b[k];
+    if (b.m) out.m = true;
+    return out;
+  },
+  // A backup deck into one here: cards matched by id (same deck) or by word and pinyin; for each card the newer progress wins
+  mergeDeck(tid, bd, bp, sameDeck){
+    const deck = S.decks[tid], prog = S.prog[tid] ||= {srs: {}, daily: {}}; let added = 0;
+    prog.srs ||= {};
+    const byId = new Map(deck.cards.map(c => [c.id, c])), byKey = new Map(deck.cards.map(c => [cardKey(c.w, c.p), c]));
+    for (const c of bd.cards) {
+      let t = sameDeck ? byId.get(c.id) : null;
+      if (t && cardKey(t.w, t.p) !== cardKey(c.w, c.p)) t = null;
+      t ||= byKey.get(cardKey(c.w, c.p));
+      if (!t) {
+        deck.nextId = Math.max(deck.nextId || 0, deck.cards.length);
+        let id = "c" + deck.nextId++; while (byId.has(id)) id = "c" + deck.nextId++;
+        t = Object.assign({}, c, {id}); deck.cards.push(t); byId.set(id, t); byKey.set(cardKey(t.w, t.p), t); added++;
+      }
+      const b = (bp.srs || {})[c.id]; if (b) prog.srs[t.id] = this.mergeSrs(prog.srs[t.id], b);
+      const db = (bp.dict || {})[c.id], da = (prog.dict || {})[t.id];
+      if (db && (!da || (db.last || 0) > (da.last || 0))) (prog.dict ||= {})[t.id] = db;
+    }
+    deck.lessons ||= [];
+    for (const L of bd.lessons || []) if (L && L.id && !deck.lessons.some(x => x.id === L.id)) deck.lessons.push(L);
+    for (const [k, v] of Object.entries(bp.read || {})) if (!(prog.read ||= {})[k] || prog.read[k] < v) prog.read[k] = v;
+    saveDeck(tid); saveProg(tid);
+    return added;
+  },
+  async apply(mode){
+    const p = this.pending; if (!p) return;
+    const d = p.data, replace = mode === "replace", idMap = {}, report = {decks: 0, cards: 0, books: 0, files: 0, failed: []};
+    this.busy = "Restoring…"; this.show();
+    try {
+      await Library.init(); await Library.reload();
+      if (d.books) {
+        if (replace) { const keep = new Set(d.books.map(b => b.hash).filter(Boolean)); for (const b of Library.books.slice()) if (!keep.has(b.hash)) await Library.remove(b.id); }
+        for (const rec of d.books) await this.book(rec, p, idMap, replace, report);
+      }
+      const remap = k => { if (k && k.bookId && idMap[k.bookId]) k.bookId = idMap[k.bookId]; if (k && k.fromBook && idMap[k.fromBook]) k.fromBook = idMap[k.fromBook]; return k; };
+      if (replace) {
+        S.meta = d.meta; S.meta.settings = Object.assign({}, DEFAULTS, d.meta.settings || {});
+        S.decks = {}; S.prog = {};
+        for (const m of S.meta.decks) { S.decks[m.id] = remap(d.decks[m.id] || {name: m.name, cards: [], nextId: 0}); S.prog[m.id] = (d.prog || {})[m.id] || {srs: {}, daily: {}}; saveDeck(m.id); saveProg(m.id); report.decks++; report.cards += S.decks[m.id].cards.length; }
+        if (S.meta.settings.readBook && idMap[S.meta.settings.readBook]) S.meta.settings.readBook = idMap[S.meta.settings.readBook];
+        if (!S.decks[S.meta.current]) S.meta.current = S.meta.decks[0].id;
+      } else {
+        for (const m of d.meta.decks) {
+          const bd = d.decks[m.id]; if (!bd) continue; remap(bd);
+          const bp = (d.prog || {})[m.id] || {srs: {}, daily: {}};
+          let tid = S.decks[m.id] ? m.id : null;
+          if (!tid && bd.bookId) { const lb = Library.get(bd.bookId); if (lb && lb.deckId && S.decks[lb.deckId]) tid = lb.deckId; }
+          if (!tid && !bd.bookId) { const same = S.meta.decks.find(x => x.name === m.name && !S.decks[x.id].bookId); if (same) tid = same.id; }   // the same deck made on another device
+          if (!tid) {
+            S.meta.decks.push({id: m.id, name: m.name}); S.decks[m.id] = bd; S.prog[m.id] = bp; saveDeck(m.id); saveProg(m.id);
+            const lb = bd.bookId && Library.get(bd.bookId); if (lb && !(lb.deckId && S.decks[lb.deckId])) await Library.update(lb.id, {deckId: m.id});
+            report.decks++; report.cards += bd.cards.length; continue;
+          }
+          report.cards += this.mergeDeck(tid, bd, bp, tid === m.id);
+        }
+      }
+      saveMeta(); Store.flushAll(); await Library.reload();
+      applyTheme(); TTS.pick(); renderDeckSel(); resetSession(); Book.reset(); Focus = null; R.lesson = null; R.sel = null; Q.phase = "setup";
+      this.pending = null; this.confirm = false; render();
+      const bits = [replace ? `Replaced with ${report.decks} deck${report.decks === 1 ? "" : "s"}` : `Merged: ${report.decks} new deck${report.decks === 1 ? "" : "s"}, ${report.cards} new card${report.cards === 1 ? "" : "s"}`];
+      if (d.books) bits.push(`${report.books} new textbook${report.books === 1 ? "" : "s"}${report.files ? `, ${report.files} PDF file${report.files === 1 ? "" : "s"} saved` : ""}`);
+      toast(bits.join("; ") + "." + (report.failed.length ? " Not saved: " + report.failed.join(" · ") : ""));
+    } catch (e) { console.warn(e); toast("Couldn’t finish restoring. Nothing was removed; try again."); }
+    finally { this.busy = null; this.show(); }
+  },
+  panelHTML(){
+    const p = this.pending;
+    return `<h3>Backup and restore</h3>
+    <p class="hint">Your decks, progress and textbooks are saved in this browser only. Safari may clear a website’s data after a few weeks without a visit, so keep a backup somewhere safe, like iCloud Drive.</p>
+    <div class="bk-kinds">
+      <button class="btn" data-act="bexport" data-kind="progress"><b>Learning progress</b><small>.json · decks, cards, progress and settings</small></button>
+      <button class="btn" data-act="bexport" data-kind="library"><b>Progress and textbook lessons</b><small>.json · adds each textbook’s lessons, character lists and cover, without the PDFs</small></button>
+      <button class="btn" data-act="bexport" data-kind="full"><b>Complete library</b><small>.zip · everything, including the textbook PDFs (large)</small></button>
+    </div>
+    <p class="hint" id="bkupbusy">${esc(this.busy || "")}</p>
+    <label class="btn">Restore from a backup<input type="file" id="bfile" accept=".json,.zip,application/json,application/zip" hidden></label>
+    ${p ? `<div class="panel restore">
+      <b>${esc(p.name)}</b>
+      <p>Made ${p.data.exported ? esc(new Date(p.data.exported).toLocaleString()) : "at an unknown time"}. It has ${p.decks} deck${p.decks === 1 ? "" : "s"} with ${p.cards} cards${p.data.books ? `, ${p.books} textbook${p.books === 1 ? "" : "s"}${p.books ? ` (${p.files ? `${p.files} with ${p.files === 1 ? "its" : "their"} PDF file${p.files === 1 ? "" : "s"}, ${fmtBytes(p.size)}` : "without the PDF files"})` : ""}` : ""}.</p>
+      <p class="hint" id="rspace"></p>
+      <p class="hint"><b>Merge</b> adds what’s new and keeps the newer progress for each card. Nothing on this device is removed. <b>Replace</b> makes this device match the backup: decks, progress and settings${p.data.books ? " and textbooks" : ""} that aren’t in the backup are removed.</p>
+      <div class="row"><button class="btn primary" data-act="rmerge">Merge into this device</button><button class="btn danger" data-act="rreplace">${this.confirm ? "Tap again to replace everything" : "Replace everything"}</button><button class="btn" data-act="rcancel">Cancel</button></div>
+    </div>` : ""}`;
+  }
+};
+
+/* ---------- textbook pages as images (printing and split view) ---------- */
+const PageImg = {
+  id: null, doc: null, urls: new Map(),
+  async docFor(id){
+    if (this.id === id && this.doc) return this.doc;
+    if (this.doc) { try { this.doc.destroy(); } catch (e) {} this.doc = null; }
+    const blob = await Library.pdf(id); if (!blob) throw new Error("nofile");
+    const lib = await loadPdfjs();
+    this.doc = await lib.getDocument({data: new Uint8Array(await blob.arrayBuffer()), cMapUrl: PDFJS_CMAPS, cMapPacked: true, isEvalSupported: false}).promise;
+    this.id = id; return this.doc;
+  },
+  async url(id, n, width){
+    const key = `${id}:${n}:${width}`; if (this.urls.has(key)) return this.urls.get(key);
+    const doc = await this.docFor(id); if (n < 1 || n > doc.numPages) return null;
+    const pg = await doc.getPage(n), base = pg.getViewport({scale: 1}), vp = pg.getViewport({scale: width / base.width});
+    const cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+    await pg.render({canvasContext: cv.getContext("2d"), viewport: vp}).promise;
+    const b = await new Promise(ok => cv.toBlob(ok, "image/jpeg", 0.86)); cv.width = cv.height = 0;
+    if (!b) return null;
+    const u = URL.createObjectURL(b); this.urls.set(key, u);
+    if (this.urls.size > 60) { const [k0, u0] = this.urls.entries().next().value; URL.revokeObjectURL(u0); this.urls.delete(k0); }
+    return u;
+  }
+};
+
+/* ---------- printable notebooks and worksheets (A4) ----------
+   The sheet is ordinary HTML, so generated text stays selectable and searchable; original pages are images. */
+const PRINT_DEFAULTS = {reading: false, vocab: true, dict: true, key: true, py: true, mean: true, grid: "tian", size: "m", color: "pastel", cat: "all"};
+const PRINT_MM = {s: 12, m: 16, l: 20};
+const Print = {
+  opts(){ return Object.assign({}, PRINT_DEFAULTS, S.meta.settings.print || {}); },
+  set(k, v){ const o = this.opts(); o[k] = v; S.meta.settings.print = o; saveMeta(); },
+  panelHTML(b){
+    const o = this.opts(), t = NB.print, hasPdf = Library.files.has(b.id);
+    const ck = (k, label, dis) => `<label class="row hint" style="gap:6px"><input type="checkbox" data-pr="${k}" ${o[k] && !dis ? "checked" : ""} ${dis ? "disabled" : ""}> ${label}</label>`;
+    const seg = (k, list) => `<div class="seg">${list.map(([v, l]) => `<button type="button" data-pr="${k}:${v}" aria-pressed="${o[k] === v}">${l}</button>`).join("")}</div>`;
+    return `<div class="panel pr-panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Print: <span class="han">${esc(t.label)}</span></h3><button class="linkish" data-nb="printclose">Close</button></div>
+      <div class="pr-opts">
+        <div class="field"><label>Include</label>${ck("reading", "Original reading pages" + (hasPdf ? "" : " (the PDF isn’t on this device)"), !hasPdf || t.scope.startsWith("ids:"))}${ck("vocab", "Vocabulary table")}${ck("dict", "Dictation worksheet")}${ck("key", "Answer key")}</div>
+        <div class="field"><label>Show</label>${ck("py", "Pinyin")}${ck("mean", "Meanings")}</div>
+        ${t.scope.startsWith("ids:") ? "" : `<div class="field"><label>Characters</label><select data-pr="cat">${[["all", "All official"], ["recog", "会认 only"], ["write", "会写 only"], ["words", "词语 only"], ["unfamiliar", "Not known yet"], ["missed", "Missed before"], ["cantwrite", "Can read, can’t write yet"]].map(([v, l]) => `<option value="${v}" ${o.cat === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>`}
+        <div class="field"><label>Grid</label>${seg("grid", [["tian", "田字格"], ["mi", "米字格"], ["fang", "方格"]])}</div>
+        <div class="field"><label>Box size</label>${seg("size", [["s", "12 mm"], ["m", "16 mm"], ["l", "20 mm"]])}</div>
+        <div class="field"><label>Colour</label>${seg("color", [["pastel", "Pastel"], ["gray", "Grayscale (saves ink)"]])}</div>
+      </div>
+      <p class="hint">Dictation prompts show what you tick under Show; with neither, only numbers, for someone to read the words aloud. Turn on page numbers in your browser’s print options if they don’t appear.</p>
+      <p class="hint" id="prbusy"></p>
+      <button class="btn primary" data-nb="printgo">Print or save as PDF</button></div>`;
+  },
+  // Lessons to print, each with its cards
+  groups(b){
+    const t = NB.print, o = this.opts(), did = Notebook.deckFor(b), deck = S.decks[did], s = b.structure;
+    const card = id => deck.cards.find(c => c.id === id);
+    if (t.scope.startsWith("ids:")) return [{title: t.label, unit: "", pages: "", pdf: null, cards: t.scope.slice(4).split(",").map(card).filter(Boolean)}];
+    const {lessons} = scopeIds(b, t.scope, o.cat);
+    const P = n => s.offset !== null && s.offset !== undefined && n - s.offset >= 1 ? n - s.offset : null;
+    return lessons.map(L => {
+      const u = s.units.find(x => x.lessons.includes(L)), a = P(L.from), z = P(L.to || L.from);
+      return {title: `${L.kind && L.kind !== "课文" ? L.kind + " " : ""}${L.num ? L.num + " " : ""}${L.title || "Untitled"}`, unit: u ? u.title : "",
+        pages: a ? (a === z ? `p. ${a}` : `p. ${a}–${z}`) : "", pdf: L.from ? [L.from, L.to || L.from] : null,
+        cards: scopeIds(b, "lesson:" + L.id, o.cat).ids.map(card).filter(Boolean)};
+    }).filter(g => g.cards.length || (o.reading && g.pdf));
+  },
+  cell(kind, ch = ""){
+    const L = (a, b2, c, d) => `<line x1="${a}" y1="${b2}" x2="${c}" y2="${d}"/>`;
+    return `<span class="pr-cell"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="1" y="1" width="98" height="98" class="pr-box"/>${kind === "fang" ? "" : `<g class="pr-guide">${L(50, 2, 50, 98)}${L(2, 50, 98, 50)}${kind === "mi" ? L(2, 2, 98, 98) + L(98, 2, 2, 98) : ""}</g>`}</svg>${ch ? `<span class="pr-ch">${esc(ch)}</span>` : ""}</span>`;
+  },
+  async go(b){
+    const o = this.opts(), groups = this.groups(b), note = t => { const el = $("#prbusy"); if (el) el.textContent = t; };
+    if (!groups.length) return toast("Nothing to print. Try other choices.");
+    if (!o.reading && !o.vocab && !o.dict && !o.key) return toast("Tick at least one thing to include.");
+    const ex = c => splitExamples(c).slice(0, 4).map(x => `${esc(x.zh)}${x.en ? ` <span class="pr-en">${esc(x.en)}</span>` : ""}`).join("、 ");
+    let html = "", n = 0;
+    const pages = o.reading && Library.files.has(b.id) ? groups.reduce((t, g) => t + (g.pdf ? g.pdf[1] - g.pdf[0] + 1 : 0), 0) : 0;
+    for (const g of groups) {
+      let body = "";
+      if (pages && g.pdf) {
+        for (let k = g.pdf[0]; k <= g.pdf[1]; k++) {
+          note(`Preparing textbook page ${++n} of ${pages}…`);
+          try { const u = await PageImg.url(b.id, k, 1400); if (u) body += `<figure class="pr-page"><img src="${u}" alt="Textbook page"></figure>`; } catch (e) {}
+        }
+      }
+      if (o.vocab && g.cards.length) body += `<h2>生字词语 <span>Vocabulary</span></h2><table class="pr-vocab"><thead><tr><th>字词</th>${o.py ? "<th>拼音</th>" : ""}${o.mean ? "<th>Meaning</th>" : ""}<th>Examples</th><th></th></tr></thead><tbody>${g.cards.map(c => `<tr><td class="pr-w">${esc(c.w)}</td>${o.py ? `<td>${esc(c.p)}</td>` : ""}${o.mean ? `<td>${esc(c.m || "")}</td>` : ""}<td class="pr-ex">${ex(c)}</td><td class="pr-cat">${(c.cats || []).map(k => CAT_NAMES[k][1]).join(" ")}</td></tr>`).join("")}</tbody></table>`;
+      if (o.dict && g.cards.length) body += `<h2>听写 <span>Dictation</span></h2><ol class="pr-dict">${g.cards.map(c => `<li><span class="pr-prompt">${o.py ? `<b>${esc(c.p)}</b>` : ""}${o.mean ? ` ${esc(c.m || "")}` : ""}</span><span class="pr-cells">${[...c.w].map(() => this.cell(o.grid)).join("")}</span></li>`).join("")}</ol>`;
+      html += `<section class="pr-lesson"><header><div class="pr-book">${esc(b.title)}${g.unit ? ` · ${esc(g.unit)}` : ""}</div><h1>${esc(g.title)}</h1>${g.pages ? `<div class="pr-pages">${esc(g.pages)}</div>` : ""}</header>${body}</section>`;
+    }
+    if (o.key && o.dict) html += `<section class="pr-key"><h2>答案 <span>Answer key</span></h2>${groups.filter(g => g.cards.length).map(g => `<h3>${esc(g.title)}</h3><ol>${g.cards.map(c => `<li><span class="pr-cells">${[...c.w].map(ch => this.cell(o.grid, ch)).join("")}</span> ${esc(c.p)}</li>`).join("")}</ol>`).join("")}</section>`;
+    let root = $("#printroot"); if (!root) { root = document.createElement("div"); root.id = "printroot"; document.body.appendChild(root); }
+    root.className = `pr-${o.color}`; root.style.setProperty("--cell", PRINT_MM[o.size] + "mm"); root.innerHTML = html;
+    await Promise.all([...root.querySelectorAll("img")].map(im => im.decode ? im.decode().catch(() => {}) : null));
+    note("");
+    document.body.classList.add("printing");
+    const done = () => { document.body.classList.remove("printing"); window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done);
+    window.print();
+  }
+};
+
+/* ---------- iPad split view ----------
+   On a wide screen: the lesson's original textbook pages on the left, and the notebook, flashcards or dictation on
+   the right. The left side stays put while you switch between them. */
+const Split = {book: null, lesson: null, key: "", width: 0,
+  ctx(){
+    if (!S.meta.settings.split || window.innerWidth < 900) return null;
+    let bookId = null, lessonId = null;
+    if (S.tab === "books" && Library.nb && !Analyzer.view) bookId = Library.nb;
+    else if ((S.tab === "review" || S.tab === "quiz") && Focus && Focus.book && Focus.deck === S.meta.current) { bookId = Focus.book; lessonId = Focus.lesson; }
+    const b = bookId && Library.get(bookId); if (!b || !b.structure) return null;
+    const all = b.structure.units.flatMap(u => u.lessons.map(L => ({L, u}))).filter(x => x.L.from);
+    if (!all.length) return null;
+    if (this.book !== b.id) { this.book = b.id; this.lesson = null; }
+    const id = this.lesson || lessonId || b.lastLesson, at = Math.max(0, all.findIndex(x => x.L.id === id));
+    return {b, all, at};
+  },
+  update(){
+    const c = this.ctx(), on = !!c;
+    document.body.classList.toggle("split-on", on);
+    let el = $("#splitL");
+    if (!on) { if (el) el.hidden = true; return; }
+    if (!el) { el = document.createElement("aside"); el.id = "splitL"; document.body.appendChild(el); }
+    el.hidden = false;
+    const hd = document.querySelector("header"); el.style.top = (hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 0) + "px";
+    const {b, all, at} = c, {L, u} = all[at], s = b.structure, w = Math.round(el.clientWidth - 24), key = `${b.id}:${L.id}:${w}`;
+    if (key === this.key) return; this.key = key;
+    const P = n => s.offset !== null && s.offset !== undefined && n - s.offset >= 1 ? n - s.offset : null, a = P(L.from), z = P(L.to || L.from);
+    el.innerHTML = `<div class="sp-head"><button class="btn sm" data-sp="prev" ${at ? "" : "disabled"} aria-label="Previous lesson">‹</button>
+      <div class="sp-title"><span class="hint">${esc(u.title)}</span><b class="han">${esc(L.num ? L.num + " " : "")}${esc(L.title || "Untitled")}</b><span class="hint">${a ? (a === z ? `p. ${a}` : `p. ${a}–${z}`) : `PDF p. ${L.from}`}</span></div>
+      <button class="btn sm" data-sp="next" ${at < all.length - 1 ? "" : "disabled"} aria-label="Next lesson">›</button>
+      <button class="btn sm" data-sp="off" aria-label="Close split view">✕</button></div>
+      <div class="sp-pages">${Array.from({length: (L.to || L.from) - L.from + 1}, (_, k) => `<div class="sp-page" data-pg="${L.from + k}"><span class="hint">Page ${(a ? a + k : L.from + k)}…</span></div>`).join("")}</div>`;
+    if (!Library.files.has(b.id)) { el.querySelector(".sp-pages").innerHTML = `<p class="hint">This textbook’s PDF isn’t on this device. Add it on the Textbooks tab.</p>`; return; }
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    el.querySelectorAll(".sp-page").forEach(async box => {
+      try { const u = await PageImg.url(b.id, +box.dataset.pg, Math.round(w * dpr)); if (u && box.isConnected && this.key === key) box.innerHTML = `<img src="${u}" alt="Textbook page ${esc(box.dataset.pg)}">`; }
+      catch (e) { if (box.isConnected) box.innerHTML = `<span class="hint">Couldn’t draw this page.</span>`; }
+    });
+  },
+  action(a){
+    const c = this.ctx();
+    if (a === "toggle") { S.meta.settings.split = !S.meta.settings.split; saveMeta(); this.key = ""; return render(); }
+    if (a === "off") { S.meta.settings.split = false; saveMeta(); this.key = ""; return render(); }
+    if (!c) return;
+    const j = c.at + (a === "next" ? 1 : -1); if (j < 0 || j >= c.all.length) return;
+    this.lesson = c.all[j].L.id; Library.update(c.b.id, {lastLesson: this.lesson}); this.update();
+  },
+  button(){ return window.innerWidth >= 900 ? `<button class="btn sm" data-sp="toggle" aria-pressed="${!!S.meta.settings.split}">${S.meta.settings.split ? "Close split view" : "Split view"}</button>` : ""; }
+};
 
 /* ---------- stroke order (笔顺) ----------
    Uses Hanzi Writer (MIT licence). Stroke data for each character is downloaded from
@@ -2063,7 +2514,7 @@ let Focus = null;   // {deck, ids:Set, label, book, lesson}
 const focusCards = () => { const d = curDeck(); if (!d) return []; return Focus && Focus.deck === S.meta.current ? d.cards.filter(c => Focus.ids.has(c.id)) : d.cards; };
 function focusBarHTML(){
   return `<div class="focusbar"><span>Studying <b class="han">${esc(Focus.label)}</b> · ${focusCards().length} cards</span>
-    ${Focus.book ? `<button class="btn sm" data-nb="back">Back to the notebook</button>` : ""}<button class="btn sm" data-nb="unfocus">Whole deck</button></div>`;
+    ${Focus.book ? `<button class="btn sm" data-nb="back">Back to the notebook</button>${Split.button()}` : ""}<button class="btn sm" data-nb="unfocus">Whole deck</button></div>`;
 }
 // What a card's progress says: flashcard familiarity (FSRS) and dictation results are kept apart
 function cardState(p, c){
@@ -2083,10 +2534,11 @@ function scopeStats(p, deck, ids){
 }
 const bar = (a, n) => `<span class="nb-bar" title="${a} of ${n}"><span style="width:${n ? a / n * 100 : 0}%"></span></span>`;
 const ago = t => { if (!t) return "never"; const d = Math.floor((Date.now() - t) / DAY); return d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
-const NB = {open:new Set(), sel:new Set(), filter:"all"};
+const NB = {open:new Set(), sel:new Set(), filter:"all", print:null};
 function notebookHTML(b){
   const did = Notebook.deckFor(b), deck = did && S.decks[did], p = did && S.prog[did], s = b.structure;
-  const head = `<div class="row"><button class="btn" data-nb="close">← Shelf</button><h2 class="han" style="margin:0">${esc(b.title)}</h2></div>`;
+  const head = `<div class="row"><button class="btn" data-nb="close">← Shelf</button><h2 class="han" style="margin:0">${esc(b.title)}</h2>${b.structure && Notebook.deckFor(b) ? Split.button() : ""}</div>`
+    + (NB.print && b.structure && Notebook.deckFor(b) ? Print.panelHTML(b) : "");
   if (!s) return head + `<div class="panel"><p>Analyse this textbook first to find its lessons.</p><button class="btn primary" data-bk="analyse" data-id="${esc(b.id)}">Analyse</button></div>`;
   if (Notebook.busy === b.id) return head + `<div class="panel"><p>Making the flashcards and readings…</p></div>`;
   if (!deck) return head + `<div class="panel"><p>The lessons are saved. Make their flashcards and readings to start studying.</p><button class="btn primary" data-nb="build">Make flashcards and readings</button></div>`;
@@ -2121,6 +2573,7 @@ function notebookHTML(b){
         <button class="btn" data-nb="weak">Weak characters (${tot.missed.length + allIds.filter(id => { const c = deck.cards.find(x => x.id === id); return c && !cardState(p, c).familiar && cardState(p, c).seen; }).length})</button>
         <button class="btn" data-nb="build">Update flashcards</button>
         <button class="btn" data-nb="csv" data-scope="book">Export CSV</button>
+        <button class="btn" data-nb="print" data-scope="book">Print</button>
       </div>
       ${checkN ? `<p class="hint">⚠ ${checkN} card${checkN === 1 ? " has" : "s have"} a meaning, example or translation that couldn't be found. They're marked in the lists below; edit them in Decks.</p>` : ""}
       ${b.notebook && !b.notebook.dict ? `<p class="an-flag">The dictionary couldn't load when the flashcards were made, so meanings are missing. Tap “Update flashcards” when you're online.</p>` : ""}
@@ -2131,11 +2584,12 @@ function notebookHTML(b){
       <button class="btn sm" data-nb="cards" data-scope="sel" ${NB.sel.size ? "" : "disabled"}>Flashcards</button>
       <button class="btn sm" data-nb="dict" data-scope="sel" ${NB.sel.size ? "" : "disabled"}>Dictation</button>
       <button class="btn sm" data-nb="csv" data-scope="sel" ${NB.sel.size ? "" : "disabled"}>Export CSV</button>
+      <button class="btn sm" data-nb="print" data-scope="sel" ${NB.sel.size ? "" : "disabled"}>Print</button>
       ${NB.sel.size ? `<button class="linkish" data-nb="selnone">Clear</button>` : `<span class="hint">Tick lessons, or use a unit's buttons.</span>`}
     </div></div>
     ${s.units.map(u => { const ids = uniq(u.lessons.flatMap(L => lessonIds(L))), st = scopeStats(p, deck, ids); return `<details class="nb-u" ${u.closed ? "" : "open"} data-u="${esc(u.id)}">
       <summary><b class="han">${esc(u.title)}</b><span class="hint">${u.lessons.length} lessons · ${st.familiar}/${st.n} known</span>${bar(st.familiar, st.n)}</summary>
-      <div class="row nb-uacts"><button class="btn sm" data-nb="cards" data-scope="unit:${esc(u.id)}">Unit flashcards</button><button class="btn sm" data-nb="dict" data-scope="unit:${esc(u.id)}">Unit dictation</button><button class="btn sm" data-nb="selunit" data-u="${esc(u.id)}">Select all</button></div>
+      <div class="row nb-uacts"><button class="btn sm" data-nb="cards" data-scope="unit:${esc(u.id)}">Unit flashcards</button><button class="btn sm" data-nb="dict" data-scope="unit:${esc(u.id)}">Unit dictation</button><button class="btn sm" data-nb="print" data-scope="unit:${esc(u.id)}">Print unit</button><button class="btn sm" data-nb="selunit" data-u="${esc(u.id)}">Select all</button></div>
       <ol class="nb-ls">${u.lessons.map(L => lessonRow(L, u)).join("")}</ol></details>`; }).join("")}`;
 }
 function lessonBodyHTML(L, deck, p, st, b){
@@ -2154,13 +2608,13 @@ function lessonBodyHTML(L, deck, p, st, b){
     <section><h3>生字学习 <span class="hint">Characters</span></h3>${list("recog")}${list("write")}${list("words")}${!lessonIds(L).length ? `<p class="hint">No official characters for this lesson.</p>` : ""}</section>
     <section><h3>生字卡片 <span class="hint">Flashcards</span></h3><div class="row" style="gap:8px">
       <button class="btn" data-nb="cards" data-scope="lesson:${esc(L.id)}" ${st.n ? "" : "disabled"}>Study ${st.n} cards</button>
-      <span class="hint">${st.seen}/${st.n} studied, ${st.familiar} known</span></div></section>
+      <span class="hint">${st.seen}/${st.n} studied, ${st.familiar} known</span><button class="btn" data-nb="print" data-scope="lesson:${esc(L.id)}">Print lesson</button></div></section>
     <section><h3>听写练习 <span class="hint">Dictation</span></h3><div class="row" style="gap:8px">
       ${hasWrite ? `<button class="btn" data-nb="dict" data-scope="lesson:${esc(L.id)}" data-cat="write">会写 characters (${hasWrite})</button>` : ""}
       <button class="btn" data-nb="dict" data-scope="lesson:${esc(L.id)}" data-cat="all" ${st.n ? "" : "disabled"}>All lesson characters (${st.n})</button>
       <span class="hint">${st.dict === null ? "No dictation yet" : `${st.dict}% right so far`}</span></div></section>
     <section><h3>错字复习 <span class="hint">Mistakes</span></h3>${missed.length ? `<p class="han nb-missed">${missed.map(c => `<button class="nb-ch" data-nb="story" data-w="${esc(c.w)}">${esc(c.w)}</button>`).join("")}</p>
-      <div class="row" style="gap:8px"><button class="btn" data-nb="cards" data-scope="ids:${esc(missed.map(c => c.id).join(","))}" data-label="${esc(L.title)}: mistakes">Flashcards</button><button class="btn" data-nb="dict" data-scope="ids:${esc(missed.map(c => c.id).join(","))}" data-label="${esc(L.title)}: mistakes">Dictation</button></div>` : `<p class="hint">Nothing missed yet.</p>`}</section>
+      <div class="row" style="gap:8px"><button class="btn" data-nb="cards" data-scope="ids:${esc(missed.map(c => c.id).join(","))}" data-label="${esc(L.title)}: mistakes">Flashcards</button><button class="btn" data-nb="dict" data-scope="ids:${esc(missed.map(c => c.id).join(","))}" data-label="${esc(L.title)}: mistakes">Dictation</button><button class="btn" data-nb="print" data-scope="ids:${esc(missed.map(c => c.id).join(","))}" data-label="${esc(L.title)}: mistakes">Print</button></div>` : `<p class="hint">Nothing missed yet.</p>`}</section>
     <section><h3>学习进度 <span class="hint">Progress</span></h3><p class="hint">Reading: ${read ? `read ${ago(read)}` : "not read yet"} · Flashcards: ${st.familiar} of ${st.n} known · Dictation: ${st.dict === null ? "not practised" : `${st.dict}% right`} · Can write: ${st.canWrite} of ${st.n}${st.readNotWrite ? ` · <b>${st.readNotWrite}</b> you can read but not write yet` : ""} · Last studied ${ago(st.last)}</p></section>
   </div>`;
 }
@@ -2196,6 +2650,9 @@ async function notebookAction(act, el){
   if (act === "toggle") { NB.open.has(ds.l) ? NB.open.delete(ds.l) : NB.open.add(ds.l); if (NB.open.has(ds.l)) Library.update(b.id, {lastLesson: ds.l}); return render(); }
   if (act === "resume") { NB.open.add(ds.l); render(); const li = $(`[data-lid="${CSS.escape(ds.l)}"]`); if (li) li.scrollIntoView({block:"start"}); return; }
   if (act === "selnone") { NB.sel.clear(); return render(); }
+  if (act === "printclose") { NB.print = null; return render(); }
+  if (act === "printgo") return Print.go(b);
+  if (act === "print") { NB.print = {scope: ds.scope, label: ds.label || scopeLabel(b, ds.scope, scopeIds(b, ds.scope, "all").lessons)}; render(); window.scrollTo(0, 0); return; }
   if (act === "selunit") { const u = b.structure.units.find(x => x.id === ds.u); if (u) u.lessons.forEach(L => NB.sel.add(L.id)); return render(); }
   if (!did) return;
   const goDeck = () => { if (S.meta.current !== did) { S.meta.current = did; saveMeta(); renderDeckSel(); } };
@@ -2278,6 +2735,7 @@ function renderBooks(){
   if (L.nb && L.get(L.nb)) {
     app.innerHTML = notebookHTML(L.get(L.nb));
     const f = $("#nbfilter"); if (f) f.onchange = () => { NB.filter = f.value; };
+    app.querySelectorAll("input[data-pr], select[data-pr]").forEach(x => x.onchange = () => { Print.set(x.dataset.pr, x.type === "checkbox" ? x.checked : x.value); render(); });
     app.querySelectorAll("[data-nbsel]").forEach(cb => cb.onchange = () => { cb.checked ? NB.sel.add(cb.dataset.nbsel) : NB.sel.delete(cb.dataset.nbsel); render(); });
     app.querySelectorAll("details.nb-u").forEach(d => d.ontoggle = () => { const u = L.get(L.nb).structure.units.find(x => x.id === d.dataset.u); if (u) u.closed = !d.open; });
     return;
@@ -2296,6 +2754,7 @@ function renderBooks(){
       <div class="bk-info"><b class="han">${esc(b.title)}</b>
         <span class="hint">${esc(sub || "Grade and semester not set")}${b.publisher ? ` · ${esc(b.publisher)}` : ""}${b.edition ? ` · ${esc(b.edition)}` : ""}</span>
         <span class="hint">${b.pages} pages · ${fmtBytes(b.size || 0)}</span>
+        ${L.loaded && !L.files.has(b.id) ? `<span class="an-flag">The PDF isn’t on this device (restored from a backup without it). <label class="btn sm">Add the PDF<input type="file" accept=".pdf,application/pdf" data-bkrelink="${esc(b.id)}" hidden></label></span>` : ""}
         ${analysisLine(b)}
         <div class="row bk-acts">
           ${b.archived ? `<button class="btn sm" data-bk="unarchive" data-id="${esc(b.id)}">Unarchive</button>`
@@ -2325,6 +2784,15 @@ function renderBooks(){
     const report = await L.add(files);
     if (S.tab === "books") render(); toast(report.join(" · "));
   };
+  app.querySelectorAll("[data-bkrelink]").forEach(inp => inp.onchange = async () => {
+    const file = inp.files[0], id = inp.dataset.bkrelink, b = L.get(id); inp.value = ""; if (!file || !b) return;
+    try {
+      const buf = await file.arrayBuffer();
+      if (!new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(1024, buf.byteLength))).includes("%PDF-")) return toast("That file isn’t a PDF.");
+      if (b.hash && b.hash !== await fileHash(buf, file)) return toast(`That isn’t the same file as “${b.title}”. Choose the PDF you used before.`);
+      await Files.set(id, file, "pdfs"); L.files.add(id); toast(`The PDF for “${b.title}” is back.`); render();
+    } catch (e) { toast(quotaError(e) ? "Not enough storage space on this device." : "Couldn’t save the PDF."); }
+  });
   app.querySelectorAll("[data-bkform]").forEach(form => form.onsubmit = async e => {
     e.preventDefault(); const fd = new FormData(form), fields = {};
     for (const k of ["title", "grade", "semester", "publisher", "edition"]) fields[k] = String(fd.get(k) || "").trim();
@@ -2628,7 +3096,8 @@ const Files = {
   get(k, store){ return this.run("readonly", st => st.get(k), store); },
   set(k, v, store){ return this.run("readwrite", st => st.put(v, k), store); },
   del(k, store){ return this.run("readwrite", st => st.delete(k), store); },
-  all(store){ return this.run("readonly", st => st.getAll(), store); }
+  all(store){ return this.run("readonly", st => st.getAll(), store); },
+  keys(store){ return this.run("readonly", st => st.getAllKeys(), store); }
 };
 const quotaError = e => e && (e.name === "QuotaExceededError" || /quota/i.test(e.message || ""));
 
@@ -2637,9 +3106,9 @@ const quotaError = e => e && (e.name === "QuotaExceededError" || /quota/i.test(e
    this device only. Records hold the details (title, grade, semester, publisher, edition), the shelf order, whether
    it is archived, and, once analysed, its structure. */
 const Library = {
-  books:[], ready:null, loaded:false, busy:null, nb:null, coverURLs:{}, confirm:null, editing:null, showArchived:false,
+  books:[], files:new Set(), ready:null, loaded:false, busy:null, nb:null, coverURLs:{}, confirm:null, editing:null, showArchived:false,
   init(){ return this.ready ||= this.migrate().catch(e => console.warn("library migration", e)).then(() => this.reload()).catch(e => { console.warn("library", e); this.books = []; }).then(() => { this.loaded = true; }); },
-  async reload(){ this.books = (await Files.all("books")).sort((a, b) => a.order - b.order || a.added - b.added); },
+  async reload(){ this.books = (await Files.all("books")).sort((a, b) => a.order - b.order || a.added - b.added); try { this.files = new Set(await Files.keys("pdfs")); } catch (e) { this.files = new Set(this.books.map(b => b.id)); } },
   get(id){ return this.books.find(b => b.id === id) || null; },
   shelf(){ return this.books.filter(b => !b.archived); },
   // Move the single textbook linked before the library existed into it, keeping its file
@@ -2718,7 +3187,7 @@ const Library = {
           const id = "b" + uid(), details = await guessDetails(doc, file.name);
           const rec = Object.assign({id, name: file.name, size: file.size, pages: doc.numPages, hash, added: Date.now(), order: this.books.length, archived: false}, details);
           step("saving…");
-          await Files.set(id, file, "pdfs");
+          await Files.set(id, file, "pdfs"); this.files.add(id);
           try { step("making the cover…"); await this.makeCover(id, null, doc); } catch (e) {}
           await Files.set(id, rec, "books");
           this.books.push(rec);
@@ -2741,7 +3210,7 @@ const Library = {
     await this.reload();
   },
   async remove(id){
-    await Files.del(id, "pdfs"); await Files.del(id, "covers"); await Files.del(id, "books");
+    await Files.del(id, "pdfs"); this.files.delete(id); await Files.del(id, "covers"); await Files.del(id, "books");
     if (this.coverURLs[id]) { URL.revokeObjectURL(this.coverURLs[id]); delete this.coverURLs[id]; }
     if (S.meta.settings.readBook === id) { S.meta.settings.readBook = ""; saveMeta(); }
     for (const [did, d] of Object.entries(S.decks)) if (d.bookId === id) { delete d.bookId; saveDeck(did); }
@@ -2992,7 +3461,7 @@ const Book = {
   }
 };
 let resizeT;
-window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { Book.redrawVisible(); if (S.tab === "quiz" && !Ink.cur && $("[data-ink-pad]")) Ink.mountAll(); }, 300); });
+window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { Book.redrawVisible(); if (S.tab === "quiz" && !Ink.cur && $("[data-ink-pad]")) Ink.mountAll(); Split.key = ""; Split.update(); }, 300); });
 
 async function readFile(file){
   if (/\.json$/i.test(file.name)) {
@@ -3096,9 +3565,7 @@ function renderDecks(){
     <h3>Appearance</h3>
     <div class="seg" role="group" aria-label="Theme">${[["auto","System"],["light","Light"],["dark","Dark"]].map(([v,l])=>`<button type="button" data-theme-set="${v}" aria-pressed="${S.meta.settings.theme===v}">${l}</button>`).join("")}</div>
     <p class="hint">System follows your device's light or dark setting.</p>
-    <h3>Backup</h3>
-    <p class="hint">Your decks and progress are saved in this browser only. Download a backup to move your progress to another copy of this app, or restore one here. Restoring replaces the decks and progress on this page.</p>
-    <div class="row"><button class="btn" data-act="bexport">Download backup</button><label class="btn">Restore from backup<input type="file" id="bfile" accept=".json,application/json" hidden></label></div>`;
+    ${Backup.panelHTML()}`;
   const pf = $("#pdffile");
   if (pf) pf.onchange = async () => {
     const file = pf.files[0]; pf.value = ""; if (!file) return;
@@ -3109,17 +3576,11 @@ function renderDecks(){
   };
   const bf = $("#bfile");
   bf.onchange = async () => {
-    const file = bf.files[0]; if (!file) return;
-    try {
-      const data = JSON.parse(await file.text());
-      if (data.app !== "tingxie" || !data.meta || !Array.isArray(data.meta.decks) || !data.meta.decks.length) throw new Error("bad");
-      S.meta = data.meta; S.meta.settings = Object.assign({}, DEFAULTS, data.meta.settings||{});
-      S.decks = {}; S.prog = {};
-      for (const d of S.meta.decks) { S.decks[d.id] = data.decks[d.id] || {name:d.name, cards:[], nextId:0}; S.prog[d.id] = (data.prog||{})[d.id] || {srs:{}, daily:{}}; saveDeck(d.id); saveProg(d.id); }
-      if (!S.decks[S.meta.current]) S.meta.current = S.meta.decks[0].id;
-      saveMeta(); applyTheme(); TTS.pick(); renderDeckSel(); resetSession(); R.lesson = null; R.sel = null; Q.phase = "setup"; render();
-      toast(`Restored ${S.meta.decks.length} deck${S.meta.decks.length>1?"s":""}.`);
-    } catch (e) { toast("That file isn’t a 听写本 backup."); }
+    const file = bf.files[0]; bf.value = ""; if (!file) return;
+    try { Backup.pending = await Backup.open(file); Backup.confirm = false; render(); $(".restore")?.scrollIntoView({block: "center"});
+      const p = Backup.pending, est = p.size && navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate().catch(() => null) : null;
+      const el = $("#rspace"); if (el && est && est.quota) el.textContent = p.size > est.quota - est.usage ? `⚠ The PDFs need about ${fmtBytes(p.size)}, but this browser has only about ${fmtBytes(Math.max(0, est.quota - est.usage))} left. Some may not be saved.` : `The PDFs need about ${fmtBytes(p.size)}; this browser has about ${fmtBytes(est.quota - est.usage)} free.`;
+    } catch (e) { toast(e && e.message === "compressed" ? "That zip file was compressed by another app. Use the backup file exactly as 听写本 saved it." : "That file isn’t a 听写本 backup."); }
   };
   const drop = $("#drop"), fi = $("#dfile");
   const handle = async file => { try { let r = await readFile(file); if (Array.isArray(r)) r = {cards:r, lessons:[], name:file.name.replace(/\.[^.]+$/,"").replace(/_/g," ")}; if (!r.cards.length && !r.lessons.length) return toast("No words found. Check that the first column holds the Chinese word."); r.noStory = r.cards.length ? await Story.missing(r.cards.map(c => c.w)) : null; D.pending = r; render(); } catch (e) { toast(e.message || "Couldn’t read that file."); } };
@@ -3127,13 +3588,6 @@ function renderDecks(){
   drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
   drop.ondragleave = () => drop.classList.remove("over");
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); e.dataTransfer.files[0] && handle(e.dataTransfer.files[0]); };
-}
-async function exportBackup(){
-  const json = JSON.stringify({app:"tingxie", version:2, exported:new Date().toISOString(), meta:S.meta, decks:S.decks, prog:S.prog});
-  const filename = `tingxie-backup-${todayKey()}.json`;
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([json], {type:"application/json"})); a.download = filename;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 function storyCoverText(){
   if (!Story.data) { Story.load().then(() => { const el = $("#storycover"); if (el) el.innerHTML = storyCoverText(); }).catch(() => {}); return "Checking which characters have story cards…"; }
@@ -3158,6 +3612,10 @@ document.addEventListener("click", e => {
   if (nb) { notebookAction(nb.dataset.nb, nb); return; }
   const bk = e.target.closest("[data-bk]");
   if (bk) { bookAction(bk.dataset.bk, bk.dataset.id, bk); return; }
+  const sp = e.target.closest("[data-sp]");
+  if (sp) { Split.action(sp.dataset.sp); return; }
+  const pr = e.target.closest("button[data-pr]");
+  if (pr) { const [k, v] = pr.dataset.pr.split(":"); Print.set(k, v); render(); return; }
   const ik = e.target.closest("[data-ink]");
   if (ik) { Ink.action(ik.dataset.ink); return; }
   const t = e.target.closest("button, [data-act], [data-tk]"); if (!t) return;
@@ -3242,7 +3700,10 @@ document.addEventListener("click", e => {
         if (S.meta.current === did) { R.lesson = L.id; if (S.tab === "reading") render(); }
       });
     }
-    case "bexport": return exportBackup();
+    case "bexport": return Backup.run(t.dataset.kind || "progress");
+    case "rmerge": return Backup.apply("merge");
+    case "rreplace": if (!Backup.confirm) { Backup.confirm = true; return render(); } return Backup.apply("replace");
+    case "rcancel": Backup.pending = null; Backup.confirm = false; return render();
     case "dcreate": {
       if (D.pending.plain) titlePlain(D.pending.lessons, ($("#ptitle").value.trim() || D.pending.name));
       const id = "d"+uid(), name = ($("#dn").value.trim() || D.pending.name);
