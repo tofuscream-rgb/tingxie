@@ -242,6 +242,24 @@ h3{margin:22px 0 10px;font-size:18px}
 .bk-info b{font-size:18px}
 .bk-acts{margin-top:6px;gap:6px}
 .bk-edit{margin-top:8px;display:flex;flex-direction:column;gap:2px}
+.an-sum p{margin:4px 0}
+.an-flagc{color:var(--bad);font-weight:600}
+.an-u{margin:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:8px 10px}
+.an-u summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}
+.an-u summary input{font-size:17px;font-weight:600;border:1px solid transparent;background:transparent;padding:4px 6px;border-radius:6px;min-width:0;flex:1}
+.an-u summary input:focus{border-color:var(--line);background:var(--surface-2)}
+.an-ls{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.an-l{border-top:1px solid var(--line);padding-top:10px}
+.an-l input,.an-l select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-height:40px}
+.an-head{gap:6px}
+.an-pages{gap:6px;margin:6px 0;font-size:14px}
+.an-list{margin:4px 0}
+.an-list input{width:100%;font-size:18px}
+.an-flag{color:var(--bad);font-size:14px;margin:4px 0}
+.an-page canvas{max-width:100%;border:1px solid var(--line);border-radius:6px;margin:6px 0}
+.an-st{color:var(--jade)}
+.an-foot{position:sticky;bottom:0;background:var(--bg);padding:10px 0;gap:8px;border-top:1px solid var(--line)}
+@media (max-width:520px){.an-foot{flex-wrap:nowrap;gap:6px}.an-foot .btn{padding:8px 10px;font-size:14px;white-space:nowrap}.an-head select{max-width:110px}}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.14);padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:55vh;overflow:auto}
 .sheet-in{max-width:880px;margin:0 auto;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
 .sgrow{flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px}
@@ -1285,9 +1303,389 @@ function pageViewNote(L){
   return `<p class="hint" style="margin:0 0 8px">${msg}</p>`;
 }
 
+/* ---------- textbook analysis ----------
+   Reads a whole textbook from the library, without needing a deck: its contents page (目录), units, lessons and the
+   official character and word lists (识字表, 写字表, 词语表, or lists printed on each lesson's pages). The result is
+   shown as an editable preview before it is saved into the textbook's record. Pages read so far are kept on the
+   device, so an import that is stopped or interrupted carries on where it left off. Nothing is invented: what
+   can't be found is flagged for checking. */
+const SECTION_WORDS = ["汉语拼音", "识字", "课文", "阅读", "我上学了"];
+const TABLE_KINDS = [[/^(识字表|会认字表?|生字表[（(]一[)）]|生字表)/, "recog"], [/^(写字表|会写字表?|生字表[（(]二[)）])/, "write"], [/^词语表/, "words"]];
+const LIST_LABELS = [[/^(我会认|会认|认一认|识字|认读|生字)[:：]?/, "recog"], [/^(我会写|会写|写一写|写字)[:：]?/, "write"], [/^(词语|我会读|读一读)[:：]?/, "words"]];
+const CN_NUM = "一二三四五六七八九十";
+const squash = t => t.replace(/\s+/g, "");
+const hanOf = t => [...t].filter(c => hasHan(c));
+const uniq = a => [...new Set(a)];
+function lessonKind(title, section){
+  const t = squash(title);
+  for (const k of ["语文园地", "口语交际", "快乐读书吧", "识字加油站", "我爱阅读", "和大人一起读"]) if (t.startsWith(k)) return k;
+  return section || "课文";
+}
+// A unit header such as "第六单元" or "第六单元·阅读" (on a page, or in the contents)
+function unitHeader(t){
+  const m = squash(t).match(/^第([一二三四五六七八九十\d]+)单元[·・•]?(.*)$/);
+  return m ? {unit:`第${m[1]}单元`, rest:m[2]} : null;
+}
+function analyseBook(pages){
+  const notes = [];
+  // Printed page numbers: the most common PDF-to-printed offset among bare numbers at the top or bottom of pages
+  const offsets = new Map();
+  for (const pg of pages) for (const l of pg.lines) if (bareNum(l.text) && (l.y < pg.h * 0.12 || l.y > pg.h * 0.92)) { const o = pg.n - +l.text; offsets.set(o, (offsets.get(o) || 0) + 1); }
+  const best = [...offsets].sort((a, b) => b[1] - a[1])[0], offset = best && best[1] >= 2 ? best[0] : null;
+  const printed = n => offset !== null && n - offset >= 1 ? n - offset : null;
+  const withText = pages.filter(pg => pg.lines.reduce((t, l) => t + hanOf(l.text).length, 0) >= 5).length;
+  if (withText < Math.max(1, pages.length * 0.3)) return {offset, units:[], unassigned:[], tables:[], toc:[], notes:["No text was found in this PDF: it is probably scanned images. The app can’t read those (there is no reliable way to recognise the characters on an iPad), so add the lessons and their characters by hand below, using “Show page” to see each page."], noText:true};
+  // Sort each page's lines into furniture (unit headers, page numbers, watermarks, footnotes) and body
+  for (const pg of pages) {
+    pg.unit = null; pg.section = null;
+    for (const l of pg.lines) { const u = unitHeader(l.text); if (u && (l.y > pg.h * 0.85 || l.y < pg.h * 0.1)) { pg.unit = u.unit; if (u.rest && SECTION_WORDS.includes(u.rest)) pg.section = u.rest; } }
+    pg.body = pg.lines.filter(l => (hasHan(l.text) || l.text.includes(MISSING)) && !isFurniture(l.text) && !bareNum(l.text));
+    const top = pg.body.slice(0, 3).map(l => squash(l.text));
+    pg.toc = top.some(t => /^目\s*录$|^目录$/.test(t));
+    pg.tableKind = null;
+    for (const t of top) for (const [re, kind] of TABLE_KINDS) if (!pg.tableKind && re.test(t)) pg.tableKind = kind;
+    const txt = pg.body.map(l => l.text).join(""), hn = hanOf(txt).length;
+    pg.tableLike = hn >= 30 && (txt.match(/[，。！？；“”]/g) || []).length <= hn * 0.02;
+    // A divider page: just a unit or section name
+    const heads = pg.lines.filter(l => hasHan(l.text));
+    pg.divider = heads.length > 0 && heads.length <= 2 && heads.every(l => unitHeader(l.text) || SECTION_WORDS.includes(squash(l.text)));
+    if (pg.divider) for (const l of heads) { const u = unitHeader(l.text); if (u) { pg.unit = u.unit; if (SECTION_WORDS.includes(u.rest)) pg.section = u.rest; } else pg.section = squash(l.text); }
+  }
+  // Contents pages run on while most lines end in a page number
+  for (let i = 1; i < pages.length; i++) if (!pages[i].toc && pages[i - 1].toc && pages[i].body.filter(l => /\d{1,3}\s*$/.test(l.text)).length >= Math.max(4, pages[i].body.length * 0.5)) pages[i].toc = true;
+  // Tables run on over the following table-like pages
+  for (let i = 1; i < pages.length; i++) if (!pages[i].tableKind && pages[i - 1].tableKind && pages[i].tableLike) { pages[i].tableKind = pages[i - 1].tableKind; pages[i].tableMore = true; }
+  const firstTable = pages.find(pg => pg.tableKind), lastLessonPage = (firstTable ? firstTable.n : pages.length + 1) - 1;
+
+  // 1. Lessons from the contents page
+  let entries = [];
+  const tocPages = pages.filter(pg => pg.toc);
+  if (tocPages.length) {
+    let unit = null, section = null;
+    for (const pg of tocPages) for (const l of pg.body) {
+      let t = l.text.replace(/[.．…⋯·•_\-—]{2,}|[…⋯]+/g, " ").replace(/\s+/g, " ").trim();
+      if (/^目\s*录$/.test(t)) continue;
+      const u = unitHeader(t);
+      if (u && !/\d\s*$/.test(t)) { unit = u.unit; if (SECTION_WORDS.includes(u.rest)) section = u.rest; continue; }
+      if (SECTION_WORDS.includes(squash(t))) { section = squash(t); continue; }
+      for (const m of t.matchAll(/(?:^|\s)(\d{1,2})?\s*([\p{Script=Han}*＊][^\d]*?)\s*(\d{1,3})(?=\s|$)/gu)) {
+        const title = m[2].replace(/^[*＊]\s*/, "").trim();
+        if (!hasHan(title) || SECTION_WORDS.includes(squash(title)) || TABLE_KINDS.some(([re]) => re.test(squash(title)))) continue;
+        entries.push({num: m[1] ? +m[1] : null, title, page: +m[3], unit, section, optional: /^[*＊]/.test(m[2])});
+      }
+    }
+    entries.sort((a, b) => a.page - b.page);
+    if (entries.length < 2) entries = [];
+  }
+  const pageText = pg => squash(pg.body.map(l => l.text).join(""));
+  const findTitle = (title, from, span = 3) => {
+    const key = hanOf(title).slice(0, 4).join("");
+    if (!key) return null;
+    for (let d = 0; d <= span; d++) for (const n of [from + d, from - d]) { const pg = pages[n - 1]; if (pg && !pg.toc && !pg.tableKind && pageText(pg).includes(key)) return n; }
+    return null;
+  };
+  let lessons = [];
+  if (entries.length) {
+    for (const e of entries) {
+      const guess = offset !== null ? e.page + offset : null;
+      let from = guess && findTitle(e.title, guess, 2), flags = [];
+      if (!from) { from = findTitle(e.title, guess || 1, guess ? 6 : pages.length); if (!from) { from = guess; flags.push("Its title wasn’t found on the pages; check the page numbers."); } }
+      lessons.push({num:e.num, title:e.title, section:e.section, unit:e.unit, from, flags, optional:e.optional});
+    }
+  } else {
+    // 2. No contents page: lessons start where a page has a lesson number with a title near its top
+    notes.push("No contents page (目录) was found, so lessons were found from their first pages.");
+    let section = null, unit = null;
+    for (const pg of pages) {
+      if (pg.divider) { section = pg.section || section; unit = pg.unit || unit; continue; }
+      if (pg.toc || pg.tableKind || pg.n === 1) continue;
+      if (pg.unit) unit = pg.unit; if (pg.section) section = pg.section;
+      const ord = pg.lines.filter(l => !isFurniture(l.text) && (bareNum(l.text) || hasHan(l.text))), top = l => l.y > pg.h * 0.55;
+      const p = printed(pg.n), i = ord.findIndex(l => bareNum(l.text) && +l.text !== p && top(l));
+      const beside = ord.find(l => top(l) && /^\d{1,2}\s*\p{Script=Han}/u.test(l.text) && +l.text.match(/^\d+/)[0] !== p);
+      let st = null;
+      if (i >= 0 && ord[i + 1] && hasHan(ord[i + 1].text)) st = {num:+ord[i].text, title:squash(ord[i + 1].text)};
+      else if (beside) st = {num:+beside.text.match(/^\d+/)[0], title:squash(beside.text.replace(/^\d+/, ""))};
+      else { const t = pg.body.slice(0, 2).find(l => /^(语文园地|快乐读书吧|口语交际|识字加油站|我爱阅读)/.test(squash(l.text))); if (t) st = {num:null, title:squash(t.text)}; }
+      if (st) lessons.push({num:st.num, title:st.title.replace(/[\u2460-\u2473]/g, ""), section, unit, from:pg.n, flags:[]});
+    }
+  }
+  // Each lesson runs to the page before the next one, stopping at divider pages, contents and tables
+  lessons = lessons.filter(l => l.from);
+  lessons.sort((a, b) => a.from - b.from);
+  lessons.forEach((l, k) => {
+    const next = lessons[k + 1];
+    let to = next ? Math.max(l.from, next.from - 1) : lastLessonPage;
+    while (to > l.from && pages[to - 1] && (pages[to - 1].divider || pages[to - 1].tableKind || pages[to - 1].toc)) to--;
+    l.to = Math.max(l.from, Math.min(to, pages.length));
+    // A page's own header says which unit and section it is in
+    const head = pages[l.from - 1]; if (head && head.unit) l.unit = head.unit; if (head && head.section) l.section = head.section;
+    l.kind = lessonKind(l.title, l.section);
+  });
+
+  // 3. Lesson text, and character lists printed on the lesson pages
+  for (const l of lessons) {
+    const own = pages.slice(l.from - 1, l.to).filter(pg => !pg.tableKind && !pg.toc);
+    const titleKey = squash(l.title);
+    l.recog = []; l.write = []; l.words = []; l.src = {};
+    const textPages = own.map(pg => {
+      const kept = pg.body.filter(line => {
+        const t = squash(line.text);
+        if (pg.n === l.from && titleKey && t === titleKey) return false;   // the title line
+        for (const [re, kind] of LIST_LABELS) if (re.test(t) && !/[，。！？]/.test(t)) {
+          const rest = line.text.replace(/^\s*\S+?[:：]\s*/, "").trim() || t.replace(re, "");
+          const items = kind === "words" ? rest.split(/[\s、，,]+/).filter(hasHan) : hanOf(rest);
+          if (items.length) { l[kind].push(...items); l.src[kind] = `the lesson’s page${l.from === l.to ? "" : "s"}`; return false; }
+        }
+        const toks = line.text.trim().split(/\s+/);
+        if (toks.length >= 4 && toks.every(x => [...x].length === 1 && hasHan(x))) { l.listGuess = (l.listGuess || []).concat(toks); return false; }   // an unlabelled row of single characters
+        return true;
+      });
+      return Object.assign({}, pg, {kept, width:pg.w});
+    });
+    l.text = pagesText(textPages);
+  }
+
+  // 4. Official tables: rows labelled with a lesson number or a 语文园地 name, in book order
+  const tables = [], rows = [];
+  for (const pg of pages.filter(p => p.tableKind)) {
+    if (!pg.tableMore) tables.push({kind:pg.tableKind, from:pg.n, to:pg.n}); else tables[tables.length - 1].to = pg.n;
+    const T = tables[tables.length - 1];
+    let section = T.section || null, cur = T.cur || null;
+    for (const line of pg.body) {
+      let t = line.text.trim(); const sq = squash(t);
+      if (TABLE_KINDS.some(([re]) => re.test(sq)) && hanOf(sq).length <= 6) continue;   // the heading
+      if (SECTION_WORDS.includes(sq)) { section = sq; continue; }
+      const sw = SECTION_WORDS.find(w => sq.startsWith(w) && /^\s*\d/.test(t.slice(t.indexOf(w[w.length - 1]) + 1)));
+      if (sw) { section = sw; t = t.slice(t.indexOf(sw[sw.length - 1]) + 1); }
+      const parts = t.split(new RegExp(`(\\d{1,2}|语文园地[${CN_NUM}]+|识字加油站|快乐读书吧)`, "u"));
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i];
+        if (i % 2 === 1) { cur = {kind:T.kind, label:p, section, items:[], page:pg.n}; rows.push(cur); continue; }
+        if (!cur || !hasHan(p)) continue;
+        cur.items.push(...(T.kind === "words" ? p.split(/[\s、，,]+/).filter(hasHan) : hanOf(p)));
+      }
+    }
+    T.section = section; T.cur = cur;
+  }
+  // Match each row to the lesson it belongs to: the same number (or 语文园地 name), whose text uses the most of
+  // the row's characters, preferring lessons after the previous row's (tables follow the book's order)
+  const unassigned = [], last = {};
+  for (const r of rows.filter(r => r.items.length)) {
+    const cands = lessons.map((l, i) => ({l, i})).filter(({l}) => /^\d+$/.test(r.label) ? l.num === +r.label : squash(l.title).startsWith(r.label));
+    const sameSection = cands.filter(({l}) => r.section && l.section === r.section);
+    const pool = sameSection.length ? sameSection : cands;
+    if (!pool.length) { unassigned.push(r); continue; }
+    const chars = uniq(r.items.flatMap(hanOf)), after = last[r.kind] ?? -1;
+    const scored = pool.map(c => { const set = new Set(hanOf(c.l.title + c.l.text)); return Object.assign(c, {fit: chars.filter(ch => set.has(ch)).length / chars.length}); });
+    scored.sort((a, b) => (b.fit + (b.i > after ? 0.3 : 0)) - (a.fit + (a.i > after ? 0.3 : 0)) || a.i - b.i);
+    const pick = scored[0], L = pick.l;
+    last[r.kind] = pick.i;
+    L[r.kind] = uniq(L[r.kind].concat(r.items));
+    const tb = tables.find(t => t.kind === r.kind && r.page >= t.from && r.page <= t.to);
+    L.src[r.kind] = `${({recog:"识字表", write:"写字表", words:"词语表"})[r.kind]}, ${printed(r.page) ? `page ${printed(r.page)}` : `PDF page ${r.page}`}`;
+    if (pick.fit < 0.3) L.flags.push(`The ${({recog:"识字表", write:"写字表", words:"词语表"})[r.kind]} row “${r.label}” was matched here, but few of its characters are in this lesson’s text. Check it.`);
+  }
+  for (const l of lessons) {
+    if (!l.recog.length && l.listGuess) { l.recog = uniq(l.listGuess); l.src.recog = "an unlabelled row of characters on the lesson’s page"; l.flags.push("Its characters come from an unlabelled row on the page. Check that they are its new characters."); }
+    l.recog = uniq(l.recog); l.write = uniq(l.write); l.words = uniq(l.words);
+    if (!l.recog.length && !l.write.length && !l.words.length && !/^(口语交际|快乐读书吧|和大人一起读)$/.test(l.kind)) l.flags.push("No character list was found for it.");
+    const set = new Set(hanOf(l.title + l.text)), notIn = uniq(l.recog.concat(l.write)).filter(c => !set.has(c));
+    if (notIn.length && l.text) l.flags.push(`Listed characters missing from its text: ${notIn.join(" ")}. The PDF’s text may have left them out.`);
+    delete l.listGuess;
+  }
+  // Units: as the contents or the page headers name them, else one per section
+  const units = [];
+  for (const l of lessons) {
+    const name = l.unit || (l.section ? l.section : "Lessons");
+    let u = units[units.length - 1];
+    if (!u || u.title !== name) { u = {id:"u" + uid(), title:name, lessons:[]}; units.push(u); }
+    l.id = "t" + uid(); u.lessons.push(l);
+  }
+  if (!tocPages.length && !entries.length) {} else if (!tocPages.length) notes.push("No contents page was found.");
+  if (!tables.length) notes.push("No 识字表, 写字表 or 词语表 was found, so character lists come from the lesson pages.");
+  if (offset === null) notes.push("Printed page numbers weren’t found, so PDF page numbers are shown.");
+  return {offset, toc: tocPages.map(p => p.n), tables: tables.map(({kind, from, to}) => ({kind, from, to})), units, unassigned: unassigned.map(r => ({kind:r.kind, label:r.label, section:r.section, items:r.items, page:r.page})), notes};
+}
+
+const KIND_NAMES = ["课文", "识字", "汉语拼音", "阅读", "语文园地", "口语交际", "快乐读书吧", "识字加油站", "我爱阅读", "和大人一起读", "其他"];
+const Analyzer = {
+  job:null, view:null, edit:null, doc:null, docId:null, saveTimer:null,
+  async pdfDoc(id){
+    if (this.doc && this.docId === id) return this.doc;
+    try { this.doc && this.doc.destroy(); } catch (e) {}
+    const blob = await Library.pdf(id); if (!blob) throw new Error("That textbook’s file is no longer on this device.");
+    const lib = await loadPdfjs();
+    this.doc = await lib.getDocument({data: new Uint8Array(await blob.arrayBuffer()), cMapUrl: PDFJS_CMAPS, cMapPacked: true, isEvalSupported: false}).promise;
+    this.docId = id; return this.doc;
+  },
+  progress(){ const el = $("#anprog"); if (!el || !this.job) return; el.querySelector("progress").value = this.job.done; el.querySelector("progress").max = this.job.total; el.querySelector("span").textContent = `Reading page ${this.job.done} of ${this.job.total}…`; },
+  // Read every page's text (carrying on from where an earlier run stopped), then work out the structure
+  async run(id, fresh){
+    if (this.job) return toast("Another textbook is being analysed. Wait for it, or stop it first.");
+    const b = Library.get(id); if (!b) return;
+    let draft = fresh ? null : await Files.get("scan-" + id).catch(() => null);
+    if (fresh || !draft || draft.result) draft = {pages:[]};
+    let doc;
+    try { doc = await this.pdfDoc(id); } catch (e) { return toast(e.message || "That PDF couldn’t be opened."); }
+    this.job = {id, done:draft.pages.length, total:doc.numPages, cancel:false};
+    this.view = id; this.edit = null; render();
+    try {
+      for (let n = draft.pages.length + 1; n <= doc.numPages; n++) {
+        if (this.job.cancel) break;
+        const page = await doc.getPage(n), r = await pdfLines(page);
+        draft.pages.push({n, h:r.height, w:r.width, lines:r.lines.map(l => ({y:Math.round(l.y * 10) / 10, x:Math.round(l.x * 10) / 10, r:Math.round(l.r * 10) / 10, h:Math.round(l.h * 10) / 10, text:l.text}))});
+        page.cleanup?.();
+        this.job.done = n; this.progress();
+        if (n % 4 === 0 || n === doc.numPages) { await Files.set("scan-" + id, draft); await Library.update(id, {analysis:{state:"reading", read:n, total:doc.numPages}}); }
+      }
+      if (this.job.cancel) { await Files.set("scan-" + id, draft); await Library.update(id, {analysis:{state:"reading", read:draft.pages.length, total:doc.numPages}}); toast("Stopped. Resume any time: the pages read so far are kept."); this.view = null; return; }
+      draft.result = analyseBook(structuredClone(draft.pages));
+      await Files.set("scan-" + id, draft);
+      await Library.update(id, {analysis:{state:"review", read:doc.numPages, total:doc.numPages}});
+      this.edit = draft.result;
+    } catch (e) {
+      console.warn(e);
+      toast(quotaError(e) ? "Not enough storage space on this device to keep the analysis." : "The analysis stopped because of an error. Resume to carry on.");
+      this.view = null;
+    } finally { this.job = null; render(); }
+  },
+  async open(id){
+    const b = Library.get(id); if (!b) return;
+    const draft = await Files.get("scan-" + id).catch(() => null);
+    this.edit = draft && draft.result ? draft.result : b.structure ? structuredClone(b.structure) : null;
+    if (!this.edit) return this.run(id);
+    this.view = id; render();
+  },
+  close(){ this.view = null; this.edit = null; render(); },
+  // Edits are kept on the device as they're made, until Save
+  keep(){
+    clearTimeout(this.saveTimer);
+    const id = this.view, edit = this.edit;
+    this.saveTimer = setTimeout(async () => {
+      try {
+        const draft = (await Files.get("scan-" + id)) || {pages:[]}; draft.result = edit; await Files.set("scan-" + id, draft);
+        if ((Library.get(id) || {}).analysis?.state !== "review") await Library.update(id, {analysis:{state:"review"}});
+      } catch (e) { toast(quotaError(e) ? "Not enough storage space to keep your edits." : "Couldn’t keep your edits."); }
+    }, 600);
+  },
+  lesson(lid){ for (const u of this.edit.units) { const i = u.lessons.findIndex(l => l.id === lid); if (i >= 0) return {u, i, l:u.lessons[i]}; } return {}; },
+  async save(){
+    clearTimeout(this.saveTimer);
+    const id = this.view, s = this.edit;
+    for (const u of s.units) u.lessons.sort((a, b) => (a.from || 0) - (b.from || 0));
+    s.units = s.units.filter(u => u.lessons.length);
+    const structure = Object.assign(structuredClone(s), {savedAt:Date.now()});
+    try {
+      await Library.update(id, {structure, analysis:{state:"saved"}});
+      await Files.del("scan-" + id);
+    } catch (e) { return toast(quotaError(e) ? "Not enough storage space on this device." : "Couldn’t save the analysis."); }
+    const n = structure.units.reduce((t, u) => t + u.lessons.length, 0);
+    toast(`Saved ${n} lesson${n === 1 ? "" : "s"} in ${structure.units.length} unit${structure.units.length === 1 ? "" : "s"}.`);
+    this.close();
+  },
+  async discard(){
+    const id = this.view, b = Library.get(id);
+    clearTimeout(this.saveTimer);
+    await Files.del("scan-" + id).catch(() => {});
+    await Library.update(id, {analysis: b && b.structure ? {state:"saved"} : null});
+    this.close();
+  },
+  async showPage(lid, el){
+    const {l} = this.lesson(lid); if (!l || !l.from) return;
+    try {
+      const doc = await this.pdfDoc(this.view), pg = await doc.getPage(Math.min(l.from, doc.numPages)), base = pg.getViewport({scale:1});
+      const w = Math.min(el.clientWidth || 360, 520), dpr = Math.min(window.devicePixelRatio || 1, 2), vp = pg.getViewport({scale: w / base.width * dpr});
+      const cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height); cv.style.width = w + "px";
+      await pg.render({canvasContext: cv.getContext("2d"), viewport: vp}).promise;
+      el.replaceChildren(cv);
+    } catch (e) { el.textContent = "That page couldn’t be drawn."; }
+  }
+};
+const listText = a => (a || []).join(" ");
+const parseList = (v, words) => uniq(words ? v.split(/[\s、，,;；]+/).filter(hasHan) : hanOf(v));
+function analysisHTML(){
+  const b = Library.get(Analyzer.view), J = Analyzer.job, s = Analyzer.edit;
+  if (!b) return "";
+  const back = `<button class="btn" data-bk="anback">← Shelf</button>`;
+  if (J && J.id === b.id) return `<div class="row">${back}<h2 class="han" style="margin:0">${esc(b.title)}</h2></div>
+    <div class="panel" id="anprog"><p><span>Reading page ${J.done} of ${J.total}…</span></p><progress max="${J.total}" value="${J.done}" style="width:100%"></progress>
+      <p class="hint">Everything stays on this device. You can stop and resume later: pages read so far are kept.</p>
+      <button class="btn" data-bk="anstop" data-id="${esc(b.id)}">Stop</button></div>`;
+  if (!s) return `<div class="row">${back}</div>`;
+  const P = n => s.offset !== null && s.offset !== undefined && n - s.offset >= 1 ? n - s.offset : null;
+  const range = (a, z) => !a ? "?" : a === z ? `${a}` : `${a}–${z}`;
+  const pr = l => { const a = P(l.from), z = P(l.to); return a ? `printed page${l.from === l.to ? "" : "s"} ${range(a, z)}` : ""; };
+  const nL = s.units.reduce((t, u) => t + u.lessons.length, 0), flagged = s.units.reduce((t, u) => t + u.lessons.filter(l => l.flags && l.flags.length).length, 0);
+  const tbl = (s.tables || []).map(t => `${({recog:"识字表", write:"写字表", words:"词语表"})[t.kind]} on ${P(t.from) ? `page${t.from === t.to ? "" : "s"} ${range(P(t.from), P(t.to))}` : `PDF page${t.from === t.to ? "" : "s"} ${range(t.from, t.to)}`}`);
+  const lessonHTML = l => `<li class="an-l" data-lid="${esc(l.id)}">
+      <div class="row an-head">
+        <select data-af="kind" aria-label="Type">${KIND_NAMES.concat(KIND_NAMES.includes(l.kind) ? [] : [l.kind]).map(k => `<option ${k === l.kind ? "selected" : ""}>${esc(k)}</option>`).join("")}</select>
+        <input data-af="num" type="number" min="0" value="${l.num ?? ""}" placeholder="No." aria-label="Lesson number" style="width:64px">
+        <input data-af="title" class="han" value="${esc(l.title)}" aria-label="Title" style="flex:1;min-width:140px">
+      </div>
+      <div class="row an-pages">PDF pages <input data-af="from" type="number" min="1" max="${b.pages}" value="${l.from ?? ""}" aria-label="First PDF page" style="width:70px">–<input data-af="to" type="number" min="1" max="${b.pages}" value="${l.to ?? ""}" aria-label="Last PDF page" style="width:70px">
+        <span class="hint">${pr(l)}</span>
+        <button class="btn sm" type="button" data-bk="anshow" data-l="${esc(l.id)}">Show page</button>
+        <button class="btn sm danger" type="button" data-bk="andel" data-l="${esc(l.id)}">Remove</button></div>
+      <div class="an-page" data-pv="${esc(l.id)}"></div>
+      ${(l.flags || []).map(f => `<p class="an-flag">⚠ ${esc(f)}</p>`).join("")}
+      ${[["recog", "会认 Recognise", false], ["write", "会写 Write", false], ["words", "词语 Words", true]].map(([k, label, w]) => `<label class="field an-list"><span>${label}${l[k] && l[k].length ? ` (${l[k].length})` : ""}${l.src && l.src[k] ? ` <span class="hint">· from ${esc(l.src[k])}</span>` : ""}</span>
+        <input class="han" data-af="${k}" value="${esc(listText(l[k]))}" placeholder="${w ? "Words, separated by spaces" : "Characters"}"></label>`).join("")}
+      <p class="hint">${l.text ? `Reading text: ${hanOf(l.text).length} characters.` : "No reading text."}</p>
+    </li>`;
+  return `<div class="row">${back}<h2 class="han" style="margin:0">${esc(b.title)}</h2></div>
+    <p class="hint">Check what was found, fix anything that's wrong, then save. Nothing is used until you save, and your edits are kept on this device until then.</p>
+    <div class="panel an-sum"><p><b>${nL} lesson${nL === 1 ? "" : "s"}</b> in ${s.units.length} unit${s.units.length === 1 ? "" : "s"}${flagged ? `, <span class="an-flagc">${flagged} to check</span>` : ""}.
+      ${s.toc && s.toc.length ? `Contents on PDF page${s.toc.length > 1 ? "s" : ""} ${s.toc.join(", ")}.` : ""} ${tbl.join(", ")}${tbl.length ? "." : ""}
+      ${s.offset !== null && s.offset !== undefined ? `PDF page numbers are ${s.offset} more than the printed ones.` : ""}</p>
+      ${(s.notes || []).map(n => `<p class="hint">${esc(n)}</p>`).join("")}
+      ${(s.unassigned || []).length ? `<p class="an-flag">⚠ Table rows that match no lesson: ${s.unassigned.map(r => `${esc(r.label)} (${esc(r.items.slice(0, 8).join(" "))}${r.items.length > 8 ? "…" : ""})`).join("; ")}. Add them to a lesson by hand if they belong to one.</p>` : ""}</div>
+    ${s.units.map(u => `<details class="an-u" open><summary><input data-uf="title" data-u="${esc(u.id)}" class="han" value="${esc(u.title)}" aria-label="Unit name"> <span class="hint">${u.lessons.length} lesson${u.lessons.length === 1 ? "" : "s"}</span></summary>
+      <ol class="an-ls">${u.lessons.map(lessonHTML).join("")}</ol>
+      <button class="btn sm" data-bk="anadd" data-u="${esc(u.id)}">Add a lesson</button></details>`).join("")}
+    <p><button class="btn sm" data-bk="anaddunit">Add a unit</button></p>
+    <div class="row an-foot"><button class="btn primary" data-bk="ansave">Save to the textbook</button><button class="btn" data-bk="anreprocess" data-id="${esc(b.id)}">${Library.confirm === "re" + b.id ? "Tap again to analyse again" : "Analyse again"}</button><button class="btn danger" data-bk="andiscard">${Library.confirm === "andiscard" ? "Tap again to discard" : "Discard"}</button></div>`;
+}
+function wireAnalysis(app){
+  app.querySelectorAll("[data-af]").forEach(el => el.onchange = () => {
+    const {l} = Analyzer.lesson(el.closest("[data-lid]").dataset.lid); if (!l) return;
+    const f = el.dataset.af, v = el.value;
+    if (f === "title") l.title = v.trim();
+    else if (f === "kind") l.kind = v;
+    else if (f === "num") l.num = v === "" ? null : +v;
+    else if (f === "from" || f === "to") { l[f] = v === "" ? null : Math.max(1, +v); if (l.from && l.to && l.to < l.from) l.to = l.from; }
+    else { l[f] = parseList(v, f === "words"); l.src = l.src || {}; l.src[f] = "edited by you"; }
+    Analyzer.keep();
+    if (["from", "to", "recog", "write", "words"].includes(f)) render();
+  });
+  app.querySelectorAll("[data-uf]").forEach(el => el.onchange = () => { const u = Analyzer.edit.units.find(x => x.id === el.dataset.u); if (u) { u.title = el.value.trim() || u.title; Analyzer.keep(); } });
+}
+async function analysisAction(act, el){
+  const A = Analyzer, s = A.edit;
+  if (act !== "andiscard" && Library.confirm === "andiscard") Library.confirm = null;
+  if (act === "anback") { A.view = null; return render(); }
+  if (act === "anstop") { if (A.job) A.job.cancel = true; return; }
+  if (act === "ansave") return A.save();
+  if (act === "andiscard") { if (Library.confirm !== "andiscard") { Library.confirm = "andiscard"; return render(); } Library.confirm = null; return A.discard(); }
+  if (act === "anshow") { const box = $(`[data-pv="${CSS.escape(el.dataset.l)}"]`); if (box.firstChild) { box.replaceChildren(); return; } box.textContent = "Drawing…"; return A.showPage(el.dataset.l, box); }
+  if (!s) return;
+  if (act === "andel") { const {u, i} = A.lesson(el.dataset.l); if (u) u.lessons.splice(i, 1); }
+  if (act === "anadd") { const u = s.units.find(x => x.id === el.dataset.u), lastL = u && u.lessons[u.lessons.length - 1], p = lastL ? (lastL.to || lastL.from || 0) + 1 : 1; if (u) u.lessons.push({id:"t" + uid(), kind:"课文", num:null, title:"", from:p, to:p, recog:[], write:[], words:[], src:{}, flags:[], text:""}); }
+  if (act === "anaddunit") s.units.push({id:"u" + uid(), title:"New unit", lessons:[]});
+  A.keep(); render();
+}
+
 /* ---------- textbooks tab ---------- */
-async function bookAction(act, id){
+async function bookAction(act, id, el){
+  if (act.startsWith("an") && !["analyse", "anresume", "anreview", "anreprocess"].includes(act)) return analysisAction(act, el);
   const L = Library;
+  if (act === "analyse" || act === "anresume") return Analyzer.run(id);
+  if (act === "anreview") return Analyzer.open(id);
+  if (act === "anreprocess") {
+    if (L.confirm !== "re" + id) { L.confirm = "re" + id; return render(); }
+    L.confirm = null; return Analyzer.run(id, true);
+  }
   if (act !== "delete") L.confirm = null;
   try {
     if (act === "read") { const d = curDeck(); d.bookId = id; saveDeck(S.meta.current); Book.reset(); S.meta.settings.readView = "page"; saveMeta(); S.tab = "reading"; await L.update(id, {lastOpened: Date.now()}); return render(); }
@@ -1304,8 +1702,28 @@ async function bookAction(act, id){
   } catch (e) { toast(quotaError(e) ? "Not enough storage space on this device." : "That didn’t work. Try again."); }
   render();
 }
+function analysisLine(b){
+  const a = b.analysis || {}, s = b.structure;
+  if (Analyzer.job && Analyzer.job.id === b.id) return `<span class="hint an-st">Analysing: page ${Analyzer.job.done} of ${Analyzer.job.total}</span>`;
+  if (a.state === "reading") return `<span class="hint an-st">Analysis stopped at page ${a.read} of ${a.total}</span>`;
+  if (a.state === "review") return `<span class="hint an-st">Analysis ready to check (not saved yet)</span>`;
+  if (s) { const n = s.units.reduce((t, u) => t + u.lessons.length, 0); return `<span class="hint">${n} lessons in ${s.units.length} units</span>`; }
+  return `<span class="hint">Not analysed yet</span>`;
+}
+function analysisButton(b){
+  const a = b.analysis || {}, id = esc(b.id);
+  if (Analyzer.job && Analyzer.job.id === b.id) return `<button class="btn sm primary" data-bk="anreview" data-id="${id}">Show progress</button>`;
+  if (a.state === "reading") return `<button class="btn sm primary" data-bk="anresume" data-id="${id}">Resume analysis</button>`;
+  if (a.state === "review") return `<button class="btn sm primary" data-bk="anreview" data-id="${id}">Check analysis</button>`;
+  if (b.structure) return `<button class="btn sm" data-bk="anreview" data-id="${id}">Lessons</button><button class="btn sm" data-bk="anreprocess" data-id="${id}">${Library.confirm === "re" + b.id ? "Tap again to analyse again" : "Analyse again"}</button>`;
+  return `<button class="btn sm primary" data-bk="analyse" data-id="${id}">Analyse</button>`;
+}
 function renderBooks(){
   const app = $("#app"), L = Library;
+  if (Analyzer.view && L.get(Analyzer.view)) {
+    if (Analyzer.job && Analyzer.job.id === Analyzer.view || Analyzer.edit) { app.innerHTML = analysisHTML(); wireAnalysis(app); return; }
+    if (!Analyzer.job) Analyzer.open(Analyzer.view);
+  }
   const shelf = L.shelf(), archived = L.books.filter(b => b.archived);
   const card = (b, k) => {
     const sub = [b.grade, b.semester].filter(Boolean).join(" · "), conf = L.confirm === b.id;
@@ -1320,9 +1738,10 @@ function renderBooks(){
       <div class="bk-info"><b class="han">${esc(b.title)}</b>
         <span class="hint">${esc(sub || "Grade and semester not set")}${b.publisher ? ` · ${esc(b.publisher)}` : ""}${b.edition ? ` · ${esc(b.edition)}` : ""}</span>
         <span class="hint">${b.pages} pages · ${fmtBytes(b.size || 0)}</span>
+        ${analysisLine(b)}
         <div class="row bk-acts">
           ${b.archived ? `<button class="btn sm" data-bk="unarchive" data-id="${esc(b.id)}">Unarchive</button>`
-            : `<button class="btn sm primary" data-bk="read" data-id="${esc(b.id)}">Read</button>
+            : `${analysisButton(b)}<button class="btn sm ${b.structure ? "primary" : ""}" data-bk="read" data-id="${esc(b.id)}">Read</button>
                <button class="btn sm" data-bk="up" data-id="${esc(b.id)}" ${k === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
                <button class="btn sm" data-bk="down" data-id="${esc(b.id)}" ${k === shelf.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
                <button class="btn sm" data-bk="archive" data-id="${esc(b.id)}">Archive</button>`}
@@ -1510,7 +1929,7 @@ async function pdfLines(page){
     const end = l.items[l.items.length - 1];
     text = text.replace(/\s+/g, " ").trim();
     // a line of prose (it has punctuation) has no spaces between Chinese characters; a word list keeps its gaps
-    if (/[，。！？；：]/.test(text)) text = text.replace(/([\p{Script=Han}，。！？；：、“”‘’…□])\s+(?=[\p{Script=Han}，。！？；：、“”‘’…□])/gu, "$1");
+    if (/[，。！？；]/.test(text)) text = text.replace(/([\p{Script=Han}，。！？；：、“”‘’…□])\s+(?=[\p{Script=Han}，。！？；：、“”‘’…□])/gu, "$1");
     return {y:l.y, x:l.items[0].x, r:end.x + end.w, h:l.h, text:fixHan(text)};
   })};
 }
@@ -1538,7 +1957,8 @@ async function scanPdf(file){
     pg.kept = pg.lines.filter(l => hasHan(l.text) && !isFurniture(l.text));
     // A character table (识字表/写字表) is lots of characters with almost no punctuation; it's not a reading
     const txt = pg.kept.map(l => l.text).join(""), han = [...txt].filter(ch => hasHan(ch)).length;
-    pg.table = han >= 40 && (txt.match(/[，。！？；：“”]/g) || []).length <= han * 0.02;
+    pg.table = han >= 40 && (txt.match(/[，。！？；：“”]/g) || []).length <= han * 0.02
+      || pg.kept.slice(0, 3).some(l => TABLE_KINDS.some(([re]) => re.test(l.text.replace(/\s+/g, ""))));
     pg.found = pg.table ? new Set() : new Set([...txt].filter(ch => deckChars.has(ch)));
     // Lesson start: a bare number near the top (not the page number) followed by a Chinese title line
     // or a number beside the title on the same line ("10 古诗二首")
@@ -2172,7 +2592,7 @@ function addCards(deck, cards){
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
   const bk = e.target.closest("[data-bk]");
-  if (bk) { bookAction(bk.dataset.bk, bk.dataset.id); return; }
+  if (bk) { bookAction(bk.dataset.bk, bk.dataset.id, bk); return; }
   const t = e.target.closest("button, [data-act], [data-tk]"); if (!t) return;
   const ds = t.dataset;
   if (ds.ssPick != null) return quizPick(+ds.ssPick);

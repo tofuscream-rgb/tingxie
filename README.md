@@ -67,6 +67,22 @@ The **Textbooks** tab is your shelf of textbook PDFs. Add them once (several at 
 - The files are kept in the browser's IndexedDB storage on this device only. They are never uploaded, and they aren't part of the progress backup. The tab shows how much space is used and whether the browser has agreed to keep the files; browsers can still delete site data when a device runs low on space, and Safari may clear it after a few weeks without visits.
 - A textbook linked before this tab existed is moved onto the shelf automatically.
 
+#### Analyse a textbook
+
+**Analyse** on a textbook reads the whole book on this device, with no deck needed, and works out its structure:
+
+- **Units and lessons** from the contents page (目录), with each lesson's pages. Lessons are checked against their own pages by title. Without a contents page, lessons are found from their first pages (a lesson number with its title, or 语文园地, 口语交际 and so on). Unit headers on the pages (第六单元·阅读) and divider pages set the units and sections.
+- **Repeated numbering:** books that number 识字 1, 2… and then 课文 1, 2… again are handled. Table rows are matched to the lesson with that number whose text uses the most of the row's characters, in book order.
+- **Official lists:** 会认 characters from the 识字表, 会写 characters from the 写字表 and words from the 词语表, wherever they are in the book. Lists printed on a lesson's own pages (会认：…, 会写：…, 读一读：…) are used too. A character can be in both lists.
+- **Printed page numbers** are worked out, so the preview shows them as well as PDF page numbers.
+- Page headers, page numbers, footnotes, watermarks and the PDF's garbled pinyin are left out of the lesson text.
+
+Everything found is shown in an **editable preview** before it's saved: lesson type, number, title, pages, and the three lists. **Show page** draws a lesson's first page to compare. You can also add, remove or rename lessons and units. Anything uncertain is marked ⚠: a title not found on its page, a lesson with no list, listed characters missing from the lesson's text (the PDF may have left them out), or table rows that match no lesson. Nothing is made up: what can't be found is left empty for you to fill in.
+
+Reading a big book takes a while, with a progress bar. **Stop** keeps the pages read so far, and **Resume analysis** carries on from there, also after closing the app. Edits to the preview are kept on the device until you **Save to the textbook** or **Discard**. Saved lessons can be opened again with **Lessons**, or redone with **Analyse again**.
+
+PDFs that are scanned images have no text to read, and there's no reliable way to recognise the characters in the browser on an iPad. For those the preview starts empty: add the lessons and their characters by hand, using Show page.
+
 ### Page view: read the real textbook pages
 
 In **Reading**, choose a textbook from your shelf for the current deck to read each lesson on the real textbook pages instead of as plain text. **Read** on a textbook does the same.
