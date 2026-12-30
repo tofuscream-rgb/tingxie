@@ -76,6 +76,23 @@ main{max-width:880px;margin:0 auto;padding:18px 16px 40px}
 .tzg{position:relative;width:150px;height:150px;border:2px solid var(--grid);display:grid;place-items:center;color:var(--ink);background:var(--surface)}
 .tzg svg{position:absolute;inset:0;width:100%;height:100%;color:var(--grid-soft);pointer-events:none}
 .tzg .ch{position:relative;font-size:104px;line-height:1}
+.ink-tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:12px}
+.ink-tools .btn:disabled{opacity:.4}
+.ink-opts{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:center;align-items:flex-end;margin:10px auto 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);max-width:640px}
+.ink-pad{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 4px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ink-cell{position:relative;border:2px solid var(--grid);background:var(--surface);border-radius:2px;flex:none}
+.ink-cell svg{position:absolute;inset:0;width:100%;height:100%;color:var(--grid-soft);pointer-events:none}
+.ink-cell canvas{position:absolute;inset:0;touch-action:none;cursor:crosshair}
+.ink-cell.ro canvas{cursor:default}
+.ink-ans{position:absolute;inset:0;display:grid;place-items:center;line-height:1;color:var(--ink)}
+.ink-compare{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin-top:14px;width:100%}
+.ink-compare figure,.ink-fix{margin:0;flex:1 1 150px;max-width:340px;text-align:center}
+.ink-fix{max-width:none;flex-basis:100%;margin-top:10px}
+.ink-compare figcaption,.ink-fix figcaption{font-size:13px;font-weight:600;color:var(--muted)}
+.ink-thumbs{margin:0;gap:3px;flex:none}
+.ink-thumbs .ink-cell{border-width:1px}
+.card.ink-full{position:fixed;inset:0;z-index:70;margin:0;border-radius:0;overflow:auto;min-height:0!important;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+html:has(.card.ink-full){overflow:hidden}
 .tzg.sm{width:64px;height:64px;border-width:1.5px}
 .tzg.sm .ch{font-size:44px}
 .tzg.xs{width:46px;height:46px;border-width:1.5px}
@@ -394,6 +411,7 @@ const SEED_DECK = {"name": "一年级下册 L10–12", "cards": [{"id": "c0", "w
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const MIN = 60e3, DAY = 864e5;
 const todayKey = () => { const d = new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); };
@@ -826,12 +844,13 @@ function renderReview(){
 }
 
 /* ---------- quiz ---------- */
-let Q = {phase:"setup", n:10, type:"word", how:"type", items:[], i:0, res:[], check:null, shown:false, hint:false, hooks:null, pick:null};
+let Q = {phase:"setup", n:10, type:"word", how:"type", items:[], i:0, res:[], check:null, shown:false, hint:false, hooks:null, pick:null, ink:[], fix:[], lapsed:new Set(), howSet:false};
 function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 const quizTarget = it => it.ss ? it.ss.c : it.phrase ? it.phrase.zh : it.card.w;
 function quizSpeak(slow){ const it = Q.items[Q.i]; if (!it || it.ss) return; TTS.speak(it.phrase ? it.phrase.zh : dictationSpeech(it.card), slow ? 0.7 : 1); }
 function startQuiz(items){
   const deck = curDeck(); if (!deck || !deck.cards.length) return;
+  const fresh = !items;
   if (!items) {
     const pool = shuffle(focusCards().slice());
     const n = Q.n === "all" ? pool.length : Math.min(Q.n, pool.length);
@@ -842,13 +861,19 @@ function startQuiz(items){
     });
     if (items.length >= 5) { const ss = Story.sameSoundItem(focusCards()); if (ss) items.push(ss); }   // one "same sound" question when the deck has one
   }
-  Q.items = shuffle(items.slice()); Q.i = 0; Q.res = []; Q.check = null; Q.shown = false; Q.hint = false; Q.hooks = null; Q.pick = null; Q.phase = "run";
+  if (fresh) Q.lapsed = new Set();   // a retry of missed words keeps this, so a word is pushed back into flashcards once
+  Q.items = shuffle(items.slice()); Q.ink = []; Q.fix = []; Q.i = 0; Q.res = []; Q.check = null; Q.shown = false; Q.hint = false; Q.hooks = null; Q.pick = null; Q.phase = "run";
   render(); quizSpeak();
 }
 function quizRecord(ok, input){
   const it = Q.items[Q.i]; Q.res[Q.i] = {ok, input};
   if (it.card && !it.ss) { const p = curProg(); p.dict ||= {}; const d = p.dict[it.card.id] ||= {ok:0, miss:0}; if (ok) d.ok++; else d.miss++; d.last = Date.now(); d.lastOk = ok; saveProg(S.meta.current); }
-  if (!ok) {
+  if (it.card && !it.ss && (Q.how === "paper" || Q.how === "ink")) {   // handwriting has its own schedule, apart from flashcard ratings
+    const p = curProg(), st = p.srs[it.card.id] || {};
+    p.srs[it.card.id] = Object.assign({}, st, {write: schedule(st.write, ok ? 3 : 1)}); saveProg(S.meta.current);
+  }
+  if (!ok && !Q.lapsed.has(it.card.id)) {
+    Q.lapsed.add(it.card.id);
     const p = curProg(), st = p.srs[it.card.id] || {};
     if (!st.m) { p.srs[it.card.id] = Object.assign({}, st, {read: schedule(st.read, 1)}); saveProg(S.meta.current); }
   }
@@ -863,7 +888,7 @@ function quizCheck(){
 // The stroke panel covers the bottom of the card, so it carries the quiz's own buttons.
 function quizStrokes(){
   const last = Q.i >= Q.items.length - 1;
-  Strokes.open(quizTarget(Q.items[Q.i]), Q.how === "paper"
+  Strokes.open(quizTarget(Q.items[Q.i]), Q.how !== "type"
     ? `<button class="btn danger" data-act="qmiss">I missed it (1)</button><button class="btn primary" data-act="qgot">I got it (2)</button><button class="btn" data-act="story" data-w="${esc(quizTarget(Q.items[Q.i]))}">Câu chuyện chữ</button>`
     : `<button class="btn primary" data-act="qnext">${last ? "See results (Enter)" : "Next word (Enter)"}</button><button class="btn" data-act="story" data-w="${esc(quizTarget(Q.items[Q.i]))}">Câu chuyện chữ</button>`);
 }
@@ -883,26 +908,30 @@ function quizPick(k){   // same-sound question
   Q.pick = k; const ok = it.ss.opts[k] === it.ss.c; quizRecord(ok, ok ? "" : it.ss.opts[k]); render();
   if (!ok && S.meta.settings.autoStory !== false) Story.open([it.ss.c, it.ss.opts[k]], {auto:true});
 }
-function quizReveal(){ if (Q.how !== "paper" || Q.shown) return; Q.shown = true; render(); TTS.speak(quizTarget(Q.items[Q.i])); quizStrokes(); }
+function quizReveal(){
+  if (Q.how === "type" || Q.shown) return; Q.shown = true; Ink.opts = false; render(); TTS.speak(quizTarget(Q.items[Q.i]));
+  if (Q.how === "paper") quizStrokes();   // on screen, stroke order is a button so it doesn't cover your writing
+}
 function quizNext(){
   if (Strokes.word) Strokes.close();
-  if (Q.i < Q.items.length - 1) { Q.i++; Q.check = null; Q.shown = false; Q.hint = false; Q.hooks = null; Q.pick = null; render(); quizSpeak(); }
-  else { Q.phase = "done"; render(); }
+  if (Q.i < Q.items.length - 1) { Q.i++; Ink.tool = "pen"; Q.check = null; Q.shown = false; Q.hint = false; Q.hooks = null; Q.pick = null; render(); quizSpeak(); }
+  else { Q.phase = "done"; Ink.full = false; render(); }
 }
 function renderQuiz(){
   const app = $("#app"), deck = curDeck();
   if (!deck || !deck.cards.length) { app.innerHTML = `<div class="panel empty"><h2>This deck is empty</h2><p>Import words in Decks to start a quiz.</p><button class="btn primary" data-tab="decks">Go to Decks</button></div>`; return; }
   const opt = (key, val, label) => `<button type="button" data-q="${key}:${val}" aria-pressed="${String(Q[key])===String(val)}">${label}</button>`;
   let html = "";
+  if (!Q.howSet) { Q.howSet = true; if (["type", "paper", "ink"].includes(S.meta.settings.quizHow)) Q.how = S.meta.settings.quizHow; }
   if (Q.phase === "setup") {
     html = `<div class="panel"><h2>Dictation quiz</h2>
       <p class="hint" style="margin:4px 0 0">Words from “${esc(deck.name)}” are read aloud in random order. Write each one, then see your score. Words you miss go back into your flashcard reviews.</p>
       <div class="qopts">
         <div class="field"><label>How many</label><div class="seg">${opt("n",10,"10")}${opt("n",20,"20")}${opt("n","all","All "+deck.cards.length)}</div></div>
         <div class="field"><label>Read out</label><div class="seg">${opt("type","word","Words")}${opt("type","phrase","Phrases")}</div></div>
-        <div class="field"><label>Answer by</label><div class="seg">${opt("how","type","Typing")}${opt("how","paper","Writing on paper")}</div></div>
+        <div class="field"><label>Answer by</label><div class="seg">${opt("how","type","Typing")}${opt("how","paper","Writing on paper")}${opt("how","ink","Writing on screen")}</div></div>
       </div>
-      <p class="hint">${Q.how === "paper" ? "Write each answer in your notebook, reveal it, then mark whether you got it right." : "Type each answer with your Chinese keyboard."}</p>
+      <p class="hint">${Q.how === "paper" ? "Write each answer in your notebook, reveal it, then mark whether you got it right." : Q.how === "ink" ? "Write each answer on screen with your Apple Pencil or finger. Nothing is shown until you reveal the answer; then compare and mark whether you got it right." : "Type each answer with your Chinese keyboard."}</p>
       <button class="btn primary" data-act="qstart">Start quiz</button></div>`;
   } else if (Q.phase === "run") {
     const it = Q.items[Q.i], target = quizTarget(it), n = [...normalize(target)].length, N = Q.items.length;
@@ -927,6 +956,22 @@ function renderQuiz(){
         : `<div class="verdict ${Q.check.correct?"ok":"bad"}">${Q.check.correct ? "Correct" : "Not quite"}</div>${diffHTML(Q.check)}
            <div class="py" style="font-size:20px">${esc(it.card.p)}</div><div class="mean">${esc(it.phrase ? it.phrase.en : it.card.m)}</div>
            <div class="row">${storyBtn}<button class="btn primary" data-act="qnext">${Q.i < N-1 ? "Next word (Enter)" : "See results (Enter)"}</button></div>`;
+    } else if (Q.how === "ink") {
+      Q.ink[Q.i] ||= Ink.make(n);
+      const exs = splitExamples(it.card).slice(0, 3), last = Q.i >= N - 1, fix = Q.fix[Q.i];
+      inner = !Q.shown
+        ? `${Ink.toolbarHTML()}<div class="ink-pad" data-ink-pad="main" data-i="${Q.i}"></div>
+           <div class="row" style="justify-content:center">${hookBtn}</div>
+           <div class="row" style="justify-content:center">${Ink.full ? `<button type="button" class="btn" data-act="qplay">Replay</button>` : ""}<button class="btn primary" data-act="qreveal">Show answer (Space)</button></div>`
+        : `<div class="ink-compare">
+             <figure><figcaption>You wrote</figcaption><div class="ink-pad" data-ink-pad="orig" data-i="${Q.i}"></div></figure>
+             <figure><figcaption>Answer</figcaption><div class="ink-pad" data-ink-pad="ans" data-w="${esc(normalize(target))}"></div></figure>
+           </div>
+           <div class="py" style="font-size:20px">${esc(it.card.p)}</div><div class="mean">${esc(it.phrase ? it.phrase.en : it.card.m)}</div>
+           ${!it.phrase && exs.length ? `<div class="hint" style="text-align:center">${exs.map(x => `<span class="zh">${esc(x.zh)}</span>${x.en ? ` ${esc(x.en)}` : ""}`).join(" · ")}</div>` : ""}
+           ${fix ? `<figure class="ink-fix"><figcaption>Corrected (your first try is kept above)</figcaption>${Ink.toolbarHTML(false)}<div class="ink-pad" data-ink-pad="fix" data-i="${Q.i}"></div></figure>` : ""}
+           <div class="row">${Q.res[Q.i] ? `<button class="btn primary" data-act="qnext">${last ? "See results (Enter)" : "Next word (Enter)"}</button>` : `<button class="btn danger" data-act="qmiss">I missed it (1)</button><button class="btn primary" data-act="qgot">I got it (2)</button>`}</div>
+           <div class="row">${storyBtn}<button class="btn" data-act="qstrokes">Stroke order</button>${fix ? "" : `<button class="btn" data-ink="fix">Correct it</button>`}${Ink.full ? `<button class="btn" data-ink="full">Exit full screen</button>` : ""}</div>`;
     } else {
       inner = !Q.shown
         ? `<div class="tzg-row">${Array.from({length:n},()=>tzg("","xs")).join("")}</div><p class="hint">Write it on paper, then check.</p>
@@ -937,11 +982,11 @@ function renderQuiz(){
     }
     html = `<div class="row" style="justify-content:space-between"><b>Word ${Q.i+1} of ${N}</b><span class="hint">${answered ? `${right} of ${answered} right` : ""}</span><button class="linkish" data-act="qend">End quiz</button></div>
       <div class="qbar"><span style="width:${(Q.i/N)*100}%"></span></div>
-      <div class="card enter" style="min-height:320px"><span class="cardtag">${it.ss ? "Cùng âm" : it.phrase ? "Phrase" : "Word"}</span>
+      <div class="card enter${Q.how === "ink" && Ink.full && !it.ss ? " ink-full" : ""}" style="min-height:320px"><span class="cardtag">${it.ss ? "Cùng âm" : it.phrase ? "Phrase" : "Word"}</span>
         ${it.ss ? "" : `<div class="row" style="margin-top:10px"><button type="button" class="big-play" data-act="qplay" aria-label="Play again">${ICON_PLAY}</button><button class="btn" data-act="qslow">Slower</button></div>`}
         ${inner}
       </div>
-      <p class="keys">${it.ss ? "<kbd>1</kbd>–<kbd>4</kbd> pick, then <kbd>Enter</kbd> for the next word." : Q.how === "type" ? "<kbd>Enter</kbd> check, then <kbd>Enter</kbd> for the next word. <kbd>Esc</kbd> then <kbd>R</kbd> replays." : "<kbd>R</kbd> replay, <kbd>Space</kbd> show answer, <kbd>1</kbd> missed, <kbd>2</kbd> got it."}</p>`;
+      <p class="keys">${it.ss ? "<kbd>1</kbd>–<kbd>4</kbd> pick, then <kbd>Enter</kbd> for the next word." : Q.how === "type" ? "<kbd>Enter</kbd> check, then <kbd>Enter</kbd> for the next word. <kbd>Esc</kbd> then <kbd>R</kbd> replays." : Q.how === "ink" ? "<kbd>R</kbd> replay, <kbd>Space</kbd> show answer, <kbd>1</kbd> missed, <kbd>2</kbd> got it, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo." : "<kbd>R</kbd> replay, <kbd>Space</kbd> show answer, <kbd>1</kbd> missed, <kbd>2</kbd> got it."}</p>`;
   } else {
     const N = Q.items.length, right = Q.res.filter(r => r && r.ok).length, missed = Q.items.filter((_,i) => !(Q.res[i] && Q.res[i].ok));
     const pct = N ? right / N : 0;
@@ -949,14 +994,165 @@ function renderQuiz(){
     html = `<div class="panel"><div class="empty" style="padding:10px 0 0"><div class="qscore">${right}<span> / ${N}</span></div><h2>${msg}</h2>
       ${missed.length ? `<p>The ${missed.length} word${missed.length>1?"s":""} you missed ${missed.length>1?"are":"is"} now in your flashcard reviews.</p>` : ""}</div>
       <ul class="qres">${Q.items.map((it,i) => { const r = Q.res[i] || {ok:false, input:""}; const t = quizTarget(it);
-        return `<li><div class="tzg-row">${[...normalize(t)].map(ch => tzg(ch, "xs " + (r.ok ? "ok" : "bad"))).join("")}</div>
+        return `<li>${Q.ink[i] && !Ink.blank(Q.ink[i]) ? `<div class="ink-pad ink-thumbs" data-ink-pad="thumb" data-i="${i}" title="What you wrote"></div>` : ""}<div class="tzg-row">${[...normalize(t)].map(ch => tzg(ch, "xs " + (r.ok ? "ok" : "bad"))).join("")}</div>
           <div class="info">${it.ss ? `<b>Cùng âm</b> ${esc(it.ss.viet)} · ${esc(it.ss.hv)}` : `<b>${esc(it.card.p)}</b> ${esc(it.phrase ? it.phrase.en : it.card.m)}`}${!r.ok && r.input ? `<div class="wrote">${it.ss ? "You picked" : "You wrote"} <span class="zh">${esc(r.input)}</span></div>` : ""}</div>
           <button type="button" class="icon-btn" data-say="${esc(t)}" aria-label="Play ${esc(t)}">${ICON_PLAY}</button></li>`; }).join("")}</ul>
       <div class="row">${missed.length ? `<button class="btn primary" data-act="qretry">Retry the ${missed.length} missed</button>` : ""}<button class="btn ${missed.length ? "" : "primary"}" data-act="qnew">New quiz</button><button class="btn" data-act="qsetup">Change settings</button></div></div>`;
   }
   app.innerHTML = `<div id="notice">${noticeHTML()}</div>${html}`;
   const inp = $("#qans"); if (inp) setTimeout(() => inp.focus({preventScroll:true}), 30);
+  if ($("[data-ink-pad]")) Ink.mountAll();
 }
+
+/* ---------- on-screen handwriting (Apple Pencil, finger or mouse) ----------
+   Free writing for dictation: no outline, stroke order or answer is shown while writing.
+   Strokes are kept as points scaled 0..1 to their cell, so they survive resizing,
+   rotating the iPad and revealing the answer. */
+const INK_SIZES = {s:110, m:160, l:220};
+const INK_WIDTHS = {1:0.024, 2:0.036, 3:0.052};
+function gridSvg(kind, cls = ""){
+  if (kind === "fang") return "";
+  const L = (a, b, c, d) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" vector-effect="non-scaling-stroke"/>`;
+  return `<svg class="${cls}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" fill="none">${L(50,0,50,100)}${L(0,50,100,50)}${kind === "mi" ? L(0,0,100,100) + L(100,0,0,100) : ""}</g></svg>`;
+}
+const Ink = {
+  tool: "pen", full: false, opts: false, lastPen: 0, cur: null,
+  make(n){ return {cells: Array.from({length: Math.max(1, n)}, () => []), hist: [], redo: []}; },
+  blank(d){ return !d || d.cells.every(c => !c.length); },
+  set(){ const s = S.meta.settings; return {grid: s.inkGrid || "mi", size: s.inkSize || "m", width: s.inkWidth || 2, penOnly: !!s.inkPenOnly}; },
+  data(kind, i){   // the strokes a pad shows
+    if (kind === "fix") return Q.fix[i];
+    return Q.ink[i];
+  },
+  // Cell size: the chosen size, shrunk to fit the space (and the screen height in full-screen mode).
+  cellSize(host, n, kind){
+    const set = this.set(), gap = 8, w = Math.max(120, host.clientWidth || 320);
+    let size = kind === "thumb" ? 40 : INK_SIZES[set.size] || 160;
+    if (kind === "main" && this.full) size = Math.min(460, window.innerHeight - 250);
+    if (kind === "orig" || kind === "ans") size = Math.min(size, 150);
+    const perRow = Math.floor((w - gap * (n - 1)) / n);
+    return Math.max(kind === "thumb" ? 28 : 72, Math.min(size, perRow));
+  },
+  mountAll(){
+    $$("[data-ink-pad]").forEach(host => {
+      const kind = host.dataset.inkPad, i = +host.dataset.i, set = this.set();
+      if (kind === "ans") {
+        const chars = [...host.dataset.w], size = this.cellSize(host, chars.length, kind);
+        host.innerHTML = chars.map(ch => `<div class="ink-cell" style="width:${size}px;height:${size}px">${gridSvg(set.grid)}<span class="han ink-ans" style="font-size:${Math.round(size * 0.72)}px">${esc(ch)}</span></div>`).join("");
+        return;
+      }
+      const d = kind === "orig" || kind === "thumb" ? Q.ink[i] : this.data(kind, i);
+      if (!d) { host.innerHTML = kind === "thumb" ? "" : `<p class="hint">Nothing written.</p>`; return; }
+      const n = d.cells.length, size = this.cellSize(host, n, kind), ro = kind === "orig" || kind === "thumb";
+      host.innerHTML = d.cells.map((_, k) => `<div class="ink-cell${ro ? " ro" : ""}" style="width:${size}px;height:${size}px">${kind === "thumb" ? "" : gridSvg(set.grid)}<canvas data-cell="${k}" ${ro ? "" : `aria-label="Writing box ${k + 1} of ${n}"`}></canvas></div>`).join("");
+      host.querySelectorAll("canvas").forEach(cv => {
+        const k = +cv.dataset.cell, dpr = window.devicePixelRatio || 1;
+        cv.width = Math.round(size * dpr); cv.height = Math.round(size * dpr);
+        cv.style.width = cv.style.height = size + "px";
+        this.draw(cv, d.cells[k], kind === "thumb" ? 1.6 : 1);
+        if (!ro) this.bind(cv, d, k);
+      });
+    });
+  },
+  color(){ return getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#222"; },
+  draw(cv, strokes, boost = 1){
+    const ctx = cv.getContext("2d"), W = cv.width;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, W);
+    ctx.setTransform(W, 0, 0, W, 0, 0);
+    ctx.strokeStyle = ctx.fillStyle = this.color(); ctx.lineCap = ctx.lineJoin = "round";
+    for (const s of strokes) this.stroke(ctx, s, boost);
+  },
+  stroke(ctx, s, boost){
+    const P = s.pts, f = p => s.w * boost * (0.55 + p * 0.9), mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    if (!P.length) return;
+    if (P.length === 1) { ctx.beginPath(); ctx.arc(P[0][0], P[0][1], f(P[0][2]) / 2, 0, 7); ctx.fill(); return; }
+    if (P.every(q => q[2] === P[0][2])) {   // even pressure (finger, mouse): one smooth path, no seams
+      ctx.lineWidth = f(P[0][2]); ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]);
+      for (let j = 1; j < P.length - 1; j++) { const m = mid(P[j], P[j + 1]); ctx.quadraticCurveTo(P[j][0], P[j][1], m[0], m[1]); }
+      ctx.lineTo(P[P.length - 1][0], P[P.length - 1][1]); ctx.stroke(); return;
+    }
+    for (let j = 1; j < P.length; j++) {   // smoothed segments, each as wide as its pressure
+      const a = P[j - 1], b = P[j], m0 = j > 1 ? mid(P[j - 2], a) : a, m1 = j === P.length - 1 ? b : mid(a, b);
+      ctx.lineWidth = f((a[2] + b[2]) / 2);
+      ctx.beginPath(); ctx.moveTo(m0[0], m0[1]); ctx.quadraticCurveTo(a[0], a[1], m1[0], m1[1]); ctx.stroke();
+    }
+  },
+  // Which touches to accept: the Pencil always; a finger only when allowed, and not
+  // while the Pencil is in use (the palm resting on the screen).
+  accept(e){
+    if (e.pointerType === "pen") return true;
+    if (this.cur) return false;
+    if (e.pointerType === "touch") { if (this.set().penOnly) return false; if (Date.now() - this.lastPen < 1500) return false; }
+    return e.button === 0 || e.pointerType === "touch";
+  },
+  bind(cv, d, k){
+    const pt = e => { const r = cv.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)), e.pointerType === "pen" && e.pressure > 0 ? e.pressure : 0.5]; };
+    let raf = 0;
+    const redraw = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; this.draw(cv, d.cells[k]); }); };
+    const erase = p => { const r = 0.06, before = d.cells[k].length; d.cells[k] = d.cells[k].filter(s => !s.pts.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < r + s.w)); if (d.cells[k].length !== before) redraw(); };
+    cv.addEventListener("pointerdown", e => {
+      if (!this.accept(e)) { if (e.pointerType === "touch" && this.set().penOnly && Date.now() - this.lastPen > 1500 && !this.cur) toast("Pencil only is on: use the Apple Pencil, or turn it off in Writing settings."); return; }
+      e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch {}
+      if (e.pointerType === "pen") this.lastPen = Date.now();
+      const isErase = this.tool === "eraser" || (e.buttons & 32);
+      this.cur = {id: e.pointerId, erase: isErase, before: d.cells.map(c => c.slice()), s: isErase ? null : {w: INK_WIDTHS[this.set().width] || INK_WIDTHS[2], pts: [pt(e)]}};
+      if (isErase) erase(pt(e)); else { d.cells[k].push(this.cur.s); redraw(); }
+    });
+    cv.addEventListener("pointermove", e => {
+      const c = this.cur; if (!c || c.id !== e.pointerId) return;
+      e.preventDefault(); if (e.pointerType === "pen") this.lastPen = Date.now();
+      const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+      for (const ev of (evs.length ? evs : [e])) { const p = pt(ev); if (c.erase) erase(p); else { const L = c.s.pts[c.s.pts.length - 1]; if (Math.hypot(p[0] - L[0], p[1] - L[1]) > 0.002) c.s.pts.push(p); } }
+      if (!c.erase) redraw();
+    });
+    const end = e => {
+      const c = this.cur; if (!c || c.id !== e.pointerId) return;
+      this.cur = null; if (e.pointerType === "pen") this.lastPen = Date.now();
+      const changed = c.erase ? c.before.some((x, j) => x.length !== d.cells[j].length) : true;
+      if (changed) { d.hist.push(c.before); if (d.hist.length > 200) d.hist.shift(); d.redo = []; }
+      this.draw(cv, d.cells[k]); this.tools();
+    };
+    cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+    cv.addEventListener("contextmenu", e => e.preventDefault());
+  },
+  active(){ return Q.fix[Q.i] && Q.shown ? Q.fix[Q.i] : Q.ink[Q.i]; },
+  tools(){   // keep Undo / Redo / Clear enabled only when they can do something
+    const d = this.active(); if (!d) return;
+    $$("[data-ink=undo]").forEach(b => b.disabled = !d.hist.length);
+    $$("[data-ink=redo]").forEach(b => b.disabled = !d.redo.length);
+    $$("[data-ink=clear]").forEach(b => b.disabled = this.blank(d));
+  },
+  action(a){
+    const d = this.active(), [k, v] = a.split(":");
+    if (k === "pen" || k === "eraser") { this.tool = k; return render(); }
+    if (k === "undo" && d && d.hist.length) { d.redo.push(d.cells.map(c => c.slice())); d.cells = d.hist.pop(); return render(); }
+    if (k === "redo" && d && d.redo.length) { d.hist.push(d.cells.map(c => c.slice())); d.cells = d.redo.pop(); return render(); }
+    if (k === "clear" && d && !this.blank(d)) { d.hist.push(d.cells.map(c => c.slice())); d.redo = []; d.cells = d.cells.map(() => []); return render(); }
+    if (k === "full") { this.full = !this.full; return render(); }
+    if (k === "opts") { this.opts = !this.opts; return render(); }
+    if (k === "fix") { Q.fix[Q.i] = this.make([...normalize(quizTarget(Q.items[Q.i]))].length); this.tool = "pen"; return render(); }
+    const keys = {grid: "inkGrid", size: "inkSize", width: "inkWidth"};
+    if (keys[k]) { S.meta.settings[keys[k]] = k === "width" ? +v : v; saveMeta(); return render(); }
+    if (k === "penonly") { S.meta.settings.inkPenOnly = !S.meta.settings.inkPenOnly; saveMeta(); return render(); }
+  },
+  toolbarHTML(withFull = true){
+    const set = this.set(), d = this.active() || {hist: [], redo: [], cells: [[]]};
+    const b = (k, label, on, extra = "") => `<button type="button" class="btn sm" data-ink="${k}" ${on != null ? `aria-pressed="${on}"` : ""} ${extra}>${label}</button>`;
+    const o = (k, v, label) => `<button type="button" data-ink="${k}:${v}" aria-pressed="${String(set[k]) === String(v)}">${label}</button>`;
+    return `<div class="ink-tools">
+        <div class="seg">${`<button type="button" data-ink="pen" aria-pressed="${this.tool === "pen"}">Pen</button><button type="button" data-ink="eraser" aria-pressed="${this.tool === "eraser"}">Eraser</button>`}</div>
+        ${b("undo", "Undo", null, d.hist.length ? "" : "disabled")}${b("redo", "Redo", null, d.redo.length ? "" : "disabled")}${b("clear", "Clear", null, this.blank(d) ? "disabled" : "")}
+        ${withFull ? b("full", this.full ? "Exit full screen" : "Full screen") : ""}${b("opts", "Writing settings", this.opts)}
+      </div>
+      ${this.opts ? `<div class="ink-opts">
+        <div class="field"><label>Grid</label><div class="seg">${o("grid", "tian", "田字格")}${o("grid", "mi", "米字格")}${o("grid", "fang", "方格")}</div></div>
+        <div class="field"><label>Box size</label><div class="seg">${o("size", "s", "Small")}${o("size", "m", "Medium")}${o("size", "l", "Large")}</div></div>
+        <div class="field"><label>Pen</label><div class="seg">${o("width", 1, "Thin")}${o("width", 2, "Medium")}${o("width", 3, "Thick")}</div></div>
+        <label class="row hint" style="gap:6px"><input type="checkbox" data-ink="penonly" ${set.penOnly ? "checked" : ""}> Pencil only (ignore fingers and palm)</label>
+      </div>` : ""}`;
+  }
+};
+
 
 /* ---------- stroke order (笔顺) ----------
    Uses Hanzi Writer (MIT licence). Stroke data for each character is downloaded from
@@ -1873,7 +2069,8 @@ function focusBarHTML(){
 function cardState(p, c){
   const st = p.srs[c.id] || {}, r = st.read, d = (p.dict || {})[c.id];
   const familiar = !!st.m || !!(r && r.s >= 7);
-  return {seen: !!r || !!st.m, familiar, mastered: !!st.m, dOk: d ? d.ok : 0, dMiss: d ? d.miss : 0,
+  const w = st.write, canWrite = !!(w && w.s >= 7 && d && d.lastOk), cantWrite = !canWrite && (!!(d && d.miss && !d.lastOk) || !!(w && w.lapses));
+  return {seen: !!r || !!st.m, familiar, mastered: !!st.m, dOk: d ? d.ok : 0, dMiss: d ? d.miss : 0, canWrite, cantWrite,
     missed: !!(d && !d.lastOk) || !!(r && r.lapses && !familiar), last: Math.max(r && r.last || 0, d && d.last || 0)};
 }
 const lessonIds = (L, cats = ["recog", "write", "words"]) => uniq(cats.flatMap(k => (L.cards && L.cards[k]) || []));
@@ -1881,6 +2078,7 @@ function scopeStats(p, deck, ids){
   const cards = ids.map(id => deck.cards.find(c => c.id === id)).filter(Boolean), sts = cards.map(c => cardState(p, c));
   const dOk = sts.reduce((t, s) => t + s.dOk, 0), dMiss = sts.reduce((t, s) => t + s.dMiss, 0);
   return {n: cards.length, seen: sts.filter(s => s.seen).length, familiar: sts.filter(s => s.familiar).length, missed: cards.filter((c, i) => sts[i].missed),
+    canWrite: sts.filter(s => s.canWrite).length, readNotWrite: sts.filter(s => s.familiar && s.cantWrite).length,
     dict: dOk + dMiss ? Math.round(dOk / (dOk + dMiss) * 100) : null, last: Math.max(0, ...sts.map(s => s.last))};
 }
 const bar = (a, n) => `<span class="nb-bar" title="${a} of ${n}"><span style="width:${n ? a / n * 100 : 0}%"></span></span>`;
@@ -1929,7 +2127,7 @@ function notebookHTML(b){
     </div>
     <div class="panel nb-pick"><div class="row" style="gap:8px;align-items:center">
       <b>${NB.sel.size ? `${NB.sel.size} lesson${NB.sel.size === 1 ? "" : "s"} selected` : "Study several lessons"}</b>
-      <label class="row hint" style="gap:4px">Characters <select id="nbfilter">${[["all","All official"],["recog","会认 only"],["write","会写 only"],["words","词语 only"],["unfamiliar","Not known yet"],["missed","Missed before"]].map(([v, l]) => `<option value="${v}" ${NB.filter === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label class="row hint" style="gap:4px">Characters <select id="nbfilter">${[["all","All official"],["recog","会认 only"],["write","会写 only"],["words","词语 only"],["unfamiliar","Not known yet"],["missed","Missed before"],["cantwrite","Can read, can’t write yet"]].map(([v, l]) => `<option value="${v}" ${NB.filter === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
       <button class="btn sm" data-nb="cards" data-scope="sel" ${NB.sel.size ? "" : "disabled"}>Flashcards</button>
       <button class="btn sm" data-nb="dict" data-scope="sel" ${NB.sel.size ? "" : "disabled"}>Dictation</button>
       <button class="btn sm" data-nb="csv" data-scope="sel" ${NB.sel.size ? "" : "disabled"}>Export CSV</button>
@@ -1963,7 +2161,7 @@ function lessonBodyHTML(L, deck, p, st, b){
       <span class="hint">${st.dict === null ? "No dictation yet" : `${st.dict}% right so far`}</span></div></section>
     <section><h3>错字复习 <span class="hint">Mistakes</span></h3>${missed.length ? `<p class="han nb-missed">${missed.map(c => `<button class="nb-ch" data-nb="story" data-w="${esc(c.w)}">${esc(c.w)}</button>`).join("")}</p>
       <div class="row" style="gap:8px"><button class="btn" data-nb="cards" data-scope="ids:${esc(missed.map(c => c.id).join(","))}" data-label="${esc(L.title)}: mistakes">Flashcards</button><button class="btn" data-nb="dict" data-scope="ids:${esc(missed.map(c => c.id).join(","))}" data-label="${esc(L.title)}: mistakes">Dictation</button></div>` : `<p class="hint">Nothing missed yet.</p>`}</section>
-    <section><h3>学习进度 <span class="hint">Progress</span></h3><p class="hint">Reading: ${read ? `read ${ago(read)}` : "not read yet"} · Flashcards: ${st.familiar} of ${st.n} known · Dictation: ${st.dict === null ? "not practised" : `${st.dict}% right`} · Last studied ${ago(st.last)}</p></section>
+    <section><h3>学习进度 <span class="hint">Progress</span></h3><p class="hint">Reading: ${read ? `read ${ago(read)}` : "not read yet"} · Flashcards: ${st.familiar} of ${st.n} known · Dictation: ${st.dict === null ? "not practised" : `${st.dict}% right`} · Can write: ${st.canWrite} of ${st.n}${st.readNotWrite ? ` · <b>${st.readNotWrite}</b> you can read but not write yet` : ""} · Last studied ${ago(st.last)}</p></section>
   </div>`;
 }
 // Which cards a button means: one lesson, a unit, the whole textbook, the ticked lessons, or a list of ids
@@ -1977,7 +2175,7 @@ function scopeIds(b, scope, cat){
   else if (scope.startsWith("ids:")) return {ids: scope.slice(4).split(",").filter(Boolean), lessons: []};
   const f = cat || NB.filter, did = Notebook.deckFor(b), deck = S.decks[did], p = S.prog[did];
   let ids = uniq(lessons.flatMap(L => lessonIds(L, ["recog", "write", "words"].includes(f) ? [f] : undefined)));
-  if (f === "unfamiliar" || f === "missed") ids = ids.filter(id => { const c = deck.cards.find(x => x.id === id), cs = c && cardState(p, c); return cs && (f === "missed" ? cs.missed : !cs.familiar); });
+  if (f === "unfamiliar" || f === "missed" || f === "cantwrite") ids = ids.filter(id => { const c = deck.cards.find(x => x.id === id), cs = c && cardState(p, c); return cs && (f === "missed" ? cs.missed : f === "cantwrite" ? cs.familiar && cs.cantWrite : !cs.familiar); });
   return {ids, lessons};
 }
 function scopeLabel(b, scope, lessons){
@@ -2794,7 +2992,7 @@ const Book = {
   }
 };
 let resizeT;
-window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => Book.redrawVisible(), 300); });
+window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { Book.redrawVisible(); if (S.tab === "quiz" && !Ink.cur && $("[data-ink-pad]")) Ink.mountAll(); }, 300); });
 
 async function readFile(file){
   if (/\.json$/i.test(file.name)) {
@@ -2960,6 +3158,8 @@ document.addEventListener("click", e => {
   if (nb) { notebookAction(nb.dataset.nb, nb); return; }
   const bk = e.target.closest("[data-bk]");
   if (bk) { bookAction(bk.dataset.bk, bk.dataset.id, bk); return; }
+  const ik = e.target.closest("[data-ink]");
+  if (ik) { Ink.action(ik.dataset.ink); return; }
   const t = e.target.closest("button, [data-act], [data-tk]"); if (!t) return;
   const ds = t.dataset;
   if (ds.ssPick != null) return quizPick(+ds.ssPick);
@@ -2967,7 +3167,7 @@ document.addEventListener("click", e => {
   if (ds.ss) { const [k, v] = ds.ss.split(":"); S.meta.settings[k] = (k === "sessSize" && v !== "all") ? +v : v; saveMeta(); return render(); }
   if (ds.rate && t.tagName === "BUTTON") return rate(+ds.rate);
   if (ds.say) return TTS.speak(ds.say);
-  if (ds.q) { const [k, v] = ds.q.split(":"); Q[k] = (k === "n" && v !== "all") ? +v : v; return render(); }
+  if (ds.q) { const [k, v] = ds.q.split(":"); Q[k] = (k === "n" && v !== "all") ? +v : v; if (k === "how") { S.meta.settings.quizHow = v; saveMeta(); } return render(); }
   if (ds.tk) { const [pi, ri, ti] = ds.tk.split(":").map(Number); const t = curLesson().passages[pi].paras[ri][ti]; R.sel = {key:ds.tk, w:t[0], p:t[1], m:t[2]}; render(); return TTS.speak(t[0]); }
   if (ds.card) { const c = curDeck().cards.find(x => x.id === ds.card); if (c) { R.sel = {key:"c"+c.id, w:c.w, p:c.p, m:""}; render(); TTS.speak(c.w); } return; }
   if (ds.rview) { S.meta.settings.readView = ds.rview; saveMeta(); return render(); }
@@ -3003,6 +3203,7 @@ document.addEventListener("click", e => {
     case "qcheck": return quizCheck();
     case "qnext": return quizNext();
     case "qreveal": return quizReveal();
+    case "qstrokes": return quizStrokes();
     case "qgot": return quizSelf(true);
     case "qmiss": return quizSelf(false);
     case "qplay": return quizSpeak();
@@ -3108,7 +3309,9 @@ document.addEventListener("keydown", e => {
       return;
     }
     if (Q.how === "type" && Q.check && e.key === "Enter") { e.preventDefault(); return quizNext(); }
-    if (Q.how === "paper") {
+    if (Q.how === "ink" && (e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z")) { e.preventDefault(); return Ink.action(e.shiftKey ? "redo" : "undo"); }
+    if (Q.how === "ink" && Q.shown && Q.res[Q.i] && e.key === "Enter") { e.preventDefault(); return quizNext(); }
+    if (Q.how === "paper" || Q.how === "ink") {
       if (e.key === " ") { e.preventDefault(); return quizReveal(); }
       if (e.key === "1") return quizSelf(false);
       if (e.key === "2") return quizSelf(true);

@@ -18,11 +18,20 @@ Pick a session size of 5, 10, 20, or all of the available words. When a session 
 **Quiz** is the dictation (听写) practice. It reads 10, 20, or all of your words in random order, then shows your score and what you missed.
 
 - Single characters are read the way a teacher would in class (诗，古诗的诗) so sound-alike characters can be told apart. Choose **Phrases** to be dictated the example phrases instead.
-- Answer by **typing**, or by **writing on paper** and marking yourself.
-- When the answer is shown, the stroke order animation pops up, with the buttons to mark yourself or go to the next word.
+- Answer by **typing**, by **writing on paper**, or by **writing on screen** (see below), and mark yourself in the two writing modes. The app remembers your choice.
+- In typing and paper modes, the stroke order animation pops up when the answer is shown, with the buttons to mark yourself or go to the next word.
 - **Retry the missed** runs a new round with only the words you got wrong.
-- Missed words are added to your flashcard reviews automatically.
+- Missed words are added to your flashcard reviews automatically, once per word per quiz (a retry doesn't push the same word back again).
+- Handwriting (paper and screen) keeps its own schedule and score, separate from your flashcard ratings. A lesson's **Progress** shows how many characters you can write, and the notebook's **Can read, can't write yet** filter picks the ones you recognise but miss in dictation.
 
+**Writing on screen** is free handwriting for dictation on an iPad with Apple Pencil, or with a finger or mouse. Nothing is shown while you write: no outline, stroke order, pinyin or answer.
+
+- One box per character, with a 米字格, 田字格 or plain 方格 grid, in small, medium or large, and a thin, medium or thick pen (**Writing settings**, remembered).
+- **Pen** and **Eraser** (erases whole strokes), **Undo**, **Redo** (or `Ctrl`/`Cmd`+`Z`, with `Shift` to redo) and **Clear**.
+- Apple Pencil pressure changes the line width. While the Pencil is in use, touches from your palm are ignored; **Pencil only** ignores fingers entirely. The page doesn't scroll while you write in a box, only outside it.
+- **Full screen** gives the boxes the whole screen and stays on from word to word. Your writing is kept when you rotate the iPad or reveal the answer.
+- **Show answer** puts what you wrote next to the correct characters, with pinyin, meaning and example words, plus **Stroke order** and **Story** buttons. Then mark **I missed it** or **I got it**. **Correct it** lets you write it again below while your first try stays for comparison. The results screen shows small copies of what you wrote.
+- This runs in the browser, so it can't use iPad-only Pencil features such as double-tap to switch tools or hover.
 **笔顺 Stroke order** animates how to write a word, stroke by stroke. It pops up in the Quiz, and you can open it from the back of a flashcard. Choose **Write it yourself** to trace each stroke in order: wrong strokes are rejected, and a hint appears after 2 misses. Stroke order needs an internet connection.
 
 **Reading** shows your textbook passages with pinyin above each character. Tap any word to hear it and see its meaning, along with any matching words in your deck. Words from your deck are underlined, and the deck words in each lesson are listed at the top. Play a single line or the whole lesson aloud, and turn the pinyin or underlining off. Tap a word that isn't in your deck and its dictionary definition appears (the dictionary downloads once, about 4 MB, then works offline). **Edit text** fixes wrong or missing characters and works out the pinyin again. Passages come from passage files or lesson packs (see below). **Remove passage** takes the open passage out of the deck (tap twice to confirm, then **Undo** if you change your mind).
@@ -197,14 +206,15 @@ After that, intervals adapt to how each word goes. **Again** also brings the wor
 
 | Key | Review | Quiz |
 |-----|--------|------|
-| `Space` | Flip card | Show answer (paper mode) |
-| `1`–`4` | Again, Hard, Good, Easy | `1` missed, `2` got it (paper mode) |
+| `Space` | Flip card | Show answer (paper and screen modes) |
+| `1`–`4` | Again, Hard, Good, Easy | `1` missed, `2` got it (paper and screen modes) |
 | `0` | Again | |
 | `M` | Mark as mastered | |
 | `R` | Replay audio (after flipping) | Replay audio |
 | `Enter` | Start or continue a session | Check answer, then next word |
 | `Esc` | Close stroke order or the story card | Leave the answer box, or close stroke order or the story card |
 | `1`–`4` | | Pick an answer (same-sound question) |
+| `Ctrl`/`Cmd`+`Z` | | Undo a stroke (screen mode); with `Shift`, redo |
 
 ## Requirements
 
