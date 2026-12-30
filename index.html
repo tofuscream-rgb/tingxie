@@ -52,6 +52,7 @@ button{cursor:pointer}
 .brand span{color:var(--muted);font-size:13px}
 .tabs{display:flex;gap:2px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:3px}
 .tabs button{border:0;background:transparent;padding:6px 14px;border-radius:7px;font-weight:600;font-size:14px;color:var(--muted)}
+@media (max-width:440px){.tabs{max-width:100%;overflow-x:auto}.tabs button{padding:6px 9px;font-size:13px}}
 .tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 select.deck{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:6px 10px;font-size:14px;max-width:220px}
 
@@ -231,6 +232,16 @@ h3{margin:22px 0 10px;font-size:18px}
 .dict{font-size:16px;line-height:1.45}
 .dict .han{font-size:20px}
 .dict .dpy{color:var(--jade);font-weight:600}
+.shelf{list-style:none;margin:12px 0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.bk{display:flex;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+.bk.arch{opacity:.75}
+.bk-cover{width:96px;flex:none;aspect-ratio:3/4;border-radius:6px;overflow:hidden;background:var(--jade-soft);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.bk-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.bk-cover .han{font-size:20px;color:var(--jade);padding:6px;text-align:center}
+.bk-info{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.bk-info b{font-size:18px}
+.bk-acts{margin-top:6px;gap:6px}
+.bk-edit{margin-top:8px;display:flex;flex-direction:column;gap:2px}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.14);padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:55vh;overflow:auto}
 .sheet-in{max-width:880px;margin:0 auto;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
 .sgrow{flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px}
@@ -311,6 +322,7 @@ main.has-sheet{padding-bottom:48vh}
     <button role="tab" data-tab="review" aria-selected="true">Review</button>
     <button role="tab" data-tab="quiz" aria-selected="false">Quiz</button>
     <button role="tab" data-tab="reading" aria-selected="false">Reading</button>
+    <button role="tab" data-tab="books" aria-selected="false">Textbooks</button>
     <button role="tab" data-tab="decks" aria-selected="false">Decks</button>
   </nav>
 </div></header>
@@ -378,7 +390,7 @@ const Store = {
 };
 
 /* ---------- state ---------- */
-const DEFAULTS = {autoStory:true, newPerDay:15, rate:0.8, retention:0.9, sessKind:"srs", sessSize:20, theme:"auto", voice:"", readView:"text"};
+const DEFAULTS = {autoStory:true, newPerDay:15, rate:0.8, retention:0.9, sessKind:"srs", sessSize:20, theme:"auto", voice:"", readView:"text", readBook:""};
 const S = {
   meta: null,           // {decks:[{id,name}], current, settings}
   decks: {},            // id -> {name, cards, nextId}
@@ -647,6 +659,7 @@ function render(){
   if (S.tab === "review") renderReview();
   else if (S.tab === "quiz") renderQuiz();
   else if (S.tab === "reading") renderReading();
+  else if (S.tab === "books") renderBooks();
   else renderDecks();
 }
 function noticeHTML(){
@@ -1194,9 +1207,9 @@ function renderReading(){
   const pageView = !!Book.info && set.readView === "page", pages = pageView && pageViewHTML(L, set);
   app.innerHTML = `<div id="notice">${noticeHTML()}</div>
     <div class="rbar">
-      ${Book.info ? `<div class="seg" role="group" aria-label="View"><button type="button" data-rview="text" aria-pressed="${!pageView}">Text view</button><button type="button" data-rview="page" aria-pressed="${pageView}">Page view</button></div>
-        <span class="pill m" title="${esc(Book.info.name)}">Textbook linked</span><button class="linkish" data-act="bunlink">${D.confirm === "book" ? "Tap again to unlink" : "Unlink"}</button>`
-      : `<label class="btn">Link textbook PDF<input type="file" id="bookfile" accept=".pdf,application/pdf" hidden></label>`}
+      ${Book.info ? `<div class="seg" role="group" aria-label="View"><button type="button" data-rview="text" aria-pressed="${!pageView}">Text view</button><button type="button" data-rview="page" aria-pressed="${pageView}">Page view</button></div>` : ""}
+      ${Library.books.length ? `<label class="row hint" style="gap:6px">Textbook <select class="deck" id="rbook" aria-label="Textbook for this deck"><option value="">None</option>${Library.books.map(b => `<option value="${esc(b.id)}" ${b.id === deckBookId() ? "selected" : ""}>${esc(b.title)}</option>`).join("")}</select></label>`
+        : `<button class="btn" data-tab="books">Add a textbook</button>`}
     </div>
     <div class="rbar">
       <div class="seg" role="group" aria-label="Lesson">${lessons.map(l => `<button type="button" data-rl="${esc(l.id)}" aria-pressed="${l.id === L.id}">${l.num ? `Lesson ${l.num}` : esc(l.title)}</button>`).join("")}</div>
@@ -1211,13 +1224,12 @@ function renderReading(){
     ${R.edit === L.id ? editHTML(L) : pages || `${pageView ? pageViewNote(L) : ""}<div class="read ${set.readPy === false ? "nopy" : ""} ${set.readHl === false ? "" : "hl"}">${pass}</div>`}
     ${sheetHTML()}`;
   if (pages && R.edit !== L.id) Book.mount(L, isV);
-  const bf = $("#bookfile");
-  if (bf) bf.onchange = async () => {
-    const file = bf.files[0]; bf.value = ""; if (!file) return;
-    toast("Linking your textbook…");
-    try { await Book.link(file); S.meta.settings.readView = "page"; saveMeta(); toast("Textbook linked. It stays on this device."); }
-    catch (e) { toast(e.message || "Couldn’t link that PDF."); }
-    if (S.tab === "reading") render();
+  const rb = $("#rbook");
+  if (rb) rb.onchange = () => {
+    curDeck().bookId = rb.value || "none";   // "none": no textbook for this deck, even when there's a default
+    saveDeck(S.meta.current); Book.reset();
+    if (rb.value) { S.meta.settings.readView = "page"; saveMeta(); }
+    render();
   };
 }
 // The lesson's textbook pages, or "" when it has none (yet), so Reading shows its text instead
@@ -1272,6 +1284,95 @@ function pageViewNote(L){
     : "This passage isn’t in the linked textbook, so it’s shown as text.";
   return `<p class="hint" style="margin:0 0 8px">${msg}</p>`;
 }
+
+/* ---------- textbooks tab ---------- */
+async function bookAction(act, id){
+  const L = Library;
+  if (act !== "delete") L.confirm = null;
+  try {
+    if (act === "read") { const d = curDeck(); d.bookId = id; saveDeck(S.meta.current); Book.reset(); S.meta.settings.readView = "page"; saveMeta(); S.tab = "reading"; await L.update(id, {lastOpened: Date.now()}); return render(); }
+    if (act === "up" || act === "down") await L.move(id, act === "up" ? -1 : 1);
+    if (act === "archive" || act === "unarchive") await L.update(id, {archived: act === "archive"});
+    if (act === "edit") L.editing = id;
+    if (act === "pdf") return L.download(id);
+    if (act === "showarch") L.showArchived = !L.showArchived;
+    if (act === "persist") { const ok = await navigator.storage?.persist?.(); toast(ok ? "The browser will keep your textbooks." : "The browser didn’t promise to keep them. Keep backups."); }
+    if (act === "delete") {
+      if (L.confirm !== id) { L.confirm = id; return render(); }
+      const t = (L.get(id) || {}).title; L.confirm = null; await L.remove(id); toast(`Deleted “${t}” from this device.`);
+    }
+  } catch (e) { toast(quotaError(e) ? "Not enough storage space on this device." : "That didn’t work. Try again."); }
+  render();
+}
+function renderBooks(){
+  const app = $("#app"), L = Library;
+  const shelf = L.shelf(), archived = L.books.filter(b => b.archived);
+  const card = (b, k) => {
+    const sub = [b.grade, b.semester].filter(Boolean).join(" · "), conf = L.confirm === b.id;
+    const edit = L.editing === b.id ? `<form class="bk-edit" data-bkform="${esc(b.id)}">
+        ${[["title","Title"],["grade","Grade"],["semester","Semester"],["publisher","Publisher"],["edition","Edition"]].map(([f, l]) => `<label class="field"><span>${l}</span><input name="${f}" value="${esc(b[f] || "")}"></label>`).join("")}
+        <div class="field"><span>Cover</span><div class="row" style="gap:6px">
+          <label class="row hint" style="gap:4px">Use page <input type="number" name="coverPage" min="1" max="${b.pages}" value="${b.coverPage || ""}" placeholder="1" style="width:70px"></label>
+          <label class="btn sm">Choose an image<input type="file" accept="image/*" data-bkcover="${esc(b.id)}" hidden></label></div></div>
+        <div class="row"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" data-act="bkcancel">Cancel</button></div></form>` : "";
+    return `<li class="bk ${b.archived ? "arch" : ""}">
+      <div class="bk-cover" data-cover="${esc(b.id)}"><span class="han">${esc((b.title || "").slice(0, 4))}</span></div>
+      <div class="bk-info"><b class="han">${esc(b.title)}</b>
+        <span class="hint">${esc(sub || "Grade and semester not set")}${b.publisher ? ` · ${esc(b.publisher)}` : ""}${b.edition ? ` · ${esc(b.edition)}` : ""}</span>
+        <span class="hint">${b.pages} pages · ${fmtBytes(b.size || 0)}</span>
+        <div class="row bk-acts">
+          ${b.archived ? `<button class="btn sm" data-bk="unarchive" data-id="${esc(b.id)}">Unarchive</button>`
+            : `<button class="btn sm primary" data-bk="read" data-id="${esc(b.id)}">Read</button>
+               <button class="btn sm" data-bk="up" data-id="${esc(b.id)}" ${k === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+               <button class="btn sm" data-bk="down" data-id="${esc(b.id)}" ${k === shelf.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+               <button class="btn sm" data-bk="archive" data-id="${esc(b.id)}">Archive</button>`}
+          <button class="btn sm" data-bk="edit" data-id="${esc(b.id)}">Edit details</button>
+          <button class="btn sm" data-bk="pdf" data-id="${esc(b.id)}">Download PDF</button>
+          <button class="btn sm danger" data-bk="delete" data-id="${esc(b.id)}">${conf ? "Tap again to delete" : "Delete"}</button>
+        </div>${edit}</div></li>`;
+  };
+  app.innerHTML = `<div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">Textbooks <span class="han hint" style="font-size:18px">我的课本</span></h2>
+      <label class="btn primary">Add textbooks<input type="file" id="bkfile" accept=".pdf,application/pdf" multiple hidden></label></div>
+    <p class="hint">Add your textbook PDFs once. They stay on this device only and are never uploaded. Read them in Reading's page view.</p>
+    ${L.busy ? `<p class="hint" id="libbusy">${esc(L.busy)}</p>` : ""}
+    ${!L.loaded ? `<p class="hint">Opening your library…</p>` : shelf.length ? `<ul class="shelf">${shelf.map(card).join("")}</ul>` : `<div class="panel empty"><h2>No textbooks yet</h2><p>Add a textbook PDF to put it on your shelf.</p></div>`}
+    ${archived.length ? `<p><button class="linkish" data-bk="showarch">${L.showArchived ? "Hide" : "Show"} ${archived.length} archived textbook${archived.length === 1 ? "" : "s"}</button></p>${L.showArchived ? `<ul class="shelf">${archived.map(card).join("")}</ul>` : ""}` : ""}
+    <h3>Storage on this device</h3>
+    <p class="hint" id="libstore">Checking…</p>`;
+  app.querySelectorAll("[data-cover]").forEach(async el => { const u = await L.coverURL(el.dataset.cover); if (u && el.isConnected) el.innerHTML = `<img src="${u}" alt="">`; });
+  storageText().then(t => { const el = $("#libstore"); if (el) el.innerHTML = t; });
+  const f = $("#bkfile");
+  if (f) f.onchange = async () => {
+    const files = [...f.files]; f.value = ""; if (!files.length) return;
+    await L.init(); L.busy = "Starting…"; render();
+    const report = await L.add(files);
+    if (S.tab === "books") render(); toast(report.join(" · "));
+  };
+  app.querySelectorAll("[data-bkform]").forEach(form => form.onsubmit = async e => {
+    e.preventDefault(); const fd = new FormData(form), fields = {};
+    for (const k of ["title", "grade", "semester", "publisher", "edition"]) fields[k] = String(fd.get(k) || "").trim();
+    if (!fields.title) return toast("A textbook needs a title.");
+    const id = form.dataset.bkform, b = L.get(id), cp = +fd.get("coverPage") || 0;
+    if (cp && cp !== b.coverPage && cp <= b.pages) { fields.coverPage = cp; try { await L.makeCover(id, null, null, cp); } catch (e) { toast("Couldn’t draw that page."); } }
+    await L.update(id, fields); L.editing = null; render();
+  });
+  app.querySelectorAll("[data-bkcover]").forEach(inp => inp.onchange = async () => {
+    const file = inp.files[0]; if (!file) return;
+    try { await L.coverFromImage(inp.dataset.bkcover, file); await L.update(inp.dataset.bkcover, {coverPage: null}); toast("Cover updated."); }
+    catch (e) { toast(quotaError(e) ? "Not enough storage space on this device." : "That image couldn’t be used."); }
+    render();
+  });
+}
+// How much this site stores, how much the browser allows, and whether it promised to keep the files
+async function storageText(){
+  const sm = navigator.storage; let out = "";
+  try { if (sm && sm.estimate) { const e = await sm.estimate(); out += `This site uses ${fmtBytes(e.usage || 0)} of about ${fmtBytes(e.quota || 0)} the browser allows. `; } } catch (e) {}
+  let kept = null; try { kept = sm && sm.persisted ? await sm.persisted() : null; } catch (e) {}
+  const safari = /Safari/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS/.test(navigator.userAgent);
+  out += kept ? "The browser has agreed to keep these files. " : `The browser may delete these files if the device runs low on space${safari ? ", and Safari may clear them after a few weeks without visits" : ""}. <button class="linkish" data-bk="persist">Ask it to keep them</button> `;
+  return out + "Keep a backup of your learning progress in Decks.";
+}
+
 
 /* ---------- decks ---------- */
 let D = {pending:null, confirm:null};
@@ -1531,43 +1632,201 @@ async function saveScanned(){
 /* ---------- page view: the real textbook pages with tappable words ----------
    The linked PDF stays on this device in IndexedDB (too big for localStorage) and is drawn with PDF.js. Each
    lesson's characters are matched to the characters on its pages, and invisible tap targets go on top. */
+// IndexedDB "tingxie-files". Version 1 had one store, "files" (the linked textbook and the dictionary cache);
+// version 2 adds the textbook library: "books" (records), "pdfs" (original files) and "covers" (cover images).
 const Files = {
   db: null,
-  open(){ return this.db ||= new Promise((ok, fail) => { const r = indexedDB.open("tingxie-files", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => ok(r.result); r.onerror = () => fail(r.error); }); },
-  async run(mode, fn){
+  open(){
+    return this.db ||= new Promise((ok, fail) => {
+      const r = indexedDB.open("tingxie-files", 2);
+      r.onupgradeneeded = () => { const db = r.result; for (const n of ["files", "books", "pdfs", "covers"]) if (!db.objectStoreNames.contains(n)) db.createObjectStore(n); };
+      r.onsuccess = () => ok(r.result); r.onerror = () => fail(r.error);
+    });
+  },
+  async run(mode, fn, store = "files"){
     const db = await this.open();
-    return new Promise((ok, fail) => { const tx = db.transaction("files", mode), rq = fn(tx.objectStore("files")); tx.oncomplete = () => ok(rq.result); tx.onerror = tx.onabort = () => fail(tx.error); });
+    return new Promise((ok, fail) => { const tx = db.transaction(store, mode), rq = fn(tx.objectStore(store)); tx.oncomplete = () => ok(rq.result); tx.onerror = tx.onabort = () => fail(tx.error); });
   },
-  get(k){ return this.run("readonly", st => st.get(k)); },
-  set(k, v){ return this.run("readwrite", st => st.put(v, k)); },
-  del(k){ return this.run("readwrite", st => st.delete(k)); }
+  get(k, store){ return this.run("readonly", st => st.get(k), store); },
+  set(k, v, store){ return this.run("readwrite", st => st.put(v, k), store); },
+  del(k, store){ return this.run("readwrite", st => st.delete(k), store); },
+  all(store){ return this.run("readonly", st => st.getAll(), store); }
 };
-const CJK_PUNCT = /[，。！？；：、“”‘’（）《》「」…—·]/;
-const Book = {
-  info:null, doc:null, pages:[], map:{}, els:new Map(), preparing:null, status:"", observer:null,
-  async init(){
-    try { this.info = (await Files.get("textbook-info")) || null; } catch (e) { this.info = null; }
-    if (S.tab === "reading" && this.info) render();
-  },
-  reset(){ try { this.doc && this.doc.destroy(); } catch (e) {} this.doc = null; this.pages = []; this.map = {}; this.els.clear(); this.preparing = null; },
-  async link(file){
-    const lib = await loadPdfjs();
-    let doc;
-    try { doc = await lib.getDocument({data: new Uint8Array(await file.arrayBuffer()), cMapUrl: PDFJS_CMAPS, cMapPacked: true, isEvalSupported: false}).promise; }
-    catch (e) { throw new Error("That file couldn’t be opened as a PDF."); }
-    const info = {name:file.name, size:file.size, pages:doc.numPages};
-    try { await Files.set("textbook", file); await Files.set("textbook-info", info); }
-    catch (e) { doc.destroy(); throw new Error("Couldn’t keep the PDF on this device. The browser may be out of storage space, or in private browsing."); }
-    navigator.storage?.persist?.().catch(() => {});   // ask the browser not to clear it when space runs low
-    this.reset(); this.doc = doc; this.info = info;
-  },
-  async unlink(){ this.reset(); this.info = null; try { await Files.del("textbook"); await Files.del("textbook-info"); } catch (e) {} },
-  async load(){
-    if (this.doc) return this.doc;
+const quotaError = e => e && (e.name === "QuotaExceededError" || /quota/i.test(e.message || ""));
+
+/* ---------- textbook library (我的课本) ----------
+   Each textbook is a record in "books" with its original PDF in "pdfs" and a cover image in "covers", all kept on
+   this device only. Records hold the details (title, grade, semester, publisher, edition), the shelf order, whether
+   it is archived, and, once analysed, its structure. */
+const Library = {
+  books:[], ready:null, loaded:false, busy:null, coverURLs:{}, confirm:null, editing:null, showArchived:false,
+  init(){ return this.ready ||= this.migrate().catch(e => console.warn("library migration", e)).then(() => this.reload()).catch(e => { console.warn("library", e); this.books = []; }).then(() => { this.loaded = true; }); },
+  async reload(){ this.books = (await Files.all("books")).sort((a, b) => a.order - b.order || a.added - b.added); },
+  get(id){ return this.books.find(b => b.id === id) || null; },
+  shelf(){ return this.books.filter(b => !b.archived); },
+  // Move the single textbook linked before the library existed into it, keeping its file
+  async migrate(){
+    const info = await Files.get("textbook-info");
+    if (!info) return;
     const blob = await Files.get("textbook");
-    if (!blob) { this.info = null; throw new Error("The linked textbook is no longer on this device. Link it again."); }
+    if (blob) {
+      const id = "b" + uid(), buf = await blob.arrayBuffer();
+      const rec = {id, title: info.name.replace(/\.pdf$/i, ""), name: info.name, size: info.size, pages: info.pages, hash: await fileHash(buf, info), added: Date.now(), order: 0, archived: false};
+      await Files.set(id, blob, "pdfs"); await Files.set(id, rec, "books");
+      if (!S.meta.settings.readBook) { S.meta.settings.readBook = id; saveMeta(); }
+      try {
+        const lib = await loadPdfjs(), doc = await lib.getDocument({data: new Uint8Array(buf), cMapUrl: PDFJS_CMAPS, cMapPacked: true, isEvalSupported: false}).promise;
+        try { Object.assign(rec, await guessDetails(doc, info.name), {pages: doc.numPages}); await Files.set(id, rec, "books"); await this.makeCover(id, null, doc); } finally { doc.destroy(); }
+      } catch (e) {}
+    }
+    await Files.del("textbook"); await Files.del("textbook-info");
+  },
+  async pdf(id){ return Files.get(id, "pdfs"); },
+  async coverURL(id){
+    if (this.coverURLs[id]) return this.coverURLs[id];
+    const b = await Files.get(id, "covers"); if (!b) return null;
+    return this.coverURLs[id] = URL.createObjectURL(b);
+  },
+  // The cover: a page of the PDF drawn as an image. With no page given, page 1, or the next page if page 1 is blank.
+  async makeCover(id, blob, doc, page){
+    const own = !doc, lib = await loadPdfjs();
+    doc ||= await lib.getDocument({data: new Uint8Array(await (blob || await this.pdf(id)).arrayBuffer()), cMapUrl: PDFJS_CMAPS, cMapPacked: true, isEvalSupported: false}).promise;
+    try {
+      const tries = page ? [page] : [1, 2, 3].filter(n => n <= doc.numPages);
+      let cv;
+      for (const n of tries) {
+        const pg = await doc.getPage(n), base = pg.getViewport({scale:1}), vp = pg.getViewport({scale: 420 / base.width});
+        cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+        const ctx = cv.getContext("2d", {willReadFrequently:true});
+        await pg.render({canvasContext: ctx, viewport: vp}).promise;
+        if (page || !blankCanvas(ctx, cv)) break;
+      }
+      await this.saveCover(id, cv);
+    } finally { if (own) doc.destroy(); }
+  },
+  async saveCover(id, cv){
+    const img = await new Promise(ok => cv.toBlob(ok, "image/jpeg", 0.85));
+    if (!img) return;
+    await Files.set(id, img, "covers");
+    if (this.coverURLs[id]) { URL.revokeObjectURL(this.coverURLs[id]); delete this.coverURLs[id]; }
+  },
+  // A photo or picture of the cover chosen by the user
+  async coverFromImage(id, file){
+    if (!/^image\//.test(file.type)) throw new Error("not an image");
+    const bmp = await createImageBitmap(file), k = Math.min(1, 600 / bmp.width);
+    const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+    cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height); bmp.close?.();
+    await this.saveCover(id, cv);
+  },
+  // Add PDFs: check each really is a PDF, skip ones already in the library, read its details and cover, then store it
+  async add(files){
+    const report = [];
+    for (const [k, file] of [...files].entries()) {
+      const step = t => { this.busy = `${file.name} (${k + 1} of ${files.length}): ${t}`; const el = $("#libbusy"); if (el) el.textContent = this.busy; };
+      try {
+        step("checking…");
+        const buf = await file.arrayBuffer(), head = new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(1024, buf.byteLength)));
+        if (!head.includes("%PDF-")) { report.push(`${file.name}: not a PDF`); continue; }
+        const hash = await fileHash(buf, file);
+        for (const b of this.books) if (!b.hash) { const f = await this.pdf(b.id); if (f) { b.hash = await fileHash(await f.arrayBuffer(), b); await Files.set(b.id, b, "books"); } }
+        const dup = this.books.find(b => b.hash === hash);
+        if (dup) { report.push(`${file.name}: already in your library as “${dup.title}”`); continue; }
+        step("reading…");
+        const lib = await loadPdfjs();
+        let doc;
+        try { doc = await lib.getDocument({data: new Uint8Array(buf.slice(0)), cMapUrl: PDFJS_CMAPS, cMapPacked: true, isEvalSupported: false}).promise; }
+        catch (e) { report.push(`${file.name}: ${e && e.name === "PasswordException" ? "password-protected" : "couldn’t be opened as a PDF"}`); continue; }
+        try {
+          const id = "b" + uid(), details = await guessDetails(doc, file.name);
+          const rec = Object.assign({id, name: file.name, size: file.size, pages: doc.numPages, hash, added: Date.now(), order: this.books.length, archived: false}, details);
+          step("saving…");
+          await Files.set(id, file, "pdfs");
+          try { step("making the cover…"); await this.makeCover(id, null, doc); } catch (e) {}
+          await Files.set(id, rec, "books");
+          this.books.push(rec);
+          report.push(`${file.name}: added as “${rec.title}”`);
+        } finally { doc.destroy(); }
+      } catch (e) {
+        report.push(`${file.name}: ${quotaError(e) ? "not enough storage space on this device" : "couldn’t be saved"}`);
+      }
+    }
+    this.busy = null;
+    navigator.storage?.persist?.().catch(() => {});   // ask the browser to keep the files when space runs low
+    return report;
+  },
+  async update(id, fields){ const b = this.get(id); if (!b) return; Object.assign(b, fields); await Files.set(id, b, "books"); },
+  async move(id, dir){
+    const list = this.shelf(), i = list.findIndex(b => b.id === id), j = i + dir;
+    if (i < 0 || j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    for (const [k, b] of list.entries()) if (b.order !== k) { b.order = k; await Files.set(b.id, b, "books"); }
+    await this.reload();
+  },
+  async remove(id){
+    await Files.del(id, "pdfs"); await Files.del(id, "covers"); await Files.del(id, "books");
+    if (this.coverURLs[id]) { URL.revokeObjectURL(this.coverURLs[id]); delete this.coverURLs[id]; }
+    if (S.meta.settings.readBook === id) { S.meta.settings.readBook = ""; saveMeta(); }
+    for (const [did, d] of Object.entries(S.decks)) if (d.bookId === id) { delete d.bookId; saveDeck(did); }
+    if (Book.loadedId === id) Book.reset();
+    await this.reload();
+  },
+  async download(id){
+    const b = this.get(id), blob = await this.pdf(id); if (!b || !blob) return toast("That textbook’s file is no longer on this device.");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = b.name || (b.title + ".pdf");
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+};
+// Almost all one light colour: an empty page, not a cover
+function blankCanvas(ctx, cv){
+  const d = ctx.getImageData(0, 0, cv.width, cv.height).data; let light = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4 * 37) { n++; if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) light++; }
+  return light / n > 0.97;
+}
+// SHA-256 of the file, to spot the same textbook added twice; name and size where the browser has no crypto (file://)
+async function fileHash(buf, file){
+  try { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map(x => x.toString(16).padStart(2, "0")).join(""); }
+  catch (e) { return `${file.name}:${file.size}`; }
+}
+// Title, grade, semester, publisher and edition from the PDF's own details and the text of its first pages
+async function guessDetails(doc, filename){
+  let text = "", meta = {};
+  try { meta = (await doc.getMetadata()).info || {}; } catch (e) {}
+  for (let n = 1; n <= Math.min(4, doc.numPages); n++) {
+    try { text += (await (await doc.getPage(n)).getTextContent()).items.map(i => i.str).join("") + " "; } catch (e) {}
+  }
+  const all = `${filename} ${meta.Title || ""} ${text}`.replace(/\s+/g, "");
+  const grade = (all.match(/([一二三四五六七八九]年级|[1-9]年级|大班|中班|小班|学前)/) || [])[1] || "";
+  const semester = (all.match(/(上册|下册|全一册)/) || [])[1] || "";
+  const PUBLISHERS = ["人民教育出版社", "北京师范大学出版社", "江苏凤凰教育出版社", "语文出版社", "教育科学出版社", "湖南教育出版社", "上海教育出版社", "华东师范大学出版社", "长春出版社", "西南师范大学出版社", "河北教育出版社", "外语教学与研究出版社"];
+  const publisher = PUBLISHERS.find(p => all.includes(p)) || (all.match(/([\p{Script=Han}]{2,4}出版社)/u) || [])[1] || "";
+  const edition = (all.match(/(\d{4}年[^\d]{0,2}第?\d*版|第[一二三四五六七八九十\d]+版)/) || [])[1] || "";
+  const subject = (all.match(/(语文|数学|英语|识字)/) || [])[1] || "";
+  const metaTitle = hasHan(meta.Title || "") ? String(meta.Title).trim() : "";
+  const title = metaTitle || [subject, grade, semester].filter(Boolean).join(" ") || filename.replace(/\.pdf$/i, "").replace(/[_]+/g, " ");
+  return {title, grade, semester, publisher, edition};
+}
+function fmtBytes(n){ return n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : n >= 1e6 ? Math.round(n / 1e6) + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB"; }
+const CJK_PUNCT = /[，。！？；：、“”‘’（）《》「」…—·]/;
+// The textbook Reading's page view uses for a deck: the deck's own choice, else the default
+const deckBookId = (did = S.meta.current) => { const d = S.decks[did], id = (d && d.bookId) || S.meta.settings.readBook || ""; return id === "none" ? "" : id; };
+const Book = {
+  loadedId:null, doc:null, pages:[], map:{}, els:new Map(), preparing:null, status:"", observer:null,
+  get info(){ return Library.get(deckBookId()); },
+  async init(){
+    await Library.init();
+    if (S.tab === "reading" || S.tab === "books") render();
+  },
+  reset(){ try { this.doc && this.doc.destroy(); } catch (e) {} this.doc = null; this.loadedId = null; this.pages = []; this.map = {}; this.els.clear(); this.preparing = null; },
+  async load(){
+    const id = deckBookId();
+    if (this.doc && this.loadedId === id) return this.doc;
+    this.reset();
+    const blob = id && await Library.pdf(id);
+    if (!blob) throw new Error("That textbook’s file is no longer on this device. Add it again in Textbooks.");
     const lib = await loadPdfjs();
-    return this.doc = await lib.getDocument({data: new Uint8Array(await blob.arrayBuffer()), cMapUrl: PDFJS_CMAPS, cMapPacked: true, isEvalSupported: false}).promise;
+    this.doc = await lib.getDocument({data: new Uint8Array(await blob.arrayBuffer()), cMapUrl: PDFJS_CMAPS, cMapPacked: true, isEvalSupported: false}).promise;
+    this.loadedId = id;
+    return this.doc;
   },
   // One page's characters in reading order, each with its position, plus the pinyin items above them
   async page(n){
@@ -1912,6 +2171,8 @@ function addCards(deck, cards){
 
 /* ---------- events ---------- */
 document.addEventListener("click", e => {
+  const bk = e.target.closest("[data-bk]");
+  if (bk) { bookAction(bk.dataset.bk, bk.dataset.id); return; }
   const t = e.target.closest("button, [data-act], [data-tk]"); if (!t) return;
   const ds = t.dataset;
   if (ds.ssPick != null) return quizPick(+ds.ssPick);
@@ -1968,12 +2229,11 @@ document.addEventListener("click", e => {
     case "qretry": { const missed = Q.items.filter((_,i) => !(Q.res[i] && Q.res[i].ok)); return startQuiz(missed); }
     case "qsetup": Q.phase = "setup"; return render();
     case "rclose": R.sel = null; return render();
+    case "bkcancel": Library.editing = null; return render();
     case "redit": R.edit = curLesson().id; R.sel = null; return render();
     case "ecancel": R.edit = null; return render();
     case "esave": return saveEdit().catch(e => toast(e.message || "Couldn’t save."));
-    case "bunlink":
-      if (D.confirm !== "book") { D.confirm = "book"; return render(); }
-      D.confirm = null; return Book.unlink().then(() => { toast("Textbook unlinked and removed from this device."); render(); });
+
     case "strokes": return Strokes.open(ds.w);
     case "skclose": return Strokes.close();
     case "skplay": return Strokes.play();

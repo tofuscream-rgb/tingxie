@@ -57,12 +57,22 @@ Upload a `.csv`, `.tsv`, `.xlsx`, or `.xls` file with these columns:
 - If there's no header row, columns are read in the order shown above.
 - Saving a CSV from Excel? Choose **CSV UTF-8** so the Chinese characters survive.
 
+### Textbooks (我的课本)
+
+The **Textbooks** tab is your shelf of textbook PDFs. Add them once (several at a time if you like) and they stay on this device.
+
+- Each textbook shows its cover: the PDF's first page, or the next one if the first is blank. Under **Edit details** you can pick another page or a picture of your own, and set the title, grade, semester, publisher and edition. The app fills these in from the PDF where it can.
+- Reorder the shelf with the arrows, **Archive** textbooks you've finished (they move to a hidden list), **Download PDF** to get the original file back, or **Delete** it from the device (tap twice).
+- Adding the same PDF twice is caught, and files that aren't PDFs are refused.
+- The files are kept in the browser's IndexedDB storage on this device only. They are never uploaded, and they aren't part of the progress backup. The tab shows how much space is used and whether the browser has agreed to keep the files; browsers can still delete site data when a device runs low on space, and Safari may clear it after a few weeks without visits.
+- A textbook linked before this tab existed is moved onto the shelf automatically.
+
 ### Page view: read the real textbook pages
 
-In **Reading**, **Link textbook PDF** lets you read each lesson on the real textbook pages instead of as plain text.
+In **Reading**, choose a textbook from your shelf for the current deck to read each lesson on the real textbook pages instead of as plain text. **Read** on a textbook does the same.
 
-- The PDF is kept on this device only (in the browser's IndexedDB storage) and remembered next time. It isn't uploaded, and it isn't part of backups. **Unlink** removes it from the device.
-- Switch between **Text view** and **Page view** at the top of Reading. Page view appears once a textbook is linked. Passages that aren't in the textbook, such as articles from elsewhere, are always shown as text, even in Page view.
+- Each deck remembers its own textbook; choose **None** to read a deck as text only.
+- Switch between **Text view** and **Page view** at the top of Reading. Page view appears once the deck has a textbook. Passages that aren't in the textbook, such as articles from elsewhere, are always shown as text, even in Page view.
 - The app finds each lesson's pages by matching their text, then puts an invisible tap target over every word: tap one to open the usual word panel (pinyin, meaning, audio, stroke order, deck card).
 - **Underline deck words** highlights deck words on the page, and turning **Pinyin** off covers the book's printed pinyin.
 - Pages are drawn as you scroll, sharp on high-resolution screens, and you can pinch to zoom.
