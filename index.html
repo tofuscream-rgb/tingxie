@@ -460,7 +460,7 @@ main.has-sheet{padding-bottom:48vh}
 <main id="app"><p class="hint">Loading your decks…</p></main>
 <div id="strokes" class="stk hidden" role="dialog" aria-label="Stroke order"></div>
 <div id="storyback" class="story-back hidden"></div>
-<div id="story" class="story hidden" role="dialog" aria-label="Câu chuyện chữ"></div>
+<div id="story" class="story hidden" role="dialog" aria-label="Character story"></div>
 <div id="toast" class="toast hidden" role="status"></div>
 
 <script>
@@ -822,7 +822,7 @@ function rateHTML(suggest){
 function backHTML(c, showWord=true, strokeBtn=true){
   const exs = splitExamples(c);
   return `${showWord ? `<div class="tzg-row">${[...c.w].map(ch=>tzg(ch)).join("")}</div>` : ""}
-    <div class="row" style="justify-content:center"><span class="py">${esc(c.p)}</span>${strokeBtn ? `<button type="button" class="btn sm" data-act="strokes" data-w="${esc(c.w)}">笔顺 Stroke order</button><button type="button" class="btn sm" data-act="story" data-w="${esc(c.w)}">Câu chuyện chữ</button>` : ""}</div>
+    <div class="row" style="justify-content:center"><span class="py">${esc(c.p)}</span>${strokeBtn ? `<button type="button" class="btn sm" data-act="strokes" data-w="${esc(c.w)}">笔顺 Stroke order</button><button type="button" class="btn sm" data-act="story" data-w="${esc(c.w)}">Story</button>` : ""}</div>
     <div class="mean">${esc(c.m)}</div>
     ${exs.length ? `<ul class="exs">${exs.map(e=>`<li><button type="button" class="icon-btn" data-say="${esc(e.zh)}" aria-label="Play ${esc(e.zh)}">${ICON_PLAY}</button><span class="zh">${esc(e.zh)}</span><small>${esc(e.en)}</small></li>`).join("")}</ul>` : ""}`;
 }
@@ -948,8 +948,8 @@ function quizCheck(){
 function quizStrokes(){
   const last = Q.i >= Q.items.length - 1;
   Strokes.open(quizTarget(Q.items[Q.i]), Q.how !== "type"
-    ? `<button class="btn danger" data-act="qmiss">I missed it (1)</button><button class="btn primary" data-act="qgot">I got it (2)</button><button class="btn" data-act="story" data-w="${esc(quizTarget(Q.items[Q.i]))}">Câu chuyện chữ</button>`
-    : `<button class="btn primary" data-act="qnext">${last ? "See results (Enter)" : "Next word (Enter)"}</button><button class="btn" data-act="story" data-w="${esc(quizTarget(Q.items[Q.i]))}">Câu chuyện chữ</button>`);
+    ? `<button class="btn danger" data-act="qmiss">I missed it (1)</button><button class="btn primary" data-act="qgot">I got it (2)</button><button class="btn" data-act="story" data-w="${esc(quizTarget(Q.items[Q.i]))}">Story</button>`
+    : `<button class="btn primary" data-act="qnext">${last ? "See results (Enter)" : "Next word (Enter)"}</button><button class="btn" data-act="story" data-w="${esc(quizTarget(Q.items[Q.i]))}">Story</button>`);
 }
 function quizSelf(ok){
   if (!Q.shown || Q.res[Q.i]) return; quizRecord(ok, "");
@@ -996,9 +996,9 @@ function renderQuiz(){
     const it = Q.items[Q.i], target = quizTarget(it), n = [...normalize(target)].length, N = Q.items.length;
     const right = Q.res.filter(r => r && r.ok).length, answered = Q.res.filter(Boolean).length;
     let inner = "";
-    const hookBtn = Q.hooks ? (Q.hooks.length ? `<ul class="st-hints">${Q.hooks.map(x => `<li><b>Chữ ${x.i + 1}:</b> ${esc(x.hook)}</li>`).join("")}</ul>` : `<span class="hint">Chưa có gợi ý cho từ này.</span>`)
-      : `<button class="linkish" data-act="qhooks">Gợi ý cách viết</button>`;
-    const storyBtn = `<button class="btn" data-act="story" data-w="${esc(target)}">Câu chuyện chữ</button>`;
+    const hookBtn = Q.hooks ? (Q.hooks.length ? `<ul class="st-hints">${Q.hooks.map(x => `<li><b>Character ${x.i + 1}:</b> ${esc(x.hook)}</li>`).join("")}</ul>` : `<span class="hint">No writing hint for this word yet.</span>`)
+      : `<button class="linkish" data-act="qhooks">Writing hint</button>`;
+    const storyBtn = `<button class="btn" data-act="story" data-w="${esc(target)}">Story</button>`;
     if (it.ss) {
       const s = it.ss, done = Q.pick != null;
       inner = `<p class="st-eye" style="margin:26px 0 0">Same sound, which character?</p>
@@ -1041,7 +1041,7 @@ function renderQuiz(){
     }
     html = `<div class="row" style="justify-content:space-between"><b>Word ${Q.i+1} of ${N}</b><span class="hint">${answered ? `${right} of ${answered} right` : ""}</span><button class="linkish" data-act="qend">End quiz</button></div>
       <div class="qbar"><span style="width:${(Q.i/N)*100}%"></span></div>
-      <div class="card enter${Q.how === "ink" && Ink.full && !it.ss ? " ink-full" : ""}" style="min-height:320px"><span class="cardtag">${it.ss ? "Cùng âm" : it.phrase ? "Phrase" : "Word"}</span>
+      <div class="card enter${Q.how === "ink" && Ink.full && !it.ss ? " ink-full" : ""}" style="min-height:320px"><span class="cardtag">${it.ss ? "Same sound" : it.phrase ? "Phrase" : "Word"}</span>
         ${it.ss ? "" : `<div class="row" style="margin-top:10px"><button type="button" class="big-play" data-act="qplay" aria-label="Play again">${ICON_PLAY}</button><button class="btn" data-act="qslow">Slower</button></div>`}
         ${inner}
       </div>
@@ -1054,7 +1054,7 @@ function renderQuiz(){
       ${missed.length ? `<p>The ${missed.length} word${missed.length>1?"s":""} you missed ${missed.length>1?"are":"is"} now in your flashcard reviews.</p>` : ""}</div>
       <ul class="qres">${Q.items.map((it,i) => { const r = Q.res[i] || {ok:false, input:""}; const t = quizTarget(it);
         return `<li>${Q.ink[i] && !Ink.blank(Q.ink[i]) ? `<div class="ink-pad ink-thumbs" data-ink-pad="thumb" data-i="${i}" title="What you wrote"></div>` : ""}<div class="tzg-row">${[...normalize(t)].map(ch => tzg(ch, "xs " + (r.ok ? "ok" : "bad"))).join("")}</div>
-          <div class="info">${it.ss ? `<b>Cùng âm</b> ${esc(it.ss.viet)} · ${esc(it.ss.hv)}` : `<b>${esc(it.phrase && it.phrase.py || it.card.p)}</b> ${esc(it.phrase ? it.phrase.en : it.card.m)}`}${!r.ok && r.input ? `<div class="wrote">${it.ss ? "You picked" : "You wrote"} <span class="zh">${esc(r.input)}</span></div>` : ""}</div>
+          <div class="info">${it.ss ? `<b>Same sound</b> ${esc(it.ss.viet)} · ${esc(it.ss.hv)}` : `<b>${esc(it.phrase && it.phrase.py || it.card.p)}</b> ${esc(it.phrase ? it.phrase.en : it.card.m)}`}${!r.ok && r.input ? `<div class="wrote">${it.ss ? "You picked" : "You wrote"} <span class="zh">${esc(r.input)}</span></div>` : ""}</div>
           <button type="button" class="icon-btn" data-say="${esc(t)}" aria-label="Play ${esc(t)}">${ICON_PLAY}</button></li>`; }).join("")}</ul>
       <div class="row">${missed.length ? `<button class="btn primary" data-act="qretry">Retry the ${missed.length} missed</button>` : ""}<button class="btn ${missed.length ? "" : "primary"}" data-act="qnew">New quiz</button><button class="btn" data-act="qsetup">Change settings</button></div></div>`;
   }
@@ -1716,7 +1716,7 @@ const Story = {
     return `<svg class="st-glyph" viewBox="0 0 1024 1024" role="img" aria-label="${esc(c)}"><g transform="scale(1,-1) translate(0,-900)">${paths}</g></svg>`;
   },
   row(list, label){
-    if (!list.length) return `<div class="st-row"><div class="st-eye">${label}</div><div class="hint">Chưa có chữ nào khác trong bộ thẻ của bạn.</div></div>`;
+    if (!list.length) return `<div class="st-row"><div class="st-eye">${label}</div><div class="hint">No other characters in your decks yet.</div></div>`;
     return `<div class="st-row"><div class="st-eye">${label}</div><div class="st-chars">${list.slice(0, 24).map(x => { const f = this.entry(x);
       return `<button type="button" class="st-mini" data-goto="${esc(x)}"><span class="han">${esc(x)}</span><small>${esc(f && f.hanViet ? f.hanViet : "")}</small></button>`; }).join("")}
       ${list.length > 24 ? `<span class="hint">+${list.length - 24}</span>` : ""}</div></div>`;
@@ -1730,26 +1730,26 @@ const Story = {
     const l1 = `<button type="button" class="st-l1" data-l1 aria-expanded="${st.layer >= 2}">
         <span class="st-big han">${esc(c)}</span>
         <span class="st-meta"><span class="st-py">${esc(py)}</span>${e && (hv || e.meaning_vi) ? `<span class="st-hv">${esc([hv, e.meaning_vi].filter(Boolean).join(" · "))}</span>` : ""}
-        ${hasMore ? `<span class="hint">${st.layer >= 2 ? "Thu gọn" : "Chạm để xem cách nhớ"}</span>` : ""}</span></button>`;
+        ${hasMore ? `<span class="hint">${st.layer >= 2 ? "Show less" : "Tap to see how to remember it"}</span>` : ""}</span></button>`;
     let l2 = "", l3 = "";
-    if (!hasMore) l2 = `<div class="st-empty">Chưa có câu chuyện cho chữ này.</div>`;
+    if (!hasMore) l2 = `<div class="st-empty">No story for this character yet.</div>`;
     else if (st.layer >= 2) {
       const parts = e.parts || [];
       l2 = `<div class="st-l2">
         <div class="st-art"><div class="st-glyphbox" data-glyph><span class="st-big han">${esc(c)}</span></div>
-          <div class="st-parts">${parts.map((p, i) => `<button type="button" class="st-part ${st.part === i ? "on" : ""}" data-part="${i}" style="--pc:${this.color(p.char)}"><span class="st-pc han">${esc(p.char)}</span><span class="st-pn">${esc(p.name_vi || "")}</span><span class="st-role">${p.role === "sound" ? "âm" : "nghĩa"}</span></button>`).join("") || `<span class="hint">Chữ này không tách thành bộ phận.</span>`}</div></div>
+          <div class="st-parts">${parts.map((p, i) => `<button type="button" class="st-part ${st.part === i ? "on" : ""}" data-part="${i}" style="--pc:${this.color(p.char)}"><span class="st-pc han">${esc(p.char)}</span><span class="st-pn">${esc(p.name_vi || "")}</span><span class="st-role">${p.role === "sound" ? "sound" : "meaning"}</span></button>`).join("") || `<span class="hint">This character doesn’t split into parts.</span>`}</div></div>
         ${e.hook_vi ? `<h3 class="st-hook">${esc(e.hook_vi)}</h3>` : ""}
-        ${e.story_vi ? `<p class="st-story"><span class="st-tag ${e.storyType === "origin" ? "origin" : "mnemonic"}">${e.storyType === "origin" ? "nguồn gốc" : "mẹo nhớ"}</span>${esc(e.story_vi)}</p>` : `<div class="st-empty">Chưa có câu chuyện cho chữ này.</div>`}
-        ${(e.vietWords || []).length ? `<div class="st-row"><div class="st-eye">Từ tiếng Việt</div><ul class="st-words">${e.vietWords.map(w => `<li><b>${esc(w.viet)}</b> <span class="han">${esc(w.hanzi)}</span></li>`).join("")}</ul></div>` : ""}
+        ${e.story_vi ? `<p class="st-story"><span class="st-tag ${e.storyType === "origin" ? "origin" : "mnemonic"}">${e.storyType === "origin" ? "origin" : "memory trick"}</span>${esc(e.story_vi)}</p>` : `<div class="st-empty">No story for this character yet.</div>`}
+        ${(e.vietWords || []).length ? `<div class="st-row"><div class="st-eye">Vietnamese words</div><ul class="st-words">${e.vietWords.map(w => `<li><b>${esc(w.viet)}</b> <span class="han">${esc(w.hanzi)}</span></li>`).join("")}</ul></div>` : ""}
         ${e.falseFriend_vi ? `<div class="st-false">${this.WARN}<span>${esc(e.falseFriend_vi)}</span></div>` : ""}
-        ${e.needsReview ? `<div class="hint" style="margin-top:10px">Dữ liệu chữ này chưa được kiểm tra kỹ.</div>` : ""}</div>`;
+        ${e.needsReview ? `<div class="hint" style="margin-top:10px">This character’s details haven’t been fully checked yet.</div>` : ""}</div>`;
       const p = st.part != null ? parts[st.part] : null;
-      if (p && st.layer >= 3) l3 = `<div class="st-l3" style="--pc:${this.color(p.char)}">${this.row(this.family(p.char, c), `Họ của <span class="han st-pchar">${esc(p.char)}</span> trong bộ thẻ của bạn`)}${e.hanViet ? this.row(this.sameSound(c), `Cùng âm Hán Việt · ${esc(e.hanViet)}`) : ""}</div>`;
-      else if (e.hanViet && this.sameSound(c).length) l3 = `<div class="st-l3">${this.row(this.sameSound(c), `Cùng âm Hán Việt · ${esc(e.hanViet)}`)}</div>`;
+      if (p && st.layer >= 3) l3 = `<div class="st-l3" style="--pc:${this.color(p.char)}">${this.row(this.family(p.char, c), `Characters with <span class="han st-pchar">${esc(p.char)}</span> in your decks`)}${e.hanViet ? this.row(this.sameSound(c), `Same Hán Việt reading · ${esc(e.hanViet)}`) : ""}</div>`;
+      else if (e.hanViet && this.sameSound(c).length) l3 = `<div class="st-l3">${this.row(this.sameSound(c), `Same Hán Việt reading · ${esc(e.hanViet)}`)}</div>`;
     }
-    sh.innerHTML = `<div class="st-in"><div class="st-top">${st.auto ? `<span class="st-eye st-miss">Xem lại chữ vừa nhầm</span>` : ""}<button type="button" class="linkish" data-stclose style="margin-left:auto">Đóng</button></div>
+    sh.innerHTML = `<div class="st-in"><div class="st-top">${st.auto ? `<span class="st-eye st-miss">Characters you just missed</span>` : ""}<button type="button" class="linkish" data-stclose style="margin-left:auto">Close</button></div>
       ${tabs}${l1}${l2}${l3}
-      ${st.auto ? `<div class="row" style="justify-content:center;margin-top:14px"><button type="button" class="btn primary" data-stclose>Tiếp tục (Enter)</button></div>` : ""}</div>`;
+      ${st.auto ? `<div class="row" style="justify-content:center;margin-top:14px"><button type="button" class="btn primary" data-stclose>Continue (Enter)</button></div>` : ""}</div>`;
     sh.classList.remove("hidden"); $("#storyback").classList.remove("hidden");
     const l3el = sh.querySelector(".st-l3");
     if (st.layer >= 3 && l3el && l3el.scrollIntoView) l3el.scrollIntoView({block:"nearest", behavior:"smooth"});
@@ -1767,7 +1767,7 @@ const Story = {
   async open(chars, opts={}){
     const list = [...new Set(Array.isArray(chars) ? chars : this.hanOf(chars))]; if (!list.length) { if (opts.onClose) opts.onClose(); return; }
     this.st = {chars:list, i:Math.max(0, list.indexOf(opts.start)), layer:opts.layer || (opts.auto ? 2 : 1), part:null, auto:!!opts.auto, onClose:opts.onClose || null};
-    const sh = $("#story"); sh.innerHTML = `<div class="st-in"><p class="hint">Đang tải…</p></div>`; sh.classList.remove("hidden"); $("#storyback").classList.remove("hidden");
+    const sh = $("#story"); sh.innerHTML = `<div class="st-in"><p class="hint">Loading…</p></div>`; sh.classList.remove("hidden"); $("#storyback").classList.remove("hidden");
     try { await this.load(); } catch (e) { /* offline: the card says there's no story yet */ }
     if (this.st && this.st.chars === list) { await this.render(); sh.scrollTop = 0; }
   },
@@ -1885,7 +1885,7 @@ function sheetHTML(){
   return `<div class="sheet" role="dialog" aria-label="Word details"><div class="sheet-in">
     <div class="tzg-row">${[...s.w].map(ch => tzg(ch, "sm")).join("")}</div>
     <div class="sgrow">
-      <div class="row"><span class="py" style="font-size:22px">${esc(s.p)}</span><button class="icon-btn" data-say="${esc(s.w)}" aria-label="Play ${esc(s.w)}">${ICON_PLAY}</button><button type="button" class="btn sm" data-act="strokes" data-w="${esc(s.w)}">笔顺 Stroke order</button><button type="button" class="btn sm" data-act="story" data-w="${esc(s.w)}">Câu chuyện chữ</button><button class="linkish" data-act="rclose" style="margin-left:auto">Close</button></div>
+      <div class="row"><span class="py" style="font-size:22px">${esc(s.p)}</span><button class="icon-btn" data-say="${esc(s.w)}" aria-label="Play ${esc(s.w)}">${ICON_PLAY}</button><button type="button" class="btn sm" data-act="strokes" data-w="${esc(s.w)}">笔顺 Stroke order</button><button type="button" class="btn sm" data-act="story" data-w="${esc(s.w)}">Story</button><button class="linkish" data-act="rclose" style="margin-left:auto">Close</button></div>
       ${s.m ? `<div style="font-size:18px">${esc(s.m)}</div>` : ""}
       ${oddWord([s.w, s.p, ""]) ? `<p class="odd-note">This character doesn’t look right: it has no known pinyin, so it was probably copied wrongly from the PDF. Compare it with your book and correct it. <button class="linkish" data-act="redit">Edit text</button></p>` : ""}
       ${s.m || cards.some(c => c.w === s.w) ? "" : dictHTML(s)}
@@ -3528,7 +3528,7 @@ function renderDecks(){
       <div class="field"><label for="ptitle">Passage title</label><input id="ptitle" value="${esc(D.pending.lessons.find(l => l.title)?.title || D.pending.name)}"></div>`
       : `<p class="hint">${D.pending.cards.slice(0,6).map(c=>esc(c.w)).join("、")}${D.pending.cards.length>6?"…":""}</p>`}
       <div class="field"><label for="dn">Deck name</label><input id="dn" value="${esc(D.pending.name)}"></div>
-      ${(D.pending.noStory || []).length ? `<div class="cover-note">${D.pending.noStory.length} character${D.pending.noStory.length === 1 ? " has" : "s have"} no story card yet (not in <code>data/characters.json</code>): <span class="han">${esc(D.pending.noStory.join(" "))}</span><br>They can still be studied and dictated; their story card will say “chưa có câu chuyện”.</div>` : ""}
+      ${(D.pending.noStory || []).length ? `<div class="cover-note">${D.pending.noStory.length} character${D.pending.noStory.length === 1 ? " has" : "s have"} no story card yet (not in <code>data/characters.json</code>): <span class="han">${esc(D.pending.noStory.join(" "))}</span><br>They can still be studied and dictated; their story card will say “No story for this character yet”.</div>` : ""}
       ${(D.pending.noStory || []).length && !D.pending.storyOk ? `<div class="row" style="margin-top:10px"><button class="btn primary" data-act="dstoryok">Continue without them</button><button class="btn" data-act="dcancel">Cancel</button></div></div>` : `<div class="row"><button class="btn primary" data-act="dcreate">Create deck</button>
       ${tgt ? `<button class="btn" data-act="dmerge" data-target="${tgt.id}">Add to “${esc(tgt.name)}”</button>` : ""}
       <button class="btn" data-act="dcancel">Cancel</button></div></div>`}` : "";

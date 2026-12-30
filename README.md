@@ -38,17 +38,17 @@ Pick a session size of 5, 10, 20, or all of the available words. When a session 
 
 **Decks** lets you find a deck's readings in your textbook PDF, import word lists from CSV, Excel, or lesson packs (with **Undo** right after adding to a deck), switch between decks, mark words mastered, set a daily limit for new words in Spaced review, pick the voice that reads words aloud under **Voice** (with a **Test** button), choose a light, dark, or system theme under **Appearance**, and back up or restore your progress.
 
-**Câu chuyện chữ (story cards)** help you remember how to write a character from its parts. A bottom sheet with three layers:
+**Story cards** (chữ Hán kể chuyện) help you remember how to write a character from its parts. A bottom sheet with three layers:
 
 1. The big character, its pinyin, and the Hán Việt reading with the Vietnamese meaning, e.g. `GIA · nhà`.
-2. Tap it: the character drawn with each part in its own colour, the part names (marked **nghĩa** for the meaning part or **âm** for the sound part), a one-line hook, the story, and Vietnamese words that share the character (hoàng gia 皇家, chuyên gia 专家). The story is labelled **nguồn gốc** when it follows the character's real etymology and **mẹo nhớ** when it's only a memory trick. False friends get a ⚠️ note.
-3. Tap a part: other characters in your decks with that part, and a **cùng âm Hán Việt** row of characters in your decks with the same Hán Việt reading.
+2. Tap it: the character drawn with each part in its own colour, the part names (marked **meaning** or **sound** for the part's role), a one-line hook, the story, and Vietnamese words that share the character (hoàng gia 皇家, chuyên gia 专家). The story is labelled **origin** when it follows the character's real etymology and **memory trick** when it's only a way to remember it. The stories, hooks and meanings themselves are in Vietnamese. False friends get a ⚠️ note.
+3. Tap a part: other characters in your decks with that part, and a **Same Hán Việt reading** row of characters in your decks with the same Hán Việt reading.
 
-Characters with no data say "chưa có câu chuyện". Where it appears:
+Characters with no data say "No story for this character yet". Where it appears:
 
-- **Review:** a **Câu chuyện chữ** button on the back of each flashcard.
+- **Review:** a **Story** button on the back of each flashcard.
 - **Reading:** the same button in the word panel.
-- **Quiz:** a **Câu chuyện chữ** button with each answer, and a **Gợi ý cách viết** hint that shows only each character's hook, never the character. A wrong answer opens the story card for the characters you missed before you move on. In paper mode it opens when you tap **I missed it**, and closing it goes to the next word. Turn this off under **Decks → Story cards**.
+- **Quiz:** a **Story** button with each answer, and a **Writing hint** button that shows only each character's hook, never the character. A wrong answer opens the story card for the characters you missed before you move on. In paper mode it opens when you tap **I missed it**, and closing it goes to the next word. Turn this off under **Decks → Story cards**.
 - **Same sound, which character?** When your decks have three or more characters with the same Hán Việt reading, each new quiz adds one question like "vị giác: which one is vị?" with 未 / 位 / 味 / 胃 as choices.
 - **Importing:** a word list lists any characters that aren't in `data/characters.json`. Choose **Continue without them** to import anyway. **Decks → Story cards** shows how many characters in the current deck have a card.
 
@@ -252,7 +252,7 @@ A textbook restored without its PDF shows **The PDF isn't on this device**; **Ad
 
 The app is `index.html` plus the `data/` folder for story cards.
 
-- **Locally:** Download both and open `index.html` in your browser. Browsers block a page opened straight from a file from reading `data/`, so story cards say "chưa có câu chuyện" that way. Serve the folder instead, for example with `python3 -m http.server`, then open http://localhost:8000.
+- **Locally:** Download both and open `index.html` in your browser. Browsers block a page opened straight from a file from reading `data/`, so story cards say "No story for this character yet" that way. Serve the folder instead, for example with `python3 -m http.server`, then open http://localhost:8000.
 - **On GitHub Pages:** Fork or copy this repository, then go to **Settings → Pages** and deploy from the `main` branch, `/ (root)` folder.
 
 ## Credits
