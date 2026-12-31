@@ -1895,7 +1895,7 @@ function sheetHTML(){
   return `<div class="sheet" role="dialog" aria-label="Word details"><div class="sheet-in">
     <div class="tzg-row">${[...s.w].map(ch => tzg(ch, "sm")).join("")}</div>
     <div class="sgrow">
-      <div class="row"><span class="py" style="font-size:22px">${esc(s.p)}</span><button class="icon-btn" data-say="${esc(s.w)}" aria-label="Play ${esc(s.w)}">${ICON_PLAY}</button><button type="button" class="btn sm" data-act="strokes" data-w="${esc(s.w)}">笔顺 Stroke order</button><button type="button" class="btn sm" data-act="story" data-w="${esc(s.w)}">Story</button><button class="linkish" data-act="rclose" style="margin-left:auto">Close</button></div>
+      <div class="row"><span class="py" style="font-size:22px">${esc(s.p)}</span><button class="icon-btn" data-say="${esc(s.say || s.w)}" aria-label="Play ${esc(s.w)}">${ICON_PLAY}</button><button type="button" class="btn sm" data-act="strokes" data-w="${esc(s.w)}">笔顺 Stroke order</button><button type="button" class="btn sm" data-act="story" data-w="${esc(s.w)}">Story</button><button class="linkish" data-act="rclose" style="margin-left:auto">Close</button></div>
       ${s.m ? `<div style="font-size:18px">${esc(s.m)}</div>` : ""}
       ${oddWord([s.w, s.p, ""]) ? `<p class="odd-note">This character doesn’t look right: it has no known pinyin, so it was probably copied wrongly from the PDF. Compare it with your book and correct it. <button class="linkish" data-act="redit">Edit text</button></p>` : ""}
       ${s.m || cards.some(c => c.w === s.w) ? "" : dictHTML(s)}
@@ -2952,6 +2952,46 @@ function repairLessonPinyin(lessons){
   }
   return changed;
 }
+/* Speech: browser voices pick their own pronunciation and can't be told the pinyin. Where a word's reading differs
+   from what the voice would likely say (pinyin-pro's own reading), speak a character that has only that sound
+   (长 zhǎng -> 掌). If no such character exists, a tapped word is spoken inside its dictionary word (拗 -> 拗不过). */
+let SAME_SOUND = null;
+function sameSoundChar(py){
+  if (!Dict.map) return "";
+  if (!SAME_SOUND) {
+    const count = new Map(), reads = new Map();
+    for (const [w, lines] of Dict.map) { const cs = [...w];
+      if (cs.length === 1) { for (const l of lines) { const p = l.split("\t")[1]; if (p && p[0] === p[0].toLowerCase()) (reads.get(w) || reads.set(w, new Set()).get(w)).add(p.toLowerCase()); } }
+      else for (const c of new Set(cs)) count.set(c, (count.get(c) || 0) + 1); }
+    SAME_SOUND = new Map();
+    for (const [c, set] of reads) if (set.size === 1 && hasHan(c)) { const k = markPinyin([...set][0]), cur = SAME_SOUND.get(k);
+      if (!cur || (count.get(c) || 0) > (count.get(cur) || 0)) SAME_SOUND.set(k, c); }
+  }
+  return SAME_SOUND.get(String(py || "").toLowerCase()) || "";
+}
+// chars and the pinyin to say for each; returns the text to hand to the voice
+function speechText(chars, want){
+  const pp = window.pinyinPro; if (!pp || !Dict.map) return chars.join("");
+  const text = chars.join(""), base = pp.pinyin(text, {type:"array", toneType:"symbol"});
+  if (base.length !== chars.length) return text;
+  return chars.map((c, i) => want[i] && hasHan(c) && plainPy(want[i]) !== plainPy(base[i]) ? (sameSoundChar(want[i]) || c) : c).join("");
+}
+const paraSpeech = para => speechText(para.flatMap(t => [...t[0]]), para.flatMap(t => t.length >= 2 && t[1] ? t[1].split(" ") : [...t[0]].map(() => "")));
+// A tapped word: substitute if possible, else say it inside the dictionary word it belongs to here
+function wordSpeech(para, ti){
+  const t = para[ti]; if (!t || t.length < 2 || !t[1]) return t ? t[0] : "";
+  const said = speechText([...t[0]], t[1].split(" "));
+  const pp = window.pinyinPro; if (!pp || !Dict.map) return said;
+  const base = pp.pinyin(t[0], {type:"array", toneType:"symbol"}), want = t[1].split(" ");
+  const fixed = [...t[0]].every((c, i) => !want[i] || plainPy(want[i]) === plainPy(base[i] || "") || [...said][i] !== c);
+  if (fixed) return said;
+  const chars = para.flatMap(x => [...x[0]]); let at = 0; for (let k = 0; k < ti; k++) at += [...para[k][0]].length;
+  const n0 = [...t[0]].length;
+  for (let n = 4; n > n0; n--) for (let a = Math.max(0, at + n0 - n); a <= at && a + n <= chars.length; a++) {
+    const w = chars.slice(a, a + n).join(""); if (Dict.map.has(w) && [...w].every(hasHan)) return w;
+  }
+  return said;
+}
 async function repairAllPinyin(){
   let cached = null; try { cached = await Files.get("cedict-1.3.20251213"); } catch (e) {}
   if (!cached) return;   // never download the dictionary just for this
@@ -3701,7 +3741,7 @@ document.addEventListener("click", e => {
   if (ds.rate && t.tagName === "BUTTON") return rate(+ds.rate);
   if (ds.say) return TTS.speak(ds.say);
   if (ds.q) { const [k, v] = ds.q.split(":"); Q[k] = (k === "n" && v !== "all") ? +v : v; if (k === "how") { S.meta.settings.quizHow = v; saveMeta(); } return render(); }
-  if (ds.tk) { const [pi, ri, ti] = ds.tk.split(":").map(Number); const t = curLesson().passages[pi].paras[ri][ti]; R.sel = {key:ds.tk, w:t[0], p:t[1], m:t[2]}; render(); return TTS.speak(t[0]); }
+  if (ds.tk) { const [pi, ri, ti] = ds.tk.split(":").map(Number); const t = curLesson().passages[pi].paras[ri][ti]; const say = wordSpeech(curLesson().passages[pi].paras[ri], ti); R.sel = {key:ds.tk, w:t[0], p:t[1], m:t[2], say}; render(); return TTS.speak(say); }
   if (ds.card) { const c = curDeck().cards.find(x => x.id === ds.card); if (c) { R.sel = {key:"c"+c.id, w:c.w, p:c.p, m:""}; render(); TTS.speak(c.w); } return; }
   if (ds.rview) { S.meta.settings.readView = ds.rview; saveMeta(); return render(); }
   if (ds.rl || ds.rstep) {
@@ -3709,7 +3749,7 @@ document.addEventListener("click", e => {
     if (ds.rstep) { const ls = (curDeck() && curDeck().lessons) || [], i = ls.findIndex(l => l.id === R.lesson) + +ds.rstep; if (i < 0 || i >= ls.length) return; id = ls[i].id; }
     R.edit = null; R.lesson = id; R.sel = null; D.confirm = null; render(); return window.scrollTo(0, 0);
   }
-  if (ds.rp) { const [pi, ri] = ds.rp.split(":").map(Number); return TTS.speak(paraText(curLesson().passages[pi].paras[ri])); }
+  if (ds.rp) { const [pi, ri] = ds.rp.split(":").map(Number); return TTS.speak(paraSpeech(curLesson().passages[pi].paras[ri])); }
   if (ds.themeSet) { S.meta.settings.theme = ds.themeSet; saveMeta(); applyTheme(); return render(); }
   if (ds.ret) { S.meta.settings.retention = +ds.ret; saveMeta(); return render(); }
   if (ds.use) { S.meta.current = ds.use; saveMeta(); renderDeckSel(); resetSession(); R.lesson = null; R.sel = null; Q.phase = "setup"; return render(); }
@@ -3764,7 +3804,7 @@ document.addEventListener("click", e => {
     case "skclose": return Strokes.close();
     case "skplay": return Strokes.play();
     case "skquiz": return Strokes.quiz();
-    case "rall": { const L = curLesson(); return L && TTS.speakAll(L.passages.flatMap(p => [p.title, ...(p.author ? [(p.era||"") + p.author] : []), ...p.paras.map(paraText)])); }
+    case "rall": { const L = curLesson(); return L && TTS.speakAll(L.passages.flatMap(p => [p.title, ...(p.author ? [(p.era||"") + p.author] : []), ...p.paras.map(paraSpeech)])); }
     case "dcancel": D.pending = null; return render();
     case "fcancel": F = null; return render();
     case "fmore": F.more = true; return render();
