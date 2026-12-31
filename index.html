@@ -340,6 +340,64 @@ h3{margin:22px 0 10px;font-size:18px}
 .nb-u>summary .nb-bar{flex:1;max-width:200px}
 .nb-uacts{gap:6px;margin:4px 0 8px}
 .nb-ls{list-style:none;margin:0;padding:0}
+.nb-flat{margin:12px 0;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:0 12px}
+.nb-flat>li:first-child{border-top:0}
+.ex-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ex-list button{width:100%;display:flex;gap:10px;text-align:left;align-items:flex-start;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;padding:10px;font:inherit;min-height:48px;cursor:pointer}
+.ex-mark{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--muted)}
+.ex-mark.ok{background:var(--jade);border-color:var(--jade);color:var(--surface)}
+.ex-mark.part{border-color:var(--miss);color:var(--miss)}
+.ex-top{margin-bottom:10px;gap:8px;align-items:center}
+.ex h2 .han{font-size:24px}
+.ex-text{font-size:22px;line-height:2.1;margin:6px 0}
+.ex-instr{font-size:21px}
+.ex .tk{cursor:pointer}
+.ex rt{font-family:Figtree,system-ui,sans-serif;font-size:.5em;color:var(--muted)}
+.ex-hint{background:var(--miss-bg);color:var(--ink);border-radius:10px;padding:10px 12px}
+.ex-part{display:flex;gap:10px;border-top:1px solid var(--line);padding:14px 0}
+.ex-num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--jade-soft);color:var(--jade);display:grid;place-items:center;font-weight:700;font-size:15px}
+.ex-body{flex:1;min-width:0}
+.ex-body>p{margin:6px 0}
+.ex-pic{display:block;position:relative;background:#fff no-repeat;border-radius:8px;width:100%;overflow:hidden}
+.ex-pic.lead{max-width:300px;margin-bottom:8px}
+.ex-pic.wide{max-width:760px;margin:8px 0}
+.ex-opts{display:flex;flex-wrap:wrap;gap:10px}
+.ex-opts button,.ex-match button{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px 16px;font:inherit;font-size:24px;min-height:54px;min-width:60px;cursor:pointer}
+.ex-opts button[aria-pressed="true"],.ex-match button[aria-pressed="true"]{border-color:var(--jade);background:var(--jade-soft)}
+.ex-opts button.ok,.ex-match button.ok{border-color:var(--ok);background:var(--ok-bg)}
+.ex-opts button.bad,.ex-match button.bad{border-color:var(--bad);background:var(--bad-bg)}
+.ex-opts button:disabled,.ex-match button:disabled{opacity:1;cursor:default}
+.ex-opts.bank button{font-size:21px;min-height:46px;padding:4px 14px}
+.ex-opts button.used{opacity:.45}
+.ex-opts.long{flex-direction:column}
+.ex-opts.long button{text-align:left;font-size:20px;line-height:1.8}
+.ex-opts.pics button{padding:6px;width:calc(33% - 8px);max-width:190px}
+.ex-dot{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.ex-match{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;max-width:700px}
+.ex-match>div{display:flex;flex-direction:column;gap:10px}
+.ex-match button{position:relative;display:flex;align-items:center;gap:10px;text-align:left;font-size:21px;padding:8px 12px;flex:0 1 auto}
+.ex-match .ex-pic{max-width:150px}
+.ex-n{flex:none;min-width:24px;height:24px;padding:0 4px;border-radius:12px;border:1.5px dashed var(--muted);display:grid;place-items:center;font:700 13px Figtree,system-ui,sans-serif;color:var(--muted)}
+.ex-n.on{border:0;background:var(--jade);color:var(--surface)}
+.ex-blank{display:inline-block;min-width:74px;min-height:42px;padding:0 10px;margin:0 4px;border:0;border-bottom:2px solid var(--muted);background:var(--surface-2);color:var(--ink);font-size:22px;border-radius:8px 8px 0 0;text-align:center;vertical-align:baseline;line-height:42px}
+input.ex-blank{width:110px}
+.ex-blank.act{border-color:var(--jade);background:var(--jade-soft)}
+.ex-blank.ok{border-color:var(--ok);background:var(--ok-bg)}
+.ex-blank.bad{border-color:var(--bad);background:var(--bad-bg)}
+.ex-line{min-height:48px;border-bottom:2px solid var(--line)}
+.ex-open{width:100%;font-size:20px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.ex-spot{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;padding:0;border-radius:50%;border:2px dashed #333;background:rgba(255,255,255,.3);color:#fff;font:700 15px Figtree,system-ui,sans-serif;cursor:pointer}
+.ex-spot.on{border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4);opacity:.88}
+.ex-spot.bad{box-shadow:0 0 0 4px var(--bad)}
+.ex-ink{position:absolute;inset:0;width:100%;height:100%}
+.ex-tools{gap:8px;margin:8px 0}
+.ex-tools [aria-pressed="true"]{border-color:var(--jade);background:var(--jade-soft)}
+.ex-res{font-weight:600}.ex-res.ok{color:var(--ok)}.ex-res.bad{color:var(--bad)}
+.ex-ans{font-size:18px}.ex-ans .han{font-size:20px}
+.ex-why{background:var(--surface-2);border-radius:10px;padding:10px 12px}
+.ex-acts{gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.ex-orig{margin-top:12px}.ex-orig summary{cursor:pointer;font-weight:600;min-height:32px}
+@media (max-width:560px){.ex-match{gap:10px 12px}.ex-match button{font-size:18px;padding:6px 8px;gap:6px}.ex-part{flex-direction:column;gap:6px}.ex-pic.lead{max-width:230px}}
 .nb-l{border-top:1px solid var(--line)}
 .nb-lhead{display:flex;align-items:center;gap:10px;min-height:52px}
 .nb-lhead input[type=checkbox]{width:22px;height:22px;flex:none}
@@ -580,8 +638,10 @@ async function boot(){
 }
 
 /* ---------- speech ---------- */
+// iPad and iPhone also list joke-like "Eloquence" voices, first in the alphabet: use a natural one unless asked
+const ODD_VOICE = /^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
 const TTS = {
-  voice: null, ready: false,
+  voice: null, ready: false, bad: new Set(), job: 0, live: [], trouble: false, stopped: 0,
   // Chinese voices on this device, mainland Mandarin first
   list(){
     const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
@@ -589,7 +649,7 @@ const TTS = {
     return vs.filter(v => /^(zh|cmn|yue)/i.test(v.lang)).sort((a, b) => rank(a) - rank(b));
   },
   pick(){
-    const vs = this.list(), want = S.meta && S.meta.settings.voice;
+    const all = this.list(), good = all.filter(v => !this.bad.has(v.voiceURI)), vs = (good.length ? good : all).sort((a, b) => ODD_VOICE.test(a.name) - ODD_VOICE.test(b.name)), want = S.meta && S.meta.settings.voice;
     const mainland = v => /^zh[-_]CN|^cmn/i.test(v.lang);
     this.voice = (want && vs.find(v => v.voiceURI === want))
       || vs.find(v => mainland(v) && /google/i.test(v.name))   // Chrome's online voice usually sounds best
@@ -599,6 +659,8 @@ const TTS = {
   init(){
     if (!("speechSynthesis" in window)) return;
     this.pick();
+    // Safari leaves speech stuck after the app has been in the background: start clean on coming back
+    document.addEventListener("visibilitychange", () => this.stop());
     speechSynthesis.addEventListener?.("voiceschanged", () => { this.pick(); renderNotice(); const sel = $("#voiceSel"); if (sel) sel.innerHTML = voiceOptionsHTML(); });
   },
   utter(text, rateMul=1){
@@ -607,14 +669,39 @@ const TTS = {
     u.rate = Math.max(0.4, Math.min(1.3, S.meta.settings.rate * rateMul));
     return u;
   },
+  stop(){ this.job++; clearTimeout(this.timer); if ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending || speechSynthesis.paused)) { speechSynthesis.cancel(); this.stopped = Date.now(); } },
   speakAll(texts, rateMul=1){
     if (!("speechSynthesis" in window)) return;
+    texts = texts.filter(Boolean); if (!texts.length) return;
     if (!this.voice) this.pick();
-    const us = texts.filter(Boolean).map(t => this.utter(t, rateMul)); if (!us.length) return;
-    const go = () => us.forEach(u => speechSynthesis.speak(u));
-    if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 60); }
-    else go();   // speak immediately so the first tap still counts as a user gesture on iOS
+    const busy = speechSynthesis.speaking || speechSynthesis.pending;
+    this.stop();
+    const id = this.job, go = () => this.run(id, texts, rateMul, 0);
+    // speak straight away so the tap still counts for iPad and iPhone; after a stop the browser needs a moment first
+    if (busy || Date.now() - this.stopped < 50) setTimeout(go, 60); else go();
   },
+  // Safari can stay silent without saying why: the voice isn't really downloaded, or speech got stuck while the
+  // app was in the background. If nothing starts, try another voice, then the system's own, then say what to check.
+  run(id, texts, rateMul, tries){
+    if (id !== this.job) return;
+    const us = this.live = texts.map(t => this.utter(t, rateMul));   // kept, or Safari may drop them before they're spoken
+    if (tries > 1) us.forEach(u => { u.voice = null; });
+    const voice = tries > 1 ? null : this.voice; let on = false, failed = false;
+    const fail = () => {
+      if (on || failed || id !== this.job) return; failed = true; clearTimeout(this.timer);
+      speechSynthesis.cancel();
+      if (tries >= 2) { this.setTrouble(true); return; }
+      if (voice) { this.bad.add(voice.voiceURI); this.pick(); }
+      setTimeout(() => this.run(id, texts, rateMul, this.voice && voice && this.voice.voiceURI !== voice.voiceURI && !tries ? 1 : 2), 80);
+    };
+    us[0].onstart = () => { on = true; clearTimeout(this.timer); this.setTrouble(false); };
+    us[0].onerror = e => { if (!/interrupted|cancel/.test(e.error || "")) fail(); };
+    us[0].onend = () => { if (!on) { on = true; clearTimeout(this.timer); } };
+    if (speechSynthesis.paused) speechSynthesis.resume();
+    us.forEach(u => speechSynthesis.speak(u));
+    clearTimeout(this.timer); this.timer = setTimeout(fail, voice && voice.localService === false ? 4000 : 2000);
+  },
+  setTrouble(on){ if (this.trouble !== on) { this.trouble = on; renderNotice(); } },
   speak(text, rateMul=1){ if (text) this.speakAll([text], rateMul); }
 };
 /* ---------- your own recordings ----------
@@ -624,17 +711,19 @@ const TTS = {
 const Rec = {
   keys: new Set(), live: null, url: new Map(),
   key: (w, p) => "rec:" + w + "|" + String(p || "").trim(),
-  async load(){ try { this.keys = new Set((await Files.keys("files")).filter(k => typeof k === "string" && k.startsWith("rec:"))); } catch (e) {} },
+  async load(){ try { this.keys = new Set((await Files.keys("files")).filter(k => typeof k === "string" && k.startsWith("rec:")));
+    // ready beforehand, so they play at once on a tap (iPad and iPhone refuse sound that starts later)
+    for (const k of this.keys) if (!this.url.has(k)) { const b = await Files.get(k); if (b) this.url.set(k, URL.createObjectURL(b)); } } catch (e) {} },
   has(w, p){ return this.keys.has(this.key(w, p)); },
   async play(w, p){
     const k = this.key(w, p); if (!this.keys.has(k)) return false;
     try {
       let u = this.url.get(k);
       if (!u) { const b = await Files.get(k); if (!b) { this.keys.delete(k); return false; } u = URL.createObjectURL(b); this.url.set(k, u); }
-      if ("speechSynthesis" in window) speechSynthesis.cancel();
-      if (this.audio) this.audio.pause();
-      this.audio = new Audio(u); await this.audio.play(); return true;
-    } catch (e) { return false; }
+      TTS.stop();
+      // one player, reused: once a tap has started it, iPad and iPhone let it play again
+      const au = this.audio ||= new Audio(); au.pause(); au.src = u; await au.play(); return true;
+    } catch (e) { return !!(e && e.name === "AbortError"); }
   },
   async save(w, p, blob){
     if (!blob || !blob.size) return;
@@ -668,7 +757,7 @@ const Rec = {
   }
 };
 // Say a word: your recording for this word and reading if there is one, else the voice
-function sayWord(w, p, text, rateMul){ if (Rec.has(w, p)) { Rec.play(w, p); return; } TTS.speak(text || w, rateMul); }
+function sayWord(w, p, text, rateMul){ if (Rec.has(w, p)) { Rec.play(w, p).then(ok => { if (!ok) TTS.speak(text || w, rateMul); }); return; } TTS.speak(text || w, rateMul); }
 function voiceOptionsHTML(){
   const want = S.meta.settings.voice, vs = TTS.list();
   const auto = `<option value="" ${want ? "" : "selected"}>Automatic${!want && TTS.voice ? ` (${esc(TTS.voice.name)})` : ""}</option>`;
@@ -863,6 +952,11 @@ function render(){
 }
 function noticeHTML(){
   if (!("speechSynthesis" in window)) return `<div class="notice">This browser can’t speak. Try Chrome, Edge or Safari for audio and dictation.</div>`;
+  if (TTS.trouble) return `<div class="notice"><b>No sound came out.</b> On an iPad or iPhone, check these in order:
+    <ol><li>Silent mode is off (swipe down from the top right corner: the bell should not be crossed out) and the volume is up.</li>
+    <li>The Chinese voice is downloaded: iPad Settings → Accessibility → Read &amp; Speak (or Spoken Content) → Voices → Chinese → download one, such as Tingting.</li>
+    <li>Close this tab, open the site again and test it here.</li></ol>
+    <button type="button" class="btn sm" data-act="vtest">Test the sound</button></div>`;
   if (TTS.ready && !TTS.voice) return `<div class="notice">No Chinese voice found on this device, so audio may sound wrong. Add Chinese (Mandarin) speech in your system’s language or accessibility settings, then reload.</div>`;
   return "";
 }
@@ -1360,15 +1454,15 @@ const Backup = {
       if (kind === "library") {
         const covers = {};
         for (const b of books) { const c = await Files.get(b.id, "covers"); if (c) covers[b.id] = await blobToDataURL(c); }
-        saveBlob(new Blob([JSON.stringify(Object.assign(this.base(kind), {books, covers}))], {type: "application/json"}), `tingxie-lessons-${todayKey()}.json`);
+        saveBlob(new Blob([JSON.stringify(Object.assign(this.base(kind), {books, covers, exs: await this.exercises(books)}))], {type: "application/json"}), `tingxie-lessons-${todayKey()}.json`);
         return;
       }
       this.busy = "Collecting the textbooks…"; this.show();
       await Rec.load();
-      const recs = [], recFiles = [];
+      const exs = await this.exercises(books), recs = [], recFiles = [];
       for (const k of Rec.keys) { const b = await Files.get(k); if (!b) continue; const i = recs.length, [w, p] = k.slice(4).split("|");
         recs.push({w, p, type: b.type || "audio/mp4", file: `recs/${i}.audio`}); recFiles.push({name: `recs/${i}.audio`, data: b}); }
-      const entries = [{name: "backup.json", data: new Blob([JSON.stringify(Object.assign(this.base("full"), {books, recs}))], {type: "application/json"})}, ...recFiles];
+      const entries = [{name: "backup.json", data: new Blob([JSON.stringify(Object.assign(this.base("full"), {books, recs, exs}))], {type: "application/json"})}, ...recFiles];
       for (const b of books) {
         const c = await Files.get(b.id, "covers"); if (c) entries.push({name: `covers/${b.id}.jpg`, data: c});
         const f = await Files.get(b.id, "pdfs"); if (f) entries.push({name: `pdfs/${b.id}.pdf`, data: f});
@@ -1378,6 +1472,25 @@ const Backup = {
       toast(`Complete backup: ${books.length} textbook${books.length === 1 ? "" : "s"}, ${fmtBytes(zip.size)}. Keep it somewhere safe, like iCloud Drive.`);
     } catch (e) { console.warn(e); toast(e && e.message === "too big" ? "The library is too big for one backup file (over 4 GB)." : "Couldn’t make the backup. Try closing other tabs and try again."); }
     finally { this.busy = null; this.show(); }
+  },
+  // Exercise packs and what was written on the pages
+  async exercises(books){
+    const out = {}; for (const b of books) { const pack = await Files.get("ex-" + b.id), ink = await Files.get("exink-" + b.id); if (pack || ink) out[b.id] = {pack: pack || null, ink: ink || null}; }
+    return out;
+  },
+  async putExercises(d, idMap, replace){
+    for (const [old, x] of Object.entries(d.exs && typeof d.exs === "object" ? d.exs : {})) {
+      const id = idMap[old]; if (!id || !x) continue;
+      try { if (x.pack && (replace || !(await Files.get("ex-" + id)))) await Files.set("ex-" + id, Ex.clean(x.pack)); } catch (e) {}
+      if (x.ink && typeof x.ink === "object") {
+        const cur = replace ? {} : (await Files.get("exink-" + id)) || {};
+        for (const [n, L] of Object.entries(x.ink)) if (/^\d{1,4}$/.test(n) && Array.isArray(L) && !(cur[n] || []).length)
+          cur[n] = L.filter(s => s && Array.isArray(s.pts) && s.pts.every(q => Array.isArray(q) && q.length === 3 && q.every(Number.isFinite))).map(s => ({w: 0.0045, pts: s.pts}));
+        await Files.set("exink-" + id, cur);
+      }
+      Ex.packs.delete(id); Ex.ink.delete(id);
+    }
+    Ex.view = null; Ex.st = {};
   },
   // Read a backup file without changing anything
   async open(file){
@@ -1465,6 +1578,7 @@ const Backup = {
     deck.lessons ||= [];
     for (const L of bd.lessons || []) if (L && L.id && !deck.lessons.some(x => x.id === L.id)) deck.lessons.push(L);
     for (const [k, v] of Object.entries(bp.read || {})) if (!(prog.read ||= {})[k] || prog.read[k] < v) prog.read[k] = v;
+    for (const [k, v] of Object.entries(bp.ex || {})) if (v && (!(prog.ex ||= {})[k] || (prog.ex[k].last || 0) < (v.last || 0))) prog.ex[k] = v;
     saveDeck(tid); saveProg(tid);
     return added;
   },
@@ -1477,6 +1591,7 @@ const Backup = {
       if (d.books) {
         if (replace) { const keep = new Set(d.books.map(b => b.hash).filter(Boolean)); for (const b of Library.books.slice()) if (!keep.has(b.hash)) await Library.remove(b.id); }
         for (const rec of d.books) await this.book(rec, p, idMap, replace, report);
+        await this.putExercises(d, idMap, replace);
       }
       const remap = k => { if (k && k.bookId && idMap[k.bookId]) k.bookId = idMap[k.bookId]; if (k && k.fromBook && idMap[k.fromBook]) k.fromBook = idMap[k.fromBook]; return k; };
       if (replace) {
@@ -1660,7 +1775,7 @@ const Split = {book: null, lesson: null, key: "", width: 0,
     if (key === this.key) return; this.key = key;
     const P = n => s.offset !== null && s.offset !== undefined && n - s.offset >= 1 ? n - s.offset : null, a = P(L.from), z = P(L.to || L.from);
     el.innerHTML = `<div class="sp-head"><button class="btn sm" data-sp="prev" ${at ? "" : "disabled"} aria-label="Previous lesson">‹</button>
-      <div class="sp-title"><span class="hint">${esc(u.title)}</span><b class="han">${esc(L.num ? L.num + " " : "")}${esc(L.title || "Untitled")}</b><span class="hint">${a ? (a === z ? `p. ${a}` : `p. ${a}–${z}`) : `PDF p. ${L.from}`}</span></div>
+      <div class="sp-title"><span class="hint">${noUnits(s) ? "" : esc(u.title)}</span><b class="han">${esc(L.num ? L.num + " " : "")}${esc(L.title || "Untitled")}</b><span class="hint">${a ? (a === z ? `p. ${a}` : `p. ${a}–${z}`) : `PDF p. ${L.from}`}</span></div>
       <button class="btn sm" data-sp="next" ${at < all.length - 1 ? "" : "disabled"} aria-label="Next lesson">›</button>
       <button class="btn sm" data-sp="off" aria-label="Close split view">✕</button></div>
       <div class="sp-pages">${Array.from({length: (L.to || L.from) - L.from + 1}, (_, k) => `<div class="sp-page" data-pg="${L.from + k}"><span class="hint">Page ${(a ? a + k : L.from + k)}…</span></div>`).join("")}</div>`;
@@ -1978,6 +2093,15 @@ function lessonLabel(l){
   if (/^第.{1,3}课$/.test(t)) return t;
   return l.num ? (t && !plain ? `${l.num} ${t}` : `Lesson ${l.num}`) : (t || "Reading");
 }
+// A textbook lesson's official characters and words, as its own lists give them
+function ownWords(l, deck){
+  const b = l.bookLesson && deck.fromBook && Library.get(deck.fromBook), L = b && b.structure && b.structure.units.flatMap(u => u.lessons).find(x => x.id === l.bookLesson);
+  if (!L || !L.cards) return null;
+  const of = k => (L.cards[k] || []).map(id => deck.cards.find(c => c.id === id)).filter(Boolean);
+  const out = [["会认 New characters:", of("recog")], ["会写 To write:", of("write")], ["词语 Words:", of("words")]].filter(x => x[1].length);
+  if (b.structure.ocr && out[0] && !of("write").length) out[0][0] = "生字 New characters:";
+  return out.length ? out : null;
+}
 function renderReading(){
   renderReadingBody();
   const on = document.querySelector('.lstrip [aria-pressed="true"]'), strip = on && on.parentElement;
@@ -1994,6 +2118,7 @@ function renderReadingBody(){
   const L = curLesson(), set = S.meta.settings;
   const vocab = lessonCards(L), vw = vocab.map(c => c.w);
   const isV = w => vw.some(v => w.includes(v));
+  const own = ownWords(L, deck);
   const pass = L.passages.map((p, pi) => `<section class="passage ${p.poem ? "poem" : "prose"}">
     <h2 class="ptitle han">${rubyHTML(p.title, p.py)}</h2>
     ${p.author ? `<p class="pauthor han">${p.era ? `[${rubyHTML(p.era, p.eraPy)}] ` : ""}${rubyHTML(p.author, p.authorPy)}</p>` : ""}
@@ -2024,12 +2149,17 @@ function renderReadingBody(){
       <button class="btn danger" data-act="rdel">${D.confirm === "l" + L.id ? "Tap again to remove" : "Remove passage"}</button>
     </div>
     <p class="hint" style="margin:0 0 6px"><span class="han" style="font-size:18px;color:var(--ink)">${esc(L.title)}</span>${L.pages ? `, textbook pages ${esc(L.pages)}` : ""}. Tap any word for its meaning.${oddChars(L).length ? ` <span class="pill" style="color:var(--bad);border-color:var(--bad)" title="Characters with no known pinyin, outlined in red">${oddChars(L).length} character${oddChars(L).length === 1 ? "" : "s"} to check</span>` : ""}${L.scanned ? ` <span class="pill" title="Found by scanning a textbook PDF">auto-scanned</span>` : ""}</p>
-    ${vocab.length ? `<div class="chips"><span class="hint">Deck words in this lesson:</span>${vocab.map(c => `<button type="button" class="chip han" data-card="${c.id}">${esc(c.w)}</button>`).join("")}</div>` : ""}
+    ${own ? own.map(([t, cs]) => `<div class="chips"><span class="hint">${t}</span>${cs.map(c => `<button type="button" class="chip han" data-card="${c.id}">${esc(c.w)}</button>`).join("")}</div>`).join("") : vocab.length ? `<div class="chips"><span class="hint">Deck words in this lesson:</span>${vocab.map(c => `<button type="button" class="chip han" data-card="${c.id}">${esc(c.w)}</button>`).join("")}</div>` : ""}
     ${R.edit === L.id ? editHTML(L) : pages || `${pageView ? pageViewNote(L) : ""}<div class="read ${set.readPy === false ? "nopy" : ""} ${set.readHl === false ? "" : "hl"}">${pass}</div>`}
     ${sheetHTML()}`;
   if (pages && R.edit !== L.id) Book.mount(L, isV);
   const rb = $("#rbook");
   if (rb) rb.onchange = () => {
+    if (deck.fromBook && rb.value && rb.value !== deck.fromBook) {   // this deck was made from its own textbook: go to the other one's lessons instead
+      const b = Library.get(rb.value), own = b && Notebook.deckFor(b);
+      if (!own) { toast(`“${b ? b.title : "That textbook"}” has no lessons yet. Analyse it in Textbooks first.`); return render(); }
+      S.meta.current = own; saveMeta(); renderDeckSel(); resetSession(); R.lesson = null; R.sel = null; return render();
+    }
     curDeck().bookId = rb.value || "none";   // "none": no textbook for this deck, even when there's a default
     saveDeck(S.meta.current); Book.reset();
     if (rb.value) { S.meta.settings.readView = "page"; saveMeta(); }
@@ -2297,7 +2427,8 @@ function analyseBook(pages){
   // Contents pages run on while most lines end in a page number
   for (let i = 1; i < pages.length; i++) if (!pages[i].toc && pages[i - 1].toc && pages[i].body.filter(l => /\d{1,3}\s*$/.test(l.text)).length >= Math.max(4, pages[i].body.length * 0.5)) pages[i].toc = true;
   // Tables run on over the following table-like pages
-  for (let i = 1; i < pages.length; i++) if (!pages[i].tableKind && pages[i - 1].tableKind && pages[i].tableLike) { pages[i].tableKind = pages[i - 1].tableKind; pages[i].tableMore = true; }
+  const otherTable = pg => pg.body.slice(0, 2).some(l => /表$/.test(squash(l.text)));
+  for (let i = 1; i < pages.length; i++) if (!pages[i].tableKind && pages[i - 1].tableKind && pages[i].tableLike && !otherTable(pages[i])) { pages[i].tableKind = pages[i - 1].tableKind; pages[i].tableMore = true; }
   const firstTable = pages.find(pg => pg.tableKind), lastLessonPage = (firstTable ? firstTable.n : pages.length + 1) - 1;
 
   // 1. Lessons from the contents page
@@ -2305,7 +2436,7 @@ function analyseBook(pages){
   const tocPages = pages.filter(pg => pg.toc);
   if (tocPages.length) {
     let unit = null, section = null;
-    for (const pg of tocPages) for (const l of pg.body) {
+    for (const pg of tocPages) for (const l of pg.lines.filter(l => pg.body.includes(l) || unitHeader(l.text))) {
       let t = l.text.replace(/[.．…⋯·•_\-—]{2,}|[…⋯]+/g, " ").replace(/\s+/g, " ").trim();
       if (/^目\s*录$/.test(t)) continue;
       const u = unitHeader(t);
@@ -2318,6 +2449,13 @@ function analyseBook(pages){
       }
     }
     entries.sort((a, b) => a.page - b.page);
+    // Appendix tables aren't lessons, and unnumbered titles listed under a numbered lesson (the poems of 古诗二首) are part of it
+    entries = entries.filter(e => e.num || !/(表|后记|附录)$/.test(squash(e.title)));
+    if (entries.filter(e => e.num).length >= 3) entries = entries.filter((e, i) => {
+      if (e.num || lessonKind(e.title, "") !== "课文") return true;
+      let k = i - 1; while (k >= 0 && !entries[k].num) k--;
+      const h = entries[k]; return !(h && h.unit === e.unit && /[二三四五六七八九两]首|[二三四五六七八九两]则|古诗|诗[二三四]首/.test(h.title) && i - k <= 4);
+    });
     if (entries.length < 2) entries = [];
   }
   const pageText = pg => squash(pg.body.map(l => l.text).join(""));
@@ -2395,6 +2533,7 @@ function analyseBook(pages){
       const kept = pg.body.filter(line => {
         const t = squash(line.text);
         if (pg.n === l.from && titleKey && t === titleKey) return false;   // the title line
+        if (/^识字加油站/.test(t)) return true;
         for (const [re, kind] of LIST_LABELS) if (re.test(t) && !/[，。！？]/.test(t)) {
           const rest = line.text.replace(/^\s*\S+?[:：]\s*/, "").trim() || t.replace(re, "");
           const items = kind === "words" ? rest.split(/[\s、，,]+/).filter(hasHan) : hanOf(rest);
@@ -2417,6 +2556,7 @@ function analyseBook(pages){
     let section = T.section || null, cur = T.cur || null;
     for (const line of pg.body) {
       let t = line.text.trim(); const sq = squash(t);
+      if (/^[（(]?共\d+个/.test(sq)) continue;
       if (TABLE_KINDS.some(([re]) => re.test(sq)) && hanOf(sq).length <= 6) continue;   // the heading
       if (SECTION_WORDS.includes(sq)) { section = sq; continue; }
       const sw = SECTION_WORDS.find(w => sq.startsWith(w) && /^\s*\d/.test(t.slice(t.indexOf(w[w.length - 1]) + 1)));
@@ -2444,6 +2584,8 @@ function analyseBook(pages){
     scored.sort((a, b) => (b.fit + (b.i > after ? 0.3 : 0)) - (a.fit + (a.i > after ? 0.3 : 0)) || a.i - b.i);
     const pick = scored[0], L = pick.l;
     last[r.kind] = pick.i;
+    if (!(L.fromTable ||= {})[r.kind]) L[r.kind] = [];
+    L.fromTable[r.kind] = true;
     L[r.kind] = uniq(L[r.kind].concat(r.items));
     const tb = tables.find(t => t.kind === r.kind && r.page >= t.from && r.page <= t.to);
     L.src[r.kind] = `${({recog:"识字表", write:"写字表", words:"词语表"})[r.kind]}, ${printed(r.page) ? `page ${printed(r.page)}` : `PDF page ${r.page}`}`;
@@ -2455,7 +2597,7 @@ function analyseBook(pages){
     if (!l.recog.length && !l.write.length && !l.words.length && !/^(口语交际|快乐读书吧|和大人一起读|其他)$/.test(l.kind)) l.flags.push("No character list was found for it.");
     const set = new Set(hanOf(l.title + l.text)), notIn = uniq(l.recog.concat(l.write)).filter(c => !set.has(c));
     if (notIn.length && l.text && !l.sectioned) l.flags.push(`Listed characters missing from its text: ${notIn.join(" ")}. The PDF’s text may have left them out.`);
-    delete l.listGuess; delete l.sectioned;
+    delete l.listGuess; delete l.sectioned; delete l.fromTable;
   }
   // Units: as the contents or the page headers name them, else one per section
   const units = [];
@@ -2471,7 +2613,8 @@ function analyseBook(pages){
   // Where the recognised reading text sits, for the tap boxes in Reading's Page view
   let ocrAt; if (ocr) { ocrAt = {}; const sects = pages.some(pg => pg.sect);
     for (const pg of pages) if (sects ? pg.sect === "text" : !pg.toc && !pg.tableKind) { const cs = pg.lines.flatMap(l => (l.cs || []).map(([c, x]) => [c, x, Math.round(l.y * 10) / 10, Math.round(l.h * 10) / 10])); if (cs.length) ocrAt[pg.n] = cs; } }
-  return {offset, ocr: ocrAt, toc: tocPages.map(p => p.n), tables: tables.map(({kind, from, to}) => ({kind, from, to})), units, unassigned: unassigned.map(r => ({kind:r.kind, label:r.label, section:r.section, items:r.items, page:r.page})), notes};
+  let ocrL; if (ocr) { ocrL = {}; for (const pg of pages) if (!ocrAt[pg.n] && (pg.sect === "recog" || pg.sect === "words")) ocrL[pg.n] = pg.lines.flatMap(l => (l.cs || []).map(([c, x]) => [c, x, Math.round(l.y * 10) / 10, Math.round(l.h * 10) / 10])); }
+  return {offset, ocr: ocrAt, ocrL, toc: tocPages.map(p => p.n), tables: tables.map(({kind, from, to}) => ({kind, from, to})), units, unassigned: unassigned.map(r => ({kind:r.kind, label:r.label, section:r.section, items:r.items, page:r.page})), notes};
 }
 
 const KIND_NAMES = ["课文", "识字", "汉语拼音", "阅读", "语文园地", "口语交际", "快乐读书吧", "识字加油站", "我爱阅读", "和大人一起读", "其他"];
@@ -2563,7 +2706,7 @@ const Analyzer = {
       await Files.del("scan-" + id);
     } catch (e) { return toast(quotaError(e) ? "Not enough storage space on this device." : "Couldn’t save the analysis."); }
     const n = structure.units.reduce((t, u) => t + u.lessons.length, 0);
-    toast(`Saved ${n} lesson${n === 1 ? "" : "s"} in ${structure.units.length} unit${structure.units.length === 1 ? "" : "s"}. Making flashcards…`);
+    toast(`Saved ${n} lesson${n === 1 ? "" : "s"}${noUnits(structure) ? "" : ` in ${structure.units.length} unit${structure.units.length === 1 ? "" : "s"}`}. Making flashcards…`);
     this.view = null; this.edit = null; Library.nb = id; render();
     await Notebook.build(id);
   },
@@ -2619,7 +2762,7 @@ function analysisHTML(){
     </li>`;
   return `<div class="row">${back}<h2 class="han" style="margin:0">${esc(b.title)}</h2></div>
     <p class="hint">Check what was found, fix anything that's wrong, then save. Nothing is used until you save, and your edits are kept on this device until then.</p>
-    <div class="panel an-sum"><p><b>${nL} lesson${nL === 1 ? "" : "s"}</b> in ${s.units.length} unit${s.units.length === 1 ? "" : "s"}${flagged ? `, <span class="an-flagc">${flagged} to check</span>` : ""}.
+    <div class="panel an-sum"><p><b>${nL} lesson${nL === 1 ? "" : "s"}</b>${noUnits(s) ? "" : ` in ${s.units.length} unit${s.units.length === 1 ? "" : "s"}`}${flagged ? `, <span class="an-flagc">${flagged} to check</span>` : ""}.
       ${s.toc && s.toc.length ? `Contents on PDF page${s.toc.length > 1 ? "s" : ""} ${s.toc.join(", ")}.` : ""} ${tbl.join(", ")}${tbl.length ? "." : ""}
       ${s.offset !== null && s.offset !== undefined ? `PDF page numbers are ${Math.abs(s.offset)} ${s.offset < 0 ? "less" : "more"} than the printed ones.` : ""}</p>
       ${(s.notes || []).map(n => `<p class="hint">${esc(n)}</p>`).join("")}
@@ -2695,6 +2838,26 @@ function firstDefs(entries, n = 3){
 const Notebook = {
   busy:null,
   deckFor(b){ const id = b.deckId; return id && S.decks[id] ? id : null; },
+  // Undo two problems in decks made by earlier versions: a textbook deck pointing at a different textbook, and
+  // readings of a sectioned textbook (学生字 / 读词语 / 读句子) that held only its sentences
+  repair(){
+    for (const [did, d] of Object.entries(S.decks)) {
+      if (!d || !d.fromBook) continue; const b = Library.get(d.fromBook); if (!b) continue; let any = false;
+      if (d.bookId && d.bookId !== "none" && d.bookId !== d.fromBook) { d.bookId = d.fromBook; any = true; }
+      if (b.structure && b.structure.ocr) for (const u of b.structure.units) for (const L of u.lessons) {
+        const l = (d.lessons || []).find(x => x.bookLesson === L.id); if (!l || l.lists) continue;
+        l.passages = this.listPassages(L, d).concat(l.passages); l.lists = true; any = true;
+      }
+      if (any) { saveDeck(did); if (S.meta.current === did) { Book.reset(); if (R.sel && S.tab === "reading") R.sel = null; } }
+    }
+  },
+  // The lesson's 生字 and 词语 pages as readable passages, with the pinyin from its flashcards
+  listPassages(L, deck){
+    const of = k => ((L.cards && L.cards[k]) || []).map(id => deck.cards.find(c => c.id === id)).filter(Boolean);
+    const pas = (title, py, cards) => ({title, py, paras: [cards.flatMap((c, i) => (i ? [["　"]] : []).concat([[c.w, c.p, c.m || ""]]))]});
+    const a = of("recog"), w = of("words");
+    return (a.length ? [pas("生字", "shēng zì", a)] : []).concat(w.length ? [pas("词语", "cí yǔ", w)] : []);
+  },
   // Create or update the textbook's deck from its saved structure
   async build(bookId){
     const b = Library.get(bookId); if (!b || !b.structure) return;
@@ -2783,9 +2946,9 @@ const Notebook = {
     const title = L.title || (L.num ? `Lesson ${L.num}` : "Reading"), s = Library.get(deck.bookId)?.structure;
     const P = n => s && s.offset !== null && s.offset !== undefined && n - s.offset >= 1 ? n - s.offset : null;
     const a = P(L.from), z = P(L.to);
-    return {id:"b" + L.id, bookLesson: L.id, num: L.num || undefined, title, pages: a ? (a === z ? `${a}` : `${a}–${z}`) : undefined, pdf: L.from ? [L.from, L.to || L.from] : undefined, scanned:true,
-      passages:[{title, py: pinyinOf(title, pp).map((x, i) => isHan([...title][i]) ? x : "").join(" "),
-        paras: L.text.split(/\n+/).map(t => t.trim()).filter(Boolean).map(t => tokenizePara(t, pp, meanings))}]};
+    return {id:"b" + L.id, bookLesson: L.id, num: L.num || undefined, title, pages: a ? (a === z ? `${a}` : `${a}–${z}`) : undefined, pdf: L.from ? [L.from, L.to || L.from] : undefined, scanned:true, lists: !!(s && s.ocr) || undefined,
+      passages:(s && s.ocr ? this.listPassages(L, deck) : []).concat([{title, py: pinyinOf(title, pp).map((x, i) => isHan([...title][i]) ? x : "").join(" "),
+        paras: L.text.split(/\n+/).map(t => t.trim()).filter(Boolean).map(t => tokenizePara(t, pp, meanings))}])};
   }
 };
 // Two- and three-character dictionary words containing a character, built once
@@ -2827,6 +2990,8 @@ function scopeStats(p, deck, ids){
 const bar = (a, n) => `<span class="nb-bar" title="${a} of ${n}"><span style="width:${n ? a / n * 100 : 0}%"></span></span>`;
 const ago = t => { if (!t) return "never"; const d = Math.floor((Date.now() - t) / DAY); return d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
 const NB = {open:new Set(), sel:new Set(), filter:"all", print:null};
+// The analyser puts lessons of a textbook without units in one group called "Lessons"; it isn't shown as a unit
+const noUnits = s => s.units.length === 1 && s.units[0].title === "Lessons";
 function notebookHTML(b){
   const did = Notebook.deckFor(b), deck = did && S.decks[did], p = did && S.prog[did], s = b.structure;
   const head = `<div class="row"><button class="btn" data-nb="close">← Shelf</button><h2 class="han" style="margin:0">${esc(b.title)}</h2>${b.structure && Notebook.deckFor(b) ? Split.button() : ""}</div>`
@@ -2835,6 +3000,7 @@ function notebookHTML(b){
   if (Notebook.busy === b.id) return head + `<div class="panel"><p>Making the flashcards and readings…</p></div>`;
   if (!deck) return head + `<div class="panel"><p>The lessons are saved. Make their flashcards and readings to start studying.</p><button class="btn primary" data-nb="build">Make flashcards and readings</button></div>`;
   p.read ||= {};
+  if (!Ex.packs.has(b.id)) Ex.load(b.id).then(() => { if (Library.nb === b.id) render(); });
   const all = s.units.flatMap(u => u.lessons), allIds = uniq(all.flatMap(L => lessonIds(L)));
   const tot = scopeStats(p, deck, allIds), readN = all.filter(L => p.read["b" + L.id]).length, withText = all.filter(L => L.text).length;
   const last = all.find(L => L.id === b.lastLesson);
@@ -2847,7 +3013,7 @@ function notebookHTML(b){
         <input type="checkbox" data-nbsel="${esc(L.id)}" ${NB.sel.has(L.id) ? "checked" : ""} aria-label="Select ${esc(L.title)}">
         <button class="nb-ltitle" data-nb="toggle" data-l="${esc(L.id)}" aria-expanded="${open}">
           <span class="hint">${esc(L.kind || "")}${L.num ? ` ${L.num}` : ""}</span> <b class="han">${esc(L.title || "Untitled")}</b>
-          <span class="hint nb-meta">${pr}${read ? " · read ✓" : ""} · ${st.familiar}/${st.n} known${st.dict !== null ? ` · dictation ${st.dict}%` : ""}</span>
+          <span class="hint nb-meta">${pr}${read ? " · read ✓" : ""} · ${st.familiar}/${st.n} known${st.dict !== null ? ` · dictation ${st.dict}%` : ""}${(x => x.n && !x.free ? ` · exercises ${x.done}/${x.n}` : "")(Ex.summary(b, L))}</span>
         </button>${bar(st.familiar, st.n)}</div>
       ${open ? lessonBodyHTML(L, deck, p, st, b) : ""}</li>`;
   };
@@ -2866,7 +3032,9 @@ function notebookHTML(b){
         <button class="btn" data-nb="build">Update flashcards</button>
         <button class="btn" data-nb="csv" data-scope="book">Export CSV</button>
         <button class="btn" data-nb="print" data-scope="book">Print</button>
+        <label class="btn">${Ex.packs.get(b.id) ? "Replace exercise pack" : "Add exercise pack"}<input type="file" id="expack" accept=".json,application/json" hidden></label>
       </div>
+      ${Ex.packs.get(b.id) ? `<p class="hint">Exercises: ${Ex.packs.get(b.id).exercises.filter(e => (p.ex || {})[e.id]?.done).length} of ${Ex.packs.get(b.id).exercises.length} finished.</p>` : ""}
       ${checkN ? `<p class="hint">⚠ ${checkN} card${checkN === 1 ? " has" : "s have"} a meaning, example or translation that couldn't be found. They're marked in the lists below; edit them in Decks.</p>` : ""}
       ${b.notebook && !b.notebook.dict ? `<p class="an-flag">The dictionary couldn't load when the flashcards were made, so meanings are missing. Tap “Update flashcards” when you're online.</p>` : ""}
     </div>
@@ -2879,7 +3047,7 @@ function notebookHTML(b){
       <button class="btn sm" data-nb="print" data-scope="sel" ${NB.sel.size ? "" : "disabled"}>Print</button>
       ${NB.sel.size ? `<button class="linkish" data-nb="selnone">Clear</button>` : `<span class="hint">Tick lessons, or use a unit's buttons.</span>`}
     </div></div>
-    ${s.units.map(u => { const ids = uniq(u.lessons.flatMap(L => lessonIds(L))), st = scopeStats(p, deck, ids); return `<details class="nb-u" ${u.closed ? "" : "open"} data-u="${esc(u.id)}">
+    ${noUnits(s) ? `<ol class="nb-ls nb-flat">${all.map(L => lessonRow(L, s.units[0])).join("")}</ol>` : s.units.map(u => { const ids = uniq(u.lessons.flatMap(L => lessonIds(L))), st = scopeStats(p, deck, ids); return `<details class="nb-u" ${u.closed ? "" : "open"} data-u="${esc(u.id)}">
       <summary><b class="han">${esc(u.title)}</b><span class="hint">${u.lessons.length} lessons · ${st.familiar}/${st.n} known</span>${bar(st.familiar, st.n)}</summary>
       <div class="row nb-uacts"><button class="btn sm" data-nb="cards" data-scope="unit:${esc(u.id)}">Unit flashcards</button><button class="btn sm" data-nb="dict" data-scope="unit:${esc(u.id)}">Unit dictation</button><button class="btn sm" data-nb="print" data-scope="unit:${esc(u.id)}">Print unit</button><button class="btn sm" data-nb="selunit" data-u="${esc(u.id)}">Select all</button></div>
       <ol class="nb-ls">${u.lessons.map(L => lessonRow(L, u)).join("")}</ol></details>`; }).join("")}`;
@@ -2901,6 +3069,7 @@ function lessonBodyHTML(L, deck, p, st, b){
     <section><h3>生字卡片 <span class="hint">Flashcards</span></h3><div class="row" style="gap:8px">
       <button class="btn" data-nb="cards" data-scope="lesson:${esc(L.id)}" ${st.n ? "" : "disabled"}>Study ${st.n} cards</button>
       <span class="hint">${st.seen}/${st.n} studied, ${st.familiar} known</span><button class="btn" data-nb="print" data-scope="lesson:${esc(L.id)}">Print lesson</button></div></section>
+    ${L.from ? `<section><h3>课后练习 <span class="hint">Textbook exercises</span></h3>${Ex.sectionHTML(b, L)}</section>` : ""}
     <section><h3>听写练习 <span class="hint">Dictation</span></h3><div class="row" style="gap:8px">
       ${hasWrite ? `<button class="btn" data-nb="dict" data-scope="lesson:${esc(L.id)}" data-cat="write">会写 characters (${hasWrite})</button>` : ""}
       <button class="btn" data-nb="dict" data-scope="lesson:${esc(L.id)}" data-cat="all" ${st.n ? "" : "disabled"}>All lesson characters (${st.n})</button>
@@ -2975,6 +3144,376 @@ function exportCardsCSV(cards, name){
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
+/* ---------- textbook exercises ----------
+   An exercise pack (.json) describes a textbook's own exercises: what to do, the choices, reference answers and
+   explanations. It holds no pictures, only where each one sits on the page; they're drawn from the PDF on this device.
+   Without a pack, a lesson's exercise pages can still be opened, written on and marked by the learner.
+   Results are kept in the deck's progress (prog.ex), apart from flashcard and dictation schedules. */
+const EX_WORDS = /([连圈贴填选画涂找写读说想拼猜做排])一\1|请你|观察图片|朗读课文|背诵|照样子|组词|造句|填空|选一选|读一读|写一写|我会[写读说认]|课后练习/;
+const Ex = {
+  packs: new Map(), ink: new Map(), auto: new Map(), asp: {}, view: null, st: {}, tool: "pen", writing: false, sel: null, cat: 0, cur: null,
+  // Copy only the known fields of an imported pack, so nothing unexpected gets in
+  clean(d){
+    const bad = m => { throw new Error(m || "bad"); };
+    if (!d || d.app !== "tingxie-exercises" || !Array.isArray(d.exercises) || !d.exercises.length || d.exercises.length > 2000) bad("That file isn’t an exercise pack.");
+    const s = (v, n = 600) => typeof v === "string" ? v.slice(0, n) : "";
+    const num = v => typeof v === "number" && isFinite(v) ? Math.min(100, Math.max(0, v)) : bad();
+    const box = v => { if (!Array.isArray(v) || v.length !== 4) bad(); const b = v.map(num); if (b[2] - b[0] < 1 || b[3] - b[1] < 1) bad(); return b; };
+    const list = (v, f, max = 60) => { if (!Array.isArray(v) || !v.length || v.length > max) bad(); return v.map(f); };
+    const opt = v => typeof v === "string" ? s(v, 300) : v && v.pic ? {pic: box(v.pic)} : bad();
+    const idx = n => v => Number.isInteger(v) && v >= 0 && v < n ? v : bad();
+    const part = p => {
+      if (!p || typeof p !== "object") bad();
+      const o = {type: p.type};
+      for (const k of ["q", "why", "note"]) if (p[k]) o[k] = s(p[k], 1500);
+      if (p.pic) o.pic = box(p.pic);
+      if (p.type === "choose") { o.opts = list(p.opts, opt); o.a = list(p.a, idx(o.opts.length)); }
+      else if (p.type === "match") { o.left = list(p.left, opt); o.right = list(p.right, opt); o.a = list(p.a, idx(o.right.length)); if (o.a.length !== o.left.length) bad(); }
+      else if (p.type === "fill") { o.text = s(p.text, 1500); o.a = list(p.a, x => list(x, y => s(y, 100))); if (o.text.split("{}").length - 1 !== o.a.length) bad(); if (p.bank) o.bank = list(p.bank, x => s(x, 100)); }
+      else if (p.type === "order") { o.items = list(p.items, x => s(x, 200)); o.a = list(p.a, idx(o.items.length)); if (new Set(o.a).size !== o.items.length) bad(); }
+      else if (p.type === "spots") {
+        if (!o.pic) bad(); o.cats = list(p.cats, x => s(x, 40), 8); o.one = !!p.one;
+        o.spots = list(p.spots, v => Array.isArray(v) ? [num(v[0]), num(v[1]), v[2] === null || v[2] === undefined ? null : idx(o.cats.length)(v[2])] : bad());
+        if (p.names) o.names = list(p.names, x => s(x, 100));
+        if (p.colors) o.colors = list(p.colors, x => /^#[0-9a-f]{6}$/i.test(x) ? x : bad(), 8);
+      }
+      else if (p.type === "draw") { if (!o.pic) bad(); o.answer = s(p.answer, 600); }
+      else if (p.type === "open") { o.sample = s(p.sample, 1500); o.criteria = s(p.criteria, 1500); }
+      else bad(`This pack has a question type this version doesn’t know (${s(String(p.type), 20)}).`);
+      return o;
+    };
+    const ids = new Set();
+    const exercises = d.exercises.map(e => {
+      if (!e || !SAFE_ID.test(e.id) || ids.has(e.id) || !Number.isInteger(e.page) || e.page < 1 || e.page > 5000) bad();
+      ids.add(e.id);
+      return {id: e.id, page: e.page, name: s(e.name, 40), instr: s(e.instr), en: s(e.en), hint: s(e.hint), note: s(e.note), parts: list(e.parts, part)};
+    }).sort((a, b) => a.page - b.page);
+    const bk = d.book || {}, out = {app: d.app, version: 1, book: {title: s(bk.title, 200), pages: Number.isInteger(bk.pages) ? bk.pages : 0, hash: s(bk.hash, 80)}, answers: d.answers === "official" ? "official" : "reference", exercises};
+    if (d.py && typeof d.py === "object") { out.py = {}; for (const [k, v] of Object.entries(d.py).slice(0, 500)) if (typeof v === "string") out.py[s(k, 60)] = s(v, 200); }
+    return out;
+  },
+  // Pinyin is worked out once and kept with the pack, so exercises work offline
+  async addPinyin(pack){
+    const pp = await loadPinyin(), tok = {};
+    const add = t => { if (typeof t === "string" && hasHan(t)) for (const seg of t.split("{}")) if (hasHan(seg) && !tok[seg]) tok[seg] = this.fixPy(tokenizePara(seg, pp), pack.py || {}); };
+    for (const e of pack.exercises) { add(e.name); add(e.instr); for (const p of e.parts) { add(p.q); add(p.text); for (const k of ["opts", "left", "right", "bank", "items", "cats"]) (p[k] || []).forEach(add); } }
+    pack.tok = tok; return pack;
+  },
+  // The pack's own readings for words the pinyin library gets wrong here
+  fixPy(toks, fixes){
+    return toks.map(t => { if (t.length < 2) return t; const k = Object.keys(fixes).find(f => f === t[0]); return k ? [t[0], fixes[k], t[2] || ""] : t; });
+  },
+  async load(id){
+    if (this.packs.has(id)) return this.packs.get(id);
+    let p = null; try { p = (await Files.get("ex-" + id)) || null; } catch (e) {}
+    this.packs.set(id, p);
+    if (!this.ink.has(id)) { let k = null; try { k = await Files.get("exink-" + id); } catch (e) {} this.ink.set(id, k || {}); }
+    if (p && !p.tok) this.addPinyin(p).then(() => Files.set("ex-" + id, p)).then(() => render()).catch(() => {});
+    return p;
+  },
+  async importFile(file, b){
+    try {
+      if (file.size > 20 * 1024 * 1024) throw new Error("That file is too big to be an exercise pack.");
+      let d; try { d = JSON.parse(await file.text()); } catch (e) { throw new Error("That file isn’t an exercise pack."); }
+      const pack = this.clean(d);
+      if (pack.book.pages && b.pages && pack.book.pages !== b.pages) throw new Error(`That pack is for “${pack.book.title || "another textbook"}” (${pack.book.pages} pages), not this one (${b.pages} pages).`);
+      const other = pack.book.hash && b.hash && pack.book.hash !== b.hash;
+      try { await this.addPinyin(pack); } catch (e) {}
+      await Files.set("ex-" + b.id, pack); this.packs.set(b.id, pack);
+      toast(`Added ${pack.exercises.length} exercises with answers.${other ? " Your PDF isn’t exactly the file the pack was made from, so check that the pictures line up." : ""}`);
+    } catch (e) { toast(quotaError(e) ? "Not enough storage space on this device." : e.message && e.message !== "bad" ? e.message : "That exercise pack is damaged or incomplete."); }
+    render();
+  },
+  prog(b){ const did = Notebook.deckFor(b), p = did && S.prog[did]; return p ? (p.ex ||= {}) : {}; },
+  save(b){ const did = Notebook.deckFor(b); if (did) saveProg(did); },
+  // A lesson's exercises: from the pack, else its exercise pages
+  list(b, L){
+    const pack = this.packs.get(b.id);
+    const mine = pack ? pack.exercises.filter(e => e.page >= L.from && e.page <= (L.to || L.from)) : [];
+    if (mine.length) return mine;
+    const pages = this.auto.get(b.id + L.id);
+    return (pages || []).map(n => ({id: "page" + n, page: n, name: "", free: true, parts: []}));
+  },
+  async findPages(b, L){
+    const key = b.id + L.id; if (this.auto.has(key) || !L.from) return;
+    this.auto.set(key, null);
+    await null;   // let the screen that asked for this finish drawing first
+    const all = Array.from({length: (L.to || L.from) - L.from + 1}, (_, k) => L.from + k);
+    let hit = [];
+    const seen = b.structure.ocr;
+    if (seen) { const last = Math.max(0, ...all.filter(n => seen[n])); hit = last ? all.filter(n => n > last) : all; }
+    else try {
+      const doc = await PageImg.docFor(b.id);
+      for (const n of all) { const t = (await (await doc.getPage(n)).getTextContent()).items.map(i => i.str).join("").replace(/\s+/g, ""); if (EX_WORDS.test(t)) hit.push(n); }
+    } catch (e) { this.auto.delete(key); return; }
+    this.auto.set(key, hit.length ? hit : all);
+    if (S.tab === "books") render();
+  },
+  summary(b, L){ const l = this.list(b, L), P = this.prog(b); return {n: l.length, done: l.filter(e => (P[e.id] || {}).done).length, free: !!(l[0] && l[0].free)}; },
+  sectionHTML(b, L){
+    if (!this.packs.has(b.id)) { this.load(b.id).then(() => render()); return `<p class="hint">Loading…</p>`; }
+    const l = this.list(b, L), P = this.prog(b);
+    if (!l.length) { this.findPages(b, L); return `<p class="hint">Looking for this lesson’s exercise pages…</p>`; }
+    const off = b.structure.offset, pg = n => off !== null && off !== undefined && n - off >= 1 ? `p. ${n - off}` : `PDF p. ${n}`;
+    return `<ul class="ex-list">${l.map(e => { const r = P[e.id];
+      return `<li><button data-ex="open" data-l="${esc(L.id)}" data-e="${esc(e.id)}"><span class="ex-mark ${r && r.done ? "ok" : r ? "part" : ""}">${r && r.done ? "✓" : r ? "…" : ""}</span>
+        <span><b class="han">${esc(e.name || "Exercise page")}</b> <span class="hint">${pg(e.page)}</span><br><span class="${e.free ? "hint" : "han"}">${e.free ? "Write on the page and check it yourself" : esc(e.instr)}</span>${r && r.first !== undefined && !e.free ? `<br><span class="hint">First try ${Math.round(r.first * 100)}%${r.done && r.tries > 1 ? ` · finished after ${r.tries} tries` : ""}${r.shown ? " · answer shown" : ""}</span>` : ""}</span></button></li>`; }).join("")}</ul>
+      ${l[0].free ? `<p class="hint">These are the book’s own pages. Add an exercise pack to answer on screen and check your answers.</p>` : ""}`;
+  },
+  current(){
+    const v = this.view; if (!v) return null;
+    const b = Library.get(v.book), L = b && b.structure && b.structure.units.flatMap(u => u.lessons).find(x => x.id === v.lesson); if (!L) return null;
+    const l = this.list(b, L), i = Math.max(0, l.findIndex(e => e.id === v.ex)), e = l[i]; if (!e) return null;
+    return {b, L, l, i, e};
+  },
+  blank(p){ return p.type === "choose" ? [] : p.type === "match" ? p.left.map(() => null) : p.type === "fill" ? p.a.map(() => "") : p.type === "spots" ? p.spots.map(() => null) : p.type === "open" ? [""] : []; },
+  // The answers being worked on; kept with the progress so an unfinished exercise can be picked up again
+  state(b, e){
+    if (!this.st[e.id]) {
+      const r = this.prog(b)[e.id], fits = r && Array.isArray(r.ans) && r.ans.length === e.parts.length;
+      this.st[e.id] = {a: e.parts.map((p, k) => fits && Array.isArray(r.ans[k]) ? r.ans[k].slice() : this.blank(p)), checked: null, shown: false, hint: false, act: null};
+    }
+    return this.st[e.id];
+  },
+  norm(t){ return String(t || "").replace(/[\s，。！？、；：“”"'‘’,.!?;:]/g, ""); },
+  // One true/false for each thing to answer; null for parts the learner judges
+  mark(p, a){
+    if (p.type === "choose") return p.a.length === 1 ? [a[0] === p.a[0]] : [a.length === p.a.length && p.a.every(x => a.includes(x))];
+    if (p.type === "match") return p.a.map((x, i) => a[i] === x);
+    if (p.type === "fill") return p.a.map((x, i) => x.some(y => this.norm(y) === this.norm(a[i])));
+    if (p.type === "spots") return p.spots.map((s, i) => (a[i] ?? null) === s[2]);
+    if (p.type === "order") return [p.a.every((x, i) => a[i] === x)];
+    return null;
+  },
+  empty(p, a){ return p.type === "spots" ? a.every(x => x === null) : p.type === "match" || p.type === "fill" ? a.some(x => x === null || x === "") : p.type === "order" ? a.length < p.items.length : p.type === "choose" ? !a.length : false; },
+  record(c, score, st){
+    const P = this.prog(c.b), r = P[c.e.id] ||= {tries: 0};
+    r.tries++; r.last = Date.now(); if (r.first === undefined) r.first = Math.round(score * 100) / 100;
+    if (st.hint) r.hint = true;
+    if (score === 1) r.done = Date.now();
+    r.ans = st.a.map(x => x.slice()); this.save(c.b);
+  },
+  check(){
+    const c = this.current(), st = this.state(c.b, c.e);
+    const auto = c.e.parts.map((p, k) => this.mark(p, st.a[k])), left = c.e.parts.findIndex((p, k) => auto[k] && this.empty(p, st.a[k]));
+    if (left >= 0) { toast(c.e.parts.length > 1 ? `Question ${left + 1} isn’t finished yet.` : "Finish your answer first."); const el = $(`[data-part="${left}"]`); if (el) el.scrollIntoView({block: "center", behavior: "smooth"}); return; }
+    st.checked = auto; st.act = null;
+    const flat = auto.filter(Boolean).flat(), ok = flat.filter(Boolean).length;
+    if (!st.shown) this.record(c, ok / flat.length, st);
+    render(); toast(ok === flat.length ? "All correct! 太棒了！" : `${ok} of ${flat.length} right. Look at the ones marked in red.`);
+  },
+  retry(){
+    const c = this.current(), st = this.state(c.b, c.e);
+    c.e.parts.forEach((p, k) => {   // keep what was right, clear the rest
+      const m = st.checked && st.checked[k];
+      if (st.shown || !m) st.a[k] = this.blank(p);
+      else if (p.type === "choose" || p.type === "order") { if (!m[0]) st.a[k] = []; }
+      else st.a[k] = st.a[k].map((x, i) => m[i] ? x : p.type === "fill" ? "" : null);
+    });
+    st.checked = null; st.shown = false; st.act = null; render();
+  },
+  show(){
+    const c = this.current(), st = this.state(c.b, c.e), P = this.prog(c.b), r = P[c.e.id] ||= {tries: 0};
+    if (!r.done) r.shown = true; r.last = Date.now(); this.save(c.b);
+    st.shown = true; st.act = null; render();
+  },
+  self(ok){
+    const c = this.current(), st = this.state(c.b, c.e), P = this.prog(c.b), r = P[c.e.id] ||= {tries: 0};
+    r.tries++; r.last = Date.now(); if (r.first === undefined) r.first = ok ? 1 : 0;
+    if (ok) r.done = Date.now(); else { delete r.done; }
+    st.self = ok; this.save(c.b); render(); toast(ok ? "Marked as done." : "Marked to try again.");
+  },
+  /* drawing */
+  txt(t, tap = true){
+    const pack = this.view && this.packs.get(this.view.book), toks = pack && pack.tok && pack.tok[t];
+    if (!toks) return `<span class="han">${esc(t)}</span>`;
+    return `<span class="han">${toks.map(k => k.length < 2 ? `<span class="pu">${esc(k[0])}</span>` : tap ? `<span class="tk" data-extk="${esc(k[0])}" data-p="${esc(k[1])}" role="button" tabindex="0">${rubyHTML(k[0], k[1])}</span>` : `<span>${rubyHTML(k[0], k[1])}</span>`).join("")}</span>`;
+  },
+  pic(page, box, cls = "", inner = ""){
+    const asp = (this.asp[this.view.book] || {})[page] || 1 / Math.SQRT2;
+    return `<span class="ex-pic ${cls}" data-pic="${page}:${box.join(",")}" style="aspect-ratio:${((box[2] - box[0]) * asp / (box[3] - box[1])).toFixed(4)}">${inner}</span>`;
+  },
+  opt(page, o){ return typeof o === "string" ? this.txt(o, false) : this.pic(page, o.pic); },
+  answerText(p){
+    const o = x => typeof x === "string" ? x : null;
+    if (p.type === "choose") return p.a.map(i => o(p.opts[i]) || `picture ${i + 1}`).join("、");
+    if (p.type === "match") return p.left.map((l, i) => `${o(l) || `picture ${i + 1}`} → ${o(p.right[p.a[i]]) || `picture ${p.a[i] + 1}`}`).join("；");
+    if (p.type === "fill") { let i = 0; return p.text.replace(/\{\}/g, () => `【${p.a[i++][0]}】`) + (p.a.some(x => x.length > 1) ? `  (also accepted: ${p.a.flatMap(x => x.slice(1)).join("、")})` : ""); }
+    if (p.type === "order") return p.a.map(i => p.items[i]).join("");
+    if (p.type === "spots") return p.names ? p.cats.map((c, k) => `${c}: ${p.spots.map((s, i) => s[2] === k ? p.names[i] : "").filter(Boolean).join("、")}`).join("；") : "Shown on the picture.";
+    return p.answer || p.sample || "";
+  },
+  partHTML(e, p, k, st){
+    const a = st.a[k], m = st.checked && st.checked[k], sh = st.shown, lock = !!m || sh, page = e.page;
+    const cls = ok => m ? (ok ? "ok" : "bad") : "";
+    let h = "";
+    if (p.type === "choose") {
+      h = `<div class="ex-opts ${p.opts.some(o => typeof o !== "string") ? "pics" : p.opts.some(o => [...o].length > 8) ? "long" : ""}">${p.opts.map((o, i) => { const on = a.includes(i), right = p.a.includes(i);
+        return `<button data-exo="${k}:${i}" aria-pressed="${on}" ${lock ? "disabled" : ""} class="${sh ? (right ? "ok" : "") : m && on ? (right ? "ok" : "bad") : ""}">${this.opt(page, o)}</button>`; }).join("")}</div>${p.a.length > 1 && !lock ? `<p class="hint">Choose every right answer.</p>` : ""}`;
+    } else if (p.type === "match") {
+      const view = sh ? p.a : a, sel = st.act && st.act.k === k ? st.act.i : null;
+      h = `<div class="ex-match"><div>${p.left.map((o, i) => `<button data-exl="${k}:${i}" aria-pressed="${sel === i}" ${lock ? "disabled" : ""} class="${sh ? "ok" : cls(m && m[i])}"><i class="ex-n ${view[i] !== null ? "on" : ""}">${i + 1}</i>${this.opt(page, o)}</button>`).join("")}</div>
+        <div>${p.right.map((o, j) => { const from = view.map((x, i) => x === j ? i + 1 : 0).filter(Boolean); return `<button data-exr="${k}:${j}" ${lock ? "disabled" : ""}><i class="ex-n ${from.length ? "on" : ""}">${from.join(" ") || ""}</i>${this.opt(page, o)}</button>`; }).join("")}</div></div>
+        ${lock ? "" : `<p class="hint">${sel === null ? "Tap something on the left, then its partner on the right." : `Now tap the partner of number ${sel + 1}.`}</p>`}`;
+    } else if (p.type === "fill") {
+      const segs = p.text.split("{}"), act = st.act && st.act.k === k ? st.act.i : a.findIndex(x => !x);
+      h = `<p class="ex-text">${segs.map((s, i) => (s ? this.txt(s) : "") + (i < segs.length - 1 ? (sh ? `<span class="ex-blank han ok">${esc(p.a[i][0])}</span>`
+        : p.bank ? `<button class="ex-blank han ${cls(m && m[i])} ${!lock && act === i ? "act" : ""}" data-exb="${k}:${i}" ${lock ? "disabled" : ""} aria-label="Blank ${i + 1}">${esc(a[i]) || "&nbsp;"}</button>`
+        : `<input class="ex-blank han ${cls(m && m[i])}" data-exi="${k}:${i}" value="${esc(a[i])}" ${lock ? "disabled" : ""} aria-label="Blank ${i + 1}" autocomplete="off" autocapitalize="off" spellcheck="false" lang="zh">`) : "")).join("")}</p>
+        ${p.bank && !lock ? `<div class="ex-opts bank">${p.bank.map((w, i) => `<button data-exw="${k}:${i}" class="${a.includes(w) ? "used" : ""}">${this.txt(w, false)}</button>`).join("")}</div>` : ""}`;
+    } else if (p.type === "order") {
+      const view = sh ? p.a : a;
+      h = `<p class="ex-text ex-line ${m ? cls(m[0]) : ""}">${view.map(i => esc(p.items[i])).join("") || "&nbsp;"}</p>${lock ? "" : `<div class="ex-opts bank">${p.items.map((w, i) => `<button data-exs="${k}:${i}" class="${a.includes(i) ? "used" : ""}">${this.txt(w, false)}</button>`).join("")}</div><p class="hint">Tap the pieces in order. Tap one again to take it back.</p>`}`;
+    } else if (p.type === "spots") {
+      const view = sh ? p.spots.map(s => s[2]) : a, col = i => p.colors ? p.colors[i] : ["#2D5E9E", "#B4362D", "#22705F", "#7A4FA3", "#9A6A10", "#1B7F8C", "#A34F7A", "#555555"][i];
+      const [x0, y0, x1, y1] = p.pic;
+      h = `${lock ? "" : `<div class="ex-opts bank">${p.cats.map((c, i) => `<button data-exc="${k}:${i}" aria-pressed="${(st.cat || 0) === i}"><i class="ex-dot" style="background:${col(i)}"></i>${this.txt(c, false)}</button>`).join("")}</div>`}
+        ${this.pic(page, p.pic, "wide", p.spots.map((s, i) => `<button class="ex-spot ${view[i] !== null ? "on" : ""} ${m && !sh && !m[i] ? "bad" : ""}" data-exp="${k}:${i}" ${lock ? "disabled" : ""} style="left:${(s[0] - x0) / (x1 - x0) * 100}%;top:${(s[1] - y0) / (y1 - y0) * 100}%;${view[i] !== null ? `background:${col(view[i])}` : ""}" aria-label="Place ${i + 1}">${view[i] !== null && !p.colors ? esc(p.cats.length > 1 ? view[i] + 1 : p.cats[0]) : ""}</button>`).join(""))}
+        ${lock ? "" : `<p class="hint">${p.cats.length > 1 ? "Choose one above, then tap its place in the picture." : "Tap each circle that needs a mark."} Tap again to take it away.</p>`}`;
+    } else if (p.type === "draw") h = this.canvasHTML(page, p.pic);
+    else if (p.type === "open") h = `<textarea class="han ex-open" data-exi="${k}:0" rows="3" ${sh ? "disabled" : ""} aria-label="Your answer" placeholder="Write your answer">${esc(a[0])}</textarea>`;
+    const allOk = m && m.every(Boolean), self = p.type === "draw" || p.type === "open";
+    return `<section class="ex-part" data-part="${k}">${e.parts.length > 1 ? `<span class="ex-num">${k + 1}</span>` : ""}
+      <div class="ex-body">${p.pic && p.type !== "spots" && p.type !== "draw" ? this.pic(page, p.pic, "lead") : ""}
+      ${p.q ? `<p class="ex-text">${this.txt(p.q)}</p>` : ""}${h}
+      ${m && !sh ? `<p class="ex-res ${allOk ? "ok" : "bad"}">${allOk ? "✓ Right" : m.length > 1 ? `✗ ${m.filter(Boolean).length} of ${m.length} right` : "✗ Not yet"}</p>` : ""}
+      ${sh ? `<p class="ex-ans"><b>${self && p.type === "open" ? "Example answer" : "Answer"}:</b> <span class="han">${esc(this.answerText(p))}</span></p>${p.criteria ? `<p>${esc(p.criteria)}</p>` : ""}` : ""}
+      ${(sh || allOk) && p.why ? `<p class="ex-why">${esc(p.why)}</p>` : ""}
+      ${p.note ? `<p class="hint">ⓘ ${esc(p.note)}</p>` : ""}</div></section>`;
+  },
+  canvasHTML(page, box){
+    const w = this.writing;
+    return `<div class="row ex-tools"><button class="btn sm" data-ex="write" aria-pressed="${w}">${w ? "✎ Writing on" : "✎ Write on the page"}</button>
+      ${w ? `<button class="btn sm" data-ex="pen" aria-pressed="${this.tool === "pen"}">Pen</button><button class="btn sm" data-ex="eraser" aria-pressed="${this.tool === "eraser"}">Eraser</button><button class="btn sm" data-ex="undo">Undo</button><button class="btn sm" data-ex="clear">Clear</button>
+      <label class="tog"><input type="checkbox" data-expen ${Ink.set().penOnly ? "checked" : ""}>Pencil only (fingers scroll)</label>` : ""}</div>
+      ${this.pic(page, box, "wide", `<canvas class="ex-ink" data-inkpage="${page}" data-box="${box.join(",")}"></canvas>`)}`;
+  },
+  html(){
+    const c = this.current(); if (!c) { this.view = null; return ""; }
+    const {b, L, l, i, e} = c, st = this.state(b, e), pack = this.packs.get(b.id), off = b.structure.offset;
+    const pg = off !== null && off !== undefined && e.page - off >= 1 ? `page ${e.page - off}` : `PDF page ${e.page}`;
+    const self = e.free || e.parts.some(p => p.type === "draw" || p.type === "open"), auto = e.parts.some(p => p.type !== "draw" && p.type !== "open");
+    const all = st.checked && st.checked.filter(Boolean).flat().every(Boolean), last = i === l.length - 1, r = this.prog(b)[e.id];
+    const next = `<button class="btn ${all || st.self ? "primary" : ""}" data-ex="${last ? "close" : "next"}">${last ? "Back to the lesson" : "Next exercise"}</button>`;
+    return `<div class="ex-top row"><button class="btn sm" data-ex="close">← <span class="han">${esc(lessonLabel(L))}</span></button><span class="hint">Exercise ${i + 1} of ${l.length} · ${pg}</span>
+        <label class="tog" style="margin-left:auto"><input type="checkbox" data-tog="readPy" ${S.meta.settings.readPy === false ? "" : "checked"}>Pinyin</label>
+        <button class="btn sm" data-ex="prev" ${i ? "" : "disabled"} aria-label="Previous exercise">‹</button><button class="btn sm" data-ex="next" ${last ? "disabled" : ""} aria-label="Next exercise">›</button></div>
+      <div class="panel ex ${S.meta.settings.readPy === false ? "nopy" : ""}">
+        ${e.free ? `<h2>Exercise page</h2><p class="hint">Read the instructions in the book, write your answers on the page, then check them yourself.</p>${this.canvasHTML(e.page, [0, 0, 100, 100])}`
+          : `<h2>${this.txt(e.name)}</h2><p class="ex-text ex-instr">${this.txt(e.instr)} <button type="button" class="icon-btn" data-say="${esc(e.instr)}" aria-label="Read the instructions aloud">${ICON_PLAY}</button></p>
+            <p class="hint">${esc(e.en)}</p>${e.note ? `<p class="hint">ⓘ ${esc(e.note)}</p>` : ""}
+            ${st.hint && e.hint ? `<p class="ex-hint">💡 ${esc(e.hint)}</p>` : ""}
+            ${e.parts.map((p, k) => this.partHTML(e, p, k, st)).join("")}
+            ${st.shown ? `<p class="hint">${pack.answers === "official" ? "Official answers from the textbook." : "Reference answers prepared with AI from your textbook’s pages. They aren’t the publisher’s official answers."}</p>` : ""}`}
+        <div class="row ex-acts">
+          ${auto && !st.checked && !st.shown ? `<button class="btn primary" data-ex="check">Check answer</button>` : ""}
+          ${(st.checked && !all) || st.shown ? `<button class="btn primary" data-ex="retry">Try again</button>` : ""}
+          ${e.hint && !st.hint && !all && !st.shown ? `<button class="btn" data-ex="hint">Hint</button>` : ""}
+          ${!e.free && !st.shown && !all ? `<button class="btn" data-ex="show">Show answer</button>` : ""}
+          ${self && (e.free || st.shown) ? `<button class="btn" data-ex="no" aria-pressed="${st.self === false}">I missed it</button><button class="btn ${st.self ? "" : "primary"}" data-ex="yes" aria-pressed="${st.self === true}">I got it</button>` : ""}
+          ${all || st.shown || e.free ? next : ""}</div>
+        ${e.free && r && r.done ? `<p class="hint">Done ${ago(r.done)}.</p>` : ""}
+      </div>
+      ${e.free ? "" : `<details class="panel ex-orig" ${st.page ? "open" : ""}><summary>See the book page and write on it</summary>${st.page ? this.canvasHTML(e.page, [0, 0, 100, 100]) : ""}</details>`}
+      ${sheetHTML()}`;
+  },
+  mount(){
+    const c = this.current(); if (!c) return; const app = $("#app"), st = this.state(c.b, c.e);
+    if (R.sel) $("main").classList.add("has-sheet");
+    app.querySelectorAll("[data-exi]").forEach(el => el.oninput = () => { const [k, i] = el.dataset.exi.split(":").map(Number); st.a[k][i] = el.value; });
+    const d = app.querySelector("details.ex-orig"); if (d) d.ontoggle = () => { if (d.open !== !!st.page) { st.page = d.open; render(); } };
+    const po = app.querySelector("[data-expen]"); if (po) po.onchange = () => { S.meta.settings.inkPenOnly = po.checked; saveMeta(); render(); };
+    app.querySelectorAll("[data-pic]").forEach(el => this.drawPic(c.b, el));
+    app.querySelectorAll("canvas.ex-ink").forEach(cv => this.bindInk(c.b, cv));
+  },
+  async drawPic(b, el){
+    const [pg, bx] = el.dataset.pic.split(":"), n = +pg, [x0, y0, x1, y1] = bx.split(",").map(Number), W = 1500;
+    const put = u => { const w = x1 - x0, h = y1 - y0;
+      el.style.backgroundImage = `url(${u})`; el.style.backgroundSize = `${10000 / w}% ${10000 / h}%`;
+      el.style.backgroundPosition = `${w >= 100 ? 0 : x0 / (100 - w) * 100}% ${h >= 100 ? 0 : y0 / (100 - h) * 100}%`; };
+    const have = PageImg.urls.get(`${b.id}:${n}:${W}`); if (have) return put(have);
+    try {
+      if (!Library.files.has(b.id)) throw new Error("nofile");
+      const doc = await PageImg.docFor(b.id), known = this.asp[b.id] ||= {};
+      if (!known[n]) { const v = (await doc.getPage(n)).getViewport({scale: 1}); known[n] = v.width / v.height;
+        if (Math.abs(known[n] - 1 / Math.SQRT2) > 0.01 && el.isConnected) return render(); }
+      this.loading ||= {}; const key = b.id + n;
+      const u = await (this.loading[key] ||= PageImg.url(b.id, n, W).finally(() => { delete this.loading[key]; }));
+      if (u && el.isConnected) put(u);
+    } catch (e) { if (el.isConnected && !el.querySelector(".hint")) el.insertAdjacentHTML("beforeend", `<span class="hint">${e.message === "nofile" ? "Add this textbook’s PDF to see the picture." : "Couldn’t draw this picture."}</span>`); }
+  },
+  /* writing on a page: points are kept as fractions of the page's width, so any crop of the page shows them */
+  strokes(b, n){ const k = this.ink.get(b.id) || {}; if (!this.ink.has(b.id)) this.ink.set(b.id, k); return k[n] ||= []; },
+  saveInk(b){ clearTimeout(this.inkT); this.inkT = setTimeout(() => Files.set("exink-" + b.id, this.ink.get(b.id)).catch(e => toast(quotaError(e) ? "Not enough storage space to keep your writing." : "Couldn’t keep your writing.")), 500); },
+  bindInk(b, cv){
+    const n = +cv.dataset.inkpage, [x0, y0, x1] = cv.dataset.box.split(",").map(Number), asp = (this.asp[b.id] || {})[n] || 1 / Math.SQRT2;
+    const r0 = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(r0.width * dpr); cv.height = Math.round(r0.height * dpr);
+    const unit = cv.width / ((x1 - x0) / 100), ox = x0 / 100, oy = y0 / 100 / asp, L = this.strokes(b, n);   // pixels per page width
+    const paint = () => { const g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(unit, 0, 0, unit, -ox * unit, -oy * unit);
+      g.strokeStyle = g.fillStyle = "#C2352B"; g.lineCap = g.lineJoin = "round"; for (const s of L) Ink.stroke(g, s, 1); };
+    paint(); cv.repaint = paint;
+    if (!this.writing) { cv.style.pointerEvents = "none"; return; }
+    const pen = Ink.set().penOnly;
+    cv.style.touchAction = pen ? "pan-y pinch-zoom" : "none";
+    if (pen) cv.addEventListener("touchstart", e => { if ([...e.touches].some(t => t.touchType === "stylus")) e.preventDefault(); }, {passive: false});
+    const pt = e => { const r = cv.getBoundingClientRect(), f = (x1 - x0) / 100 / r.width; return [+(ox + (e.clientX - r.left) * f).toFixed(4), +(oy + (e.clientY - r.top) * f).toFixed(4), e.pointerType === "pen" && e.pressure > 0 ? +e.pressure.toFixed(2) : 0.5]; };
+    const erase = p => { for (let i = L.length - 1; i >= 0; i--) if (L[i].pts.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.012)) L.splice(i, 1); paint(); };
+    cv.addEventListener("pointerdown", e => {
+      if (!Ink.accept(e)) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch {}
+      if (e.pointerType === "pen") Ink.lastPen = Date.now();
+      const er = this.tool === "eraser" || (e.buttons & 32), s = er ? null : {w: 0.0045, pts: [pt(e)]};
+      Ink.cur = {id: e.pointerId, s, ex: true}; if (er) erase(pt(e)); else { L.push(s); paint(); }
+    });
+    cv.addEventListener("pointermove", e => {
+      const c = Ink.cur; if (!c || c.id !== e.pointerId) return; e.preventDefault(); if (e.pointerType === "pen") Ink.lastPen = Date.now();
+      const ev = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const x of ev.length ? ev : [e]) { const p = pt(x); if (c.s) { const q = c.s.pts[c.s.pts.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.0008) c.s.pts.push(p); } else erase(p); }
+      if (c.s) paint();
+    });
+    const end = e => { const c = Ink.cur; if (!c || c.id !== e.pointerId) return; Ink.cur = null; this.saveInk(b); };
+    cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end); cv.addEventListener("contextmenu", e => e.preventDefault());
+  },
+  async open(lesson, ex){
+    const b = Library.get(Library.nb), did = Notebook.deckFor(b); if (!b || !did) return;
+    if (S.meta.current !== did) { S.meta.current = did; saveMeta(); renderDeckSel(); }
+    await this.load(b.id); this.view = {book: b.id, lesson, ex}; this.writing = !!(this.current() || {e: {}}).e.free; R.sel = null;
+    Library.update(b.id, {lastLesson: lesson}); render(); window.scrollTo(0, 0);
+  },
+  action(act, ds){
+    if (act === "open") return this.open(ds.l, ds.e);
+    const c = this.current(); if (!c) return; const st = this.state(c.b, c.e);
+    if (act === "close") { const id = this.view.lesson; this.keep(c, st); this.view = null; this.st = {}; R.sel = null; NB.open.add(id); render(); const li = $(`[data-lid="${CSS.escape(id)}"]`); if (li) li.scrollIntoView({block: "start"}); return; }
+    if (act === "next" || act === "prev") { const e = c.l[c.i + (act === "next" ? 1 : -1)]; if (!e) return; this.keep(c, st); this.view.ex = e.id; R.sel = null; this.writing = !!e.free; render(); window.scrollTo(0, 0); return; }
+    if (act === "check") return this.check();
+    if (act === "retry") return this.retry();
+    if (act === "show") return this.show();
+    if (act === "hint") { st.hint = true; return render(); }
+    if (act === "yes" || act === "no") return this.self(act === "yes");
+    if (act === "write") { this.writing = !this.writing; return render(); }
+    if (act === "pen" || act === "eraser") { this.tool = act; return render(); }
+    if (act === "undo") { this.strokes(c.b, c.e.page).pop(); this.saveInk(c.b); return render(); }
+    if (act === "clear") { const L = this.strokes(c.b, c.e.page), old = L.splice(0); this.saveInk(c.b); render(); if (old.length) toast("Cleared.", "Undo", () => { L.push(...old); this.saveInk(c.b); render(); }); return; }
+  },
+  // Keep an unfinished answer for next time
+  keep(c, st){
+    const has = st.a.some((a, k) => c.e.parts[k] && a.some(x => x !== null && x !== "")); if (!has || st.checked || st.shown) return;
+    const r = this.prog(c.b)[c.e.id] ||= {tries: 0}; r.ans = st.a.map(x => x.slice()); r.last = Date.now(); this.save(c.b);
+  },
+  tap(ds){
+    const c = this.current(); if (!c) return; const st = this.state(c.b, c.e);
+    const get = v => v.split(":").map(Number);
+    if (ds.exo) { const [k, i] = get(ds.exo), p = c.e.parts[k]; st.a[k] = p.a.length > 1 ? (st.a[k].includes(i) ? st.a[k].filter(x => x !== i) : st.a[k].concat(i)) : [i]; }
+    else if (ds.exl) { const [k, i] = get(ds.exl); st.act = st.act && st.act.k === k && st.act.i === i ? null : {k, i}; }
+    else if (ds.exr) { const [k, j] = get(ds.exr); if (!st.act || st.act.k !== k) { const i = st.a[k].indexOf(null); if (i < 0) return toast("Tap something on the left first."); st.act = {k, i}; }
+      st.a[k] = st.a[k].map(x => x === j ? null : x); st.a[k][st.act.i] = j; const nx = st.a[k].indexOf(null); st.act = nx < 0 ? null : {k, i: nx}; }
+    else if (ds.exb) { const [k, i] = get(ds.exb); st.a[k][i] = ""; st.act = {k, i}; }
+    else if (ds.exw) { const [k, i] = get(ds.exw), p = c.e.parts[k], at = st.act && st.act.k === k ? st.act.i : st.a[k].indexOf(""); st.a[k][at < 0 ? st.a[k].length - 1 : at] = p.bank[i]; st.act = null; }
+    else if (ds.exs) { const [k, i] = get(ds.exs); st.a[k] = st.a[k].includes(i) ? st.a[k].filter(x => x !== i) : st.a[k].concat(i); }
+    else if (ds.exc) { st.cat = get(ds.exc)[1]; }
+    else if (ds.exp) { const [k, i] = get(ds.exp), p = c.e.parts[k], cat = st.cat || 0; if (p.one && st.a[k][i] !== cat) st.a[k] = st.a[k].map(x => x === cat ? null : x); st.a[k][i] = st.a[k][i] === cat ? null : cat; }
+    render();
+  }
+};
+
 /* ---------- textbooks tab ---------- */
 async function bookAction(act, id, el){
   if (act.startsWith("an") && !["analyse", "anresume", "anreview", "anreprocess"].includes(act)) return analysisAction(act, el);
@@ -2988,7 +3527,12 @@ async function bookAction(act, id, el){
   }
   if (act !== "delete") L.confirm = null;
   try {
-    if (act === "read") { const d = curDeck(); d.bookId = id; saveDeck(S.meta.current); Book.reset(); S.meta.settings.readView = "page"; saveMeta(); S.tab = "reading"; await L.update(id, {lastOpened: Date.now()}); return render(); }
+    if (act === "read") {
+      // Open the textbook's own lessons; never attach it to another textbook's deck
+      const own = Notebook.deckFor(L.get(id) || {});
+      if (own) { S.meta.current = own; saveMeta(); renderDeckSel(); resetSession(); R.lesson = null; R.sel = null; }
+      else if (curDeck().fromBook && curDeck().fromBook !== id) { L.nb = id; toast("Analyse this textbook first, to find its lessons."); return render(); }
+      const d = curDeck(); d.bookId = id; saveDeck(S.meta.current); Book.reset(); S.meta.settings.readView = "page"; saveMeta(); S.tab = "reading"; await L.update(id, {lastOpened: Date.now()}); return render(); }
     if (act === "up" || act === "down") await L.move(id, act === "up" ? -1 : 1);
     if (act === "archive" || act === "unarchive") await L.update(id, {archived: act === "archive"});
     if (act === "edit") L.editing = id;
@@ -3007,7 +3551,7 @@ function analysisLine(b){
   if (Analyzer.job && Analyzer.job.id === b.id) return `<span class="hint an-st">Analysing: page ${Analyzer.job.done} of ${Analyzer.job.total}</span>`;
   if (a.state === "reading") return `<span class="hint an-st">Analysis stopped at page ${a.read} of ${a.total}</span>`;
   if (a.state === "review") return `<span class="hint an-st">Analysis ready to check (not saved yet)</span>`;
-  if (s) { const n = s.units.reduce((t, u) => t + u.lessons.length, 0); return `<span class="hint">${n} lessons in ${s.units.length} units</span>`; }
+  if (s) { const n = s.units.reduce((t, u) => t + u.lessons.length, 0); return `<span class="hint">${n} lessons${noUnits(s) ? "" : ` in ${s.units.length} units`}</span>`; }
   return `<span class="hint">Not analysed yet</span>`;
 }
 function analysisButton(b){
@@ -3024,8 +3568,10 @@ function renderBooks(){
     if (Analyzer.job && Analyzer.job.id === Analyzer.view || Analyzer.edit) { app.innerHTML = analysisHTML(); wireAnalysis(app); return; }
     if (!Analyzer.job) Analyzer.open(Analyzer.view);
   }
+  if (Ex.view && Ex.view.book === L.nb) { const h = Ex.html(); if (h) { app.innerHTML = h; Ex.mount(); return; } }
   if (L.nb && L.get(L.nb)) {
     app.innerHTML = notebookHTML(L.get(L.nb));
+    const xf = $("#expack"); if (xf) xf.onchange = () => { if (xf.files[0]) Ex.importFile(xf.files[0], L.get(L.nb)); };
     const f = $("#nbfilter"); if (f) f.onchange = () => { NB.filter = f.value; };
     app.querySelectorAll("input[data-pr], select[data-pr]").forEach(x => x.onchange = () => { Print.set(x.dataset.pr, x.type === "checkbox" ? x.checked : x.value); render(); });
     app.querySelectorAll("[data-nbsel]").forEach(cb => cb.onchange = () => { cb.checked ? NB.sel.add(cb.dataset.nbsel) : NB.sel.delete(cb.dataset.nbsel); render(); });
@@ -3592,6 +4138,7 @@ const Library = {
   },
   async remove(id){
     await Files.del(id, "pdfs"); this.files.delete(id); await Files.del(id, "covers"); await Files.del(id, "books");
+    await Files.del("ex-" + id); await Files.del("exink-" + id); Ex.packs.delete(id); Ex.ink.delete(id); if (Ex.view && Ex.view.book === id) Ex.view = null;
     if (this.coverURLs[id]) { URL.revokeObjectURL(this.coverURLs[id]); delete this.coverURLs[id]; }
     if (S.meta.settings.readBook === id) { S.meta.settings.readBook = ""; saveMeta(); }
     for (const [did, d] of Object.entries(S.decks)) if (d.bookId === id) { delete d.bookId; saveDeck(did); }
@@ -3642,6 +4189,7 @@ const Book = {
   get info(){ return Library.get(deckBookId()); },
   async init(){
     await Library.init();
+    Notebook.repair();
     if (S.tab === "reading" || S.tab === "books") render();
   },
   reset(){ try { this.doc && this.doc.destroy(); } catch (e) {} this.doc = null; this.loadedId = null; this.pages = []; this.map = {}; this.els.clear(); this.preparing = null; },
@@ -3661,7 +4209,7 @@ const Book = {
     if (this.pages[n]) return this.pages[n];
     const pg = await this.doc.getPage(n), vp = pg.getViewport({scale:1}), tc = await pg.getTextContent();
     // A scanned page: the characters recognised when the textbook was analysed
-    const seen = Library.get(this.loadedId)?.structure?.ocr?.[n];
+    const seen = Library.get(this.loadedId)?.structure?.ocr?.[n] || Library.get(this.loadedId)?.structure?.ocrL?.[n];
     if (seen && !tc.items.some(it => hasHan(it.str || ""))) return this.pages[n] = {n, vp, pinyin:[], chars:seen.map(([c, x, y, size]) => ({c, x:x - size / 2, y, size, w:size, n}))};
     const items = tc.items.filter(it => it.str && it.str.trim()).map(it => ({s:fixHan(it.str), x:it.transform[4], y:it.transform[5], size:Math.hypot(it.transform[2], it.transform[3]) || it.height || 10, w:it.width}));
     const han = items.filter(it => hasHan(it.s));
@@ -3713,10 +4261,26 @@ const Book = {
         const [a, z] = L.pdf ? [Math.max(1, L.pdf[0]), Math.min(doc.numPages, L.pdf[1])] : [1, doc.numPages];
         for (let n = a; n <= z; n++) { if (!this.pages[n]) say(`Finding this lesson in your textbook… page ${n} of ${doc.numPages}`); await this.page(n); }
         this.map[L.id] = this.match(L, doc.numPages);
+        await this.readLists(L, a, z);
+        this.map[L.id] = this.match(L, doc.numPages);
       } catch (e) { this.map[L.id] = {error: e.message || "Couldn’t open the linked textbook."}; }
       this.preparing = null;
       if (S.tab === "reading" && curLesson() && curLesson().id === L.id) render();
     })();
+  },
+  // A scanned book analysed by an earlier version kept no positions for its 生字 and 词语 pages: read them once more
+  async readLists(L, a, z){
+    const b = Library.get(this.loadedId), s = b && b.structure; if (!s || !s.ocr || !L.lists) return;
+    const first = Math.min(...Object.keys(s.ocr).map(Number).filter(n => n >= a && n <= z)); if (!isFinite(first)) return;
+    const todo = []; for (let n = a; n < first; n++) if (!s.ocr[n] && !(s.ocrL || {})[n]) todo.push(n);
+    if (!todo.length) return;
+    if (S.tab === "reading" && curLesson() && curLesson().id === L.id) render();   // show the pages meanwhile
+    try {
+      await Ocr.load(() => {});
+      for (const n of todo) { const r = await Ocr.page(await this.doc.getPage(n)), pg = {n, lines:r.lines}; tidyOcrPage(pg); (s.ocrL ||= {})[n] = (pg.sect === "recog" || pg.sect === "words" ? pg.lines : []).flatMap(l => (l.cs || []).map(([c, x]) => [c, x, Math.round(l.y * 10) / 10, Math.round(l.h * 10) / 10])); delete this.pages[n]; await this.page(n); }
+      await Library.update(b.id, {structure: s});
+    } catch (e) { console.warn(e); } finally { Ocr.release && Ocr.release(); }
+    for (const k of [...this.els.keys()]) if (k.startsWith(L.id + ":")) this.els.delete(k);
   },
   // Which pages hold this lesson, and where each of its words sits on them
   match(L, total){
@@ -3994,6 +4558,12 @@ function addCards(deck, cards){
 document.addEventListener("click", e => {
   const nb = e.target.closest("[data-nb]");
   if (nb) { notebookAction(nb.dataset.nb, nb); return; }
+  const xe = e.target.closest("[data-ex]");
+  if (xe) { Ex.action(xe.dataset.ex, xe.dataset); return; }
+  const xt = e.target.closest("[data-exo],[data-exl],[data-exr],[data-exb],[data-exw],[data-exs],[data-exc],[data-exp]");
+  if (xt) { Ex.tap(xt.dataset); return; }
+  const xk = e.target.closest("[data-extk]");
+  if (xk) { const d = xk.dataset; R.sel = {key: "x" + d.extk, w: d.extk, p: d.p, m: "", say: d.extk}; render(); return sayWord(d.extk, d.p, d.extk); }
   const bk = e.target.closest("[data-bk]");
   if (bk) { bookAction(bk.dataset.bk, bk.dataset.id, bk); return; }
   const sp = e.target.closest("[data-sp]");
@@ -4005,7 +4575,7 @@ document.addEventListener("click", e => {
   const t = e.target.closest("button, [data-act], [data-tk]"); if (!t) return;
   const ds = t.dataset;
   if (ds.ssPick != null) return quizPick(+ds.ssPick);
-  if (ds.tab) { if (Strokes.word) Strokes.close(); Story.close(); S.tab = ds.tab; D.confirm = null; window.speechSynthesis?.cancel?.(); render(); if (S.tab==="review") autoPlay(); return; }
+  if (ds.tab) { R.sel = null; if (Strokes.word) Strokes.close(); Story.close(); S.tab = ds.tab; D.confirm = null; TTS.stop(); render(); if (S.tab==="review") autoPlay(); return; }
   if (ds.ss) { const [k, v] = ds.ss.split(":"); S.meta.settings[k] = (k === "sessSize" && v !== "all") ? +v : v; saveMeta(); return render(); }
   if (ds.rate && t.tagName === "BUTTON") return rate(+ds.rate);
   if (ds.say) return TTS.speak(ds.say);
@@ -4041,7 +4611,7 @@ document.addEventListener("click", e => {
     case "replay": return autoPlay();
     case "sstart": case "scont": return startSession(sess.kind && ds.act === "scont" ? sess.kind : null);
     case "spractice": S.meta.settings.sessKind = "practice"; saveMeta(); return startSession("practice");
-    case "send": sess.queue = []; sess.cur = null; sess.phase = sess.finished.size ? "done" : "setup"; window.speechSynthesis?.cancel?.(); return render();
+    case "send": sess.queue = []; sess.cur = null; sess.phase = sess.finished.size ? "done" : "setup"; TTS.stop(); return render();
     case "ssetup": resetSession(); return render();
     case "newround": roundSet().clear(); S.meta.settings.sessKind = "practice"; saveMeta(); resetSession(); return render();
     case "nolimit": { const p = curProg(); ensureDaily(p); p.daily.extra[S.mode] = (p.daily.extra[S.mode]||0) + newAllowanceGap(); saveProg(S.meta.current); return render(); }
@@ -4130,11 +4700,11 @@ document.addEventListener("input", e => {
   if (ds.act === "rate") { S.meta.settings.rate = +e.target.value; saveMeta(); }
   if (ds.act === "newper") { const v = Math.max(1, Math.min(200, +e.target.value || 15)); S.meta.settings.newPerDay = v; saveMeta(); if (sess.phase !== "run") resetSession(); }
 });
-$("#deckSel").addEventListener("change", e => { Story.close(); if (F && F.phase === "results") F = null; Q.phase = "setup"; R.lesson = null; R.sel = null; S.meta.current = e.target.value; saveMeta(); resetSession(); window.speechSynthesis?.cancel?.(); render(); });
+$("#deckSel").addEventListener("change", e => { Story.close(); if (F && F.phase === "results") F = null; Q.phase = "setup"; R.lesson = null; R.sel = null; S.meta.current = e.target.value; saveMeta(); resetSession(); TTS.stop(); render(); });
 document.addEventListener("keydown", e => {
   if (e.isComposing || e.keyCode === 229) return;
   const inInput = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
-  if (e.target.dataset && e.target.dataset.tk && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); return e.target.click(); }
+  if (e.target.dataset && (e.target.dataset.tk || e.target.dataset.extk) && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); return e.target.click(); }
   if (e.key === "Escape" && Strokes.word) { e.preventDefault(); return Strokes.close(); }
   if (Strokes.word && !inInput && S.tab !== "quiz") return;   // keep review shortcuts from firing behind the panel
   if (S.tab === "reading" && e.key === "Escape" && R.sel) { R.sel = null; return render(); }

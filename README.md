@@ -125,6 +125,37 @@ How the cards are made:
 
 Flashcard ratings and dictation results are kept separately: dictation never counts as a flashcard rating, and a word you missed in dictation is added to your flashcard reviews once, as before.
 
+### Textbook exercises (课后练习)
+
+Each lesson in a textbook's notebook has a **Textbook exercises** section.
+
+- **Without an exercise pack,** it lists the lesson's exercise pages. Write on the page with an Apple Pencil, a finger or a mouse, then mark it yourself.
+- **With an exercise pack,** the exercises are interactive: choose, match, fill in, put in order, mark a picture, or write. **Check answer** marks your work, **Hint** and **Show answer** help when you're stuck, and **Try again** keeps what was right. Tap any word in the instructions for its pinyin and meaning.
+
+Add a pack with **Add exercise pack** in the notebook. Results are kept apart from flashcard and dictation schedules. Packs and your writing are included in textbook backups, and are only stored on your device.
+
+A pack is a `.json` file. It contains no pictures, only where they sit on the page (as percentages: left, top, right, bottom), and the app draws them from your own PDF:
+
+```json
+{
+  "app": "tingxie-exercises", "version": 1,
+  "book": {"title": "My textbook", "pages": 40},
+  "answers": "reference",
+  "exercises": [{
+    "id": "p7a", "page": 7, "name": "选一选", "instr": "选择正确的字。", "en": "Choose the right character.", "hint": "Look at the left side.",
+    "parts": [
+      {"type": "choose", "q": "小（ ）", "pic": [10, 20, 40, 45], "opts": ["猫", "描"], "a": [0], "why": "猫 is a cat."},
+      {"type": "match", "left": ["大", "多"], "right": ["少", "小"], "a": [1, 0]},
+      {"type": "fill", "text": "我{}学生。", "bank": ["是", "在"], "a": [["是"]]},
+      {"type": "order", "items": ["喜欢", "我", "你"], "a": [1, 0, 2]},
+      {"type": "open", "q": "你喜欢什么？", "sample": "我喜欢看书。", "criteria": "A full sentence with 喜欢."}
+    ]
+  }]
+}
+```
+
+There are two more types: `spots` (mark places on a picture) and `draw` (write on part of the page). `page` is the PDF page, and `a` holds the right answers, counted from 0. Leave out `bank` to type the answer. `answers` is `reference` unless the answers come from the publisher (`official`).
+
 ### Page view: read the real textbook pages
 
 In **Reading**, choose a textbook from your shelf for the current deck to read each lesson on the real textbook pages instead of as plain text. **Read** on a textbook does the same.
@@ -248,6 +279,14 @@ Because of that, nothing syncs between devices automatically, and a browser can 
 - **Replace everything** (tap twice): makes this device match the backup. Decks, progress and settings not in the backup are removed, and so are textbooks if the backup includes textbooks.
 
 A textbook restored without its PDF shows **The PDF isn't on this device**; **Add the PDF** puts it back, after checking it's the same file. Backups from earlier versions of the app still restore.
+
+## No sound on an iPad or iPhone?
+
+1. Turn off silent mode in Control Center and turn the volume up.
+2. Download a Chinese voice in the system settings: Accessibility → Read & Speak (Spoken Content) → Voices → Chinese.
+3. Close the tab, open the site again, and use **Test voice** in Decks.
+
+If a voice stays silent, the app tries another one by itself, and shows these steps if none of them speak.
 
 ## Running it yourself
 
