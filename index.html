@@ -1667,6 +1667,7 @@ const PageImg = {
     const cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
     await pg.render({canvasContext: cv.getContext("2d"), viewport: vp}).promise;
     const b = await new Promise(ok => cv.toBlob(ok, "image/jpeg", 0.86)); cv.width = cv.height = 0;
+    pg.cleanup();
     if (!b) return null;
     const u = URL.createObjectURL(b); this.urls.set(key, u);
     if (this.urls.size > 60) { const [k0, u0] = this.urls.entries().next().value; URL.revokeObjectURL(u0); this.urls.delete(k0); }
@@ -3178,6 +3179,7 @@ const Ex = {
         if (p.colors) o.colors = list(p.colors, x => /^#[0-9a-f]{6}$/i.test(x) ? x : bad(), 8);
       }
       else if (p.type === "draw") { if (!o.pic) bad(); o.answer = s(p.answer, 600); }
+      else if (p.type === "read") { if (p.pages) o.pages = list(p.pages, n => Number.isInteger(n) && n > 0 && n < 5000 ? n : bad(), 12); else if (!o.pic) bad(); o.recite = !!p.recite; }
       else if (p.type === "open") { o.sample = s(p.sample, 1500); o.criteria = s(p.criteria, 1500); }
       else bad(`This pack has a question type this version doesn’t know (${s(String(p.type), 20)}).`);
       return o;
@@ -3275,7 +3277,7 @@ const Ex = {
     }
     return this.st[e.id];
   },
-  norm(t){ return String(t || "").replace(/[\s，。！？、；：“”"'‘’,.!?;:]/g, ""); },
+  norm(t){ t = String(t || "").replace(/\s/g, ""); return t.replace(/[，。！？、；：“”"'‘’,.!?;:]/g, "") || t.replace(/[,.!?;:]/g, c => ({",":"，", ".":"。", "!":"！", "?":"？", ";":"；", ":":"："})[c]); },   // punctuation only counts when it's the whole answer
   // One true/false for each thing to answer; null for parts the learner judges
   mark(p, a){
     if (p.type === "choose") return p.a.length === 1 ? [a[0] === p.a[0]] : [a.length === p.a.length && p.a.every(x => a.includes(x))];
@@ -3371,13 +3373,17 @@ const Ex = {
         ${this.pic(page, p.pic, "wide", p.spots.map((s, i) => `<button class="ex-spot ${view[i] !== null ? "on" : ""} ${m && !sh && !m[i] ? "bad" : ""}" data-exp="${k}:${i}" ${lock ? "disabled" : ""} style="left:${(s[0] - x0) / (x1 - x0) * 100}%;top:${(s[1] - y0) / (y1 - y0) * 100}%;${view[i] !== null ? `background:${col(view[i])}` : ""}" aria-label="Place ${i + 1}">${view[i] !== null && !p.colors ? esc(p.cats.length > 1 ? view[i] + 1 : p.cats[0]) : ""}</button>`).join(""))}
         ${lock ? "" : `<p class="hint">${p.cats.length > 1 ? "Choose one above, then tap its place in the picture." : "Tap each circle that needs a mark."} Tap again to take it away.</p>`}`;
     } else if (p.type === "draw") h = this.canvasHTML(page, p.pic);
+    else if (p.type === "read") { const on = !p.recite || (st.seen || {})[k];
+      h = `<p class="hint">${p.recite ? "Recite it from memory, then show the text to check." : "Read it aloud. To tap words, hear them or hide the pinyin, open the lesson in Reading."}</p>
+        <div class="row ex-tools">${p.recite ? `<button class="btn sm" data-ex="seen" data-k="${k}">${on ? "Hide the text" : "Show the text"}</button>` : ""}<button class="btn sm" data-ex="reading">Open in Reading</button></div>
+        ${on ? (p.pages || [page]).map(n => this.pic(n, p.pages ? [0, 0, 100, 100] : p.pic, "wide")).join("") : ""}`; }
     else if (p.type === "open") h = `<textarea class="han ex-open" data-exi="${k}:0" rows="3" ${sh ? "disabled" : ""} aria-label="Your answer" placeholder="Write your answer">${esc(a[0])}</textarea>`;
-    const allOk = m && m.every(Boolean), self = p.type === "draw" || p.type === "open";
+    const allOk = m && m.every(Boolean), self = p.type === "draw" || p.type === "open" || p.type === "read";
     return `<section class="ex-part" data-part="${k}">${e.parts.length > 1 ? `<span class="ex-num">${k + 1}</span>` : ""}
-      <div class="ex-body">${p.pic && p.type !== "spots" && p.type !== "draw" ? this.pic(page, p.pic, "lead") : ""}
+      <div class="ex-body">${p.pic && p.type !== "spots" && p.type !== "draw" && p.type !== "read" ? this.pic(page, p.pic, "lead") : ""}
       ${p.q ? `<p class="ex-text">${this.txt(p.q)}</p>` : ""}${h}
       ${m && !sh ? `<p class="ex-res ${allOk ? "ok" : "bad"}">${allOk ? "✓ Right" : m.length > 1 ? `✗ ${m.filter(Boolean).length} of ${m.length} right` : "✗ Not yet"}</p>` : ""}
-      ${sh ? `<p class="ex-ans"><b>${self && p.type === "open" ? "Example answer" : "Answer"}:</b> <span class="han">${esc(this.answerText(p))}</span></p>${p.criteria ? `<p>${esc(p.criteria)}</p>` : ""}` : ""}
+      ${sh && this.answerText(p) ? `<p class="ex-ans"><b>${self && p.type === "open" ? "Example answer" : "Answer"}:</b> <span class="han">${esc(this.answerText(p))}</span></p>${p.criteria ? `<p>${esc(p.criteria)}</p>` : ""}` : ""}
       ${(sh || allOk) && p.why ? `<p class="ex-why">${esc(p.why)}</p>` : ""}
       ${p.note ? `<p class="hint">ⓘ ${esc(p.note)}</p>` : ""}</div></section>`;
   },
@@ -3392,7 +3398,8 @@ const Ex = {
     const c = this.current(); if (!c) { this.view = null; return ""; }
     const {b, L, l, i, e} = c, st = this.state(b, e), pack = this.packs.get(b.id), off = b.structure.offset;
     const pg = off !== null && off !== undefined && e.page - off >= 1 ? `page ${e.page - off}` : `PDF page ${e.page}`;
-    const self = e.free || e.parts.some(p => p.type === "draw" || p.type === "open"), auto = e.parts.some(p => p.type !== "draw" && p.type !== "open");
+    const byMe = p => p.type === "draw" || p.type === "open" || p.type === "read", self = e.free || e.parts.some(byMe), auto = e.parts.some(p => !byMe(p));
+    const noKey = !e.free && !auto && !e.parts.some(p => this.answerText(p));   // nothing to reveal: reading aloud, tracing
     const all = st.checked && st.checked.filter(Boolean).flat().every(Boolean), last = i === l.length - 1, r = this.prog(b)[e.id];
     const next = `<button class="btn ${all || st.self ? "primary" : ""}" data-ex="${last ? "close" : "next"}">${last ? "Back to the lesson" : "Next exercise"}</button>`;
     return `<div class="ex-top row"><button class="btn sm" data-ex="close">← <span class="han">${esc(lessonLabel(L))}</span></button><span class="hint">Exercise ${i + 1} of ${l.length} · ${pg}</span>
@@ -3404,14 +3411,14 @@ const Ex = {
             <p class="hint">${esc(e.en)}</p>${e.note ? `<p class="hint">ⓘ ${esc(e.note)}</p>` : ""}
             ${st.hint && e.hint ? `<p class="ex-hint">💡 ${esc(e.hint)}</p>` : ""}
             ${e.parts.map((p, k) => this.partHTML(e, p, k, st)).join("")}
-            ${st.shown ? `<p class="hint">${pack.answers === "official" ? "Official answers from the textbook." : "Reference answers prepared with AI from your textbook’s pages. They aren’t the publisher’s official answers."}</p>` : ""}`}
+            ${st.shown && !noKey ? `<p class="hint">${pack.answers === "official" ? "Official answers from the textbook." : "Reference answers prepared with AI from your textbook’s pages. They aren’t the publisher’s official answers."}</p>` : ""}`}
         <div class="row ex-acts">
           ${auto && !st.checked && !st.shown ? `<button class="btn primary" data-ex="check">Check answer</button>` : ""}
           ${(st.checked && !all) || st.shown ? `<button class="btn primary" data-ex="retry">Try again</button>` : ""}
           ${e.hint && !st.hint && !all && !st.shown ? `<button class="btn" data-ex="hint">Hint</button>` : ""}
-          ${!e.free && !st.shown && !all ? `<button class="btn" data-ex="show">Show answer</button>` : ""}
-          ${self && (e.free || st.shown) ? `<button class="btn" data-ex="no" aria-pressed="${st.self === false}">I missed it</button><button class="btn ${st.self ? "" : "primary"}" data-ex="yes" aria-pressed="${st.self === true}">I got it</button>` : ""}
-          ${all || st.shown || e.free ? next : ""}</div>
+          ${!e.free && !st.shown && !all && !noKey ? `<button class="btn" data-ex="show">Show answer</button>` : ""}
+          ${self && (e.free || noKey || st.shown) ? `<button class="btn" data-ex="no" aria-pressed="${st.self === false}">I missed it</button><button class="btn ${st.self ? "" : "primary"}" data-ex="yes" aria-pressed="${st.self === true}">I got it</button>` : ""}
+          ${all || st.shown || e.free || noKey ? next : ""}</div>
         ${e.free && r && r.done ? `<p class="hint">Done ${ago(r.done)}.</p>` : ""}
       </div>
       ${e.free ? "" : `<details class="panel ex-orig" ${st.page ? "open" : ""}><summary>See the book page and write on it</summary>${st.page ? this.canvasHTML(e.page, [0, 0, 100, 100]) : ""}</details>`}
@@ -3440,6 +3447,9 @@ const Ex = {
       this.loading ||= {}; const key = b.id + n;
       const u = await (this.loading[key] ||= PageImg.url(b.id, n, W).finally(() => { delete this.loading[key]; }));
       if (u && el.isConnected) put(u);
+      // keep a dozen pages at most, so a long session doesn't fill an iPad's memory
+      const mine = [...PageImg.urls.keys()].filter(k => k.endsWith(":" + W)), shown = new Set([...document.querySelectorAll("[data-pic]")].map(x => `${b.id}:${x.dataset.pic.split(":")[0]}:${W}`));
+      for (const k of mine.slice(0, Math.max(0, mine.length - 12))) if (!shown.has(k)) { URL.revokeObjectURL(PageImg.urls.get(k)); PageImg.urls.delete(k); }
     } catch (e) { if (el.isConnected && !el.querySelector(".hint")) el.insertAdjacentHTML("beforeend", `<span class="hint">${e.message === "nofile" ? "Add this textbook’s PDF to see the picture." : "Couldn’t draw this picture."}</span>`); }
   },
   /* writing on a page: points are kept as fractions of the page's width, so any crop of the page shows them */
@@ -3486,6 +3496,8 @@ const Ex = {
     if (act === "check") return this.check();
     if (act === "retry") return this.retry();
     if (act === "show") return this.show();
+    if (act === "seen") { st.seen ||= {}; st.seen[ds.k] = !st.seen[ds.k]; return render(); }
+    if (act === "reading") { const l = (curDeck().lessons || []).find(x => x.bookLesson === c.L.id); if (!l) return toast("This lesson has no reading text."); this.view = null; this.st = {}; R.lesson = l.id; R.sel = null; S.tab = "reading"; return render(); }
     if (act === "hint") { st.hint = true; return render(); }
     if (act === "yes" || act === "no") return this.self(act === "yes");
     if (act === "write") { this.writing = !this.writing; return render(); }
@@ -3728,7 +3740,22 @@ function pinyinOf(text, pp){
 // entries all agree on a different reading, wins. Only the letters are taken from the dictionary, so tone changes
 // pinyin-pro writes on purpose (一 yí, 不 bú) stay.
 const plainPy = y => String(y || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ü|u:|v/g, "u").toLowerCase();
-function dictReadings(chars, py){
+function dictReadings(chars, py){ return particles(chars, wordReadings(chars, py)); }
+// 了, 的, 地 and 得 as grammar words are le and de, though the dictionary's 到了 (dào liǎo) or 中的 (zhòng dì) say otherwise
+function particles(chars, py){
+  const out = py.slice();
+  chars.forEach((c, i) => {
+    const y = out[i], a = chars[i - 1] || "", b = chars[i + 1] || ""; if (!y) return;
+    if (c === "了" && y === "liǎo" && i && !/[解不得然如]/.test(b) && !/[不得末]/.test(a)) out[i] = "le";
+    else if (c === "的" && y === "dì" && !/[目有]/.test(a)) out[i] = "de";
+    else if (c === "地" && y === "dì" && i > 1 && isHan(b) && !/[上下里面方点区图球板址道带位]/.test(b) && (chars[i - 2] === a || /飞快|开心|高兴|快乐|仔细|勇敢|大声|小心|认真|很快|不停|自由|惊奇|平安|生气|难过/.test(chars[i - 2] + a))) out[i] = "de";
+    else if (c === "得" && y === "dé" && /[读飞跑走写说长玩吃笑游急冻结看听站坐睡]/.test(a)) out[i] = "de";
+  });
+  return out;
+}
+// Everyday words whose second syllable is light, as Chinese textbooks print them
+const LIGHT = {故事:"gù shi", 东西:"dōng xi", 告诉:"gào su", 意思:"yì si", 姑娘:"gū niang", 粽子:"zòng zi"};
+function wordReadings(chars, py){
   if (!Dict.map || chars.length < 2) return py;
   const text = chars.join(""), seg = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("zh", {granularity:"word"}) : null;
   const edge = new Set([0, chars.length]);
@@ -3759,7 +3786,7 @@ function repairLessonPinyin(lessons){
     if (old.length !== chars.length) continue;
     const fixed = dictReadings(chars, old); let i = 0;
     for (const t of para) { const n = [...t[0]].length;
-      if (t.length >= 2) { const nv = fixed.slice(i, i + n).join(" "); if (nv !== t[1] && fixed.slice(i, i + n).every(Boolean)) { t[1] = nv; changed = true; } }
+      if (t.length >= 2) { const nv = LIGHT[t[0]] || fixed.slice(i, i + n).join(" "); if (nv !== t[1] && fixed.slice(i, i + n).every(Boolean)) { t[1] = nv; changed = true; } }
       i += n; }
   }
   return changed;
@@ -3821,7 +3848,7 @@ function tokenizePara(text, pp, meanings){
   const out = []; let i = 0;
   for (const w of parts) {
     const n = [...w].length;
-    out.push(isHan(w) ? [w, py.slice(i, i + n).join(" "), (meanings && meanings.get(w)) || ""] : [w]);
+    out.push(isHan(w) ? [w, LIGHT[w] || py.slice(i, i + n).join(" "), (meanings && meanings.get(w)) || ""] : [w]);
     i += n;
   }
   return out;

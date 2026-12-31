@@ -154,7 +154,7 @@ A pack is a `.json` file. It contains no pictures, only where they sit on the pa
 }
 ```
 
-There are two more types: `spots` (mark places on a picture) and `draw` (write on part of the page). `page` is the PDF page, and `a` holds the right answers, counted from 0. Leave out `bank` to type the answer. `answers` is `reference` unless the answers come from the publisher (`official`).
+There are three more types: `spots` (mark places on a picture), `draw` (write on part of the page) and `read` (read `pages` aloud, or recite them with `recite`). `page` is the PDF page, and `a` holds the right answers, counted from 0. Leave out `bank` to type the answer. `answers` is `reference` unless the answers come from the publisher (`official`).
 
 ### Page view: read the real textbook pages
 
