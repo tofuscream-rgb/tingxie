@@ -169,6 +169,9 @@ body.split-on main{max-width:none;margin:0 0 0 50vw}
 .big-play{width:96px;height:96px;border-radius:50%;border:2px solid var(--jade);background:var(--jade-soft);color:var(--jade);display:grid;place-items:center}
 .big-play svg{width:38px;height:38px}
 .hint{font-size:14px;color:var(--muted)}
+.recrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:6px 0}
+.recrow .btn.sm{cursor:pointer}
+.rec-on{border-color:var(--bad);color:var(--bad)}
 .linkish{border:0;background:none;color:var(--jade);font-weight:600;padding:2px 4px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 
 .answer{width:100%;max-width:440px;display:flex;gap:8px}
@@ -571,7 +574,7 @@ async function boot(){
   renderDeckSel();
   resetSession();
   render();
-  Book.init();
+  Book.init(); Rec.load();
   setTimeout(() => repairAllPinyin().catch(() => {}), 1500);
   fixSavedText();
 }
@@ -614,6 +617,58 @@ const TTS = {
   },
   speak(text, rateMul=1){ if (text) this.speakAll([text], rateMul); }
 };
+/* ---------- your own recordings ----------
+   Browser voices can't be told the pinyin, so a word they misread (拗 niù read as ào) can get a recording you make
+   or an audio file you add. It's kept on this device in IndexedDB ("files", key rec:<word>|<pinyin>) and played
+   instead of the voice wherever that word is spoken on its own. */
+const Rec = {
+  keys: new Set(), live: null, url: new Map(),
+  key: (w, p) => "rec:" + w + "|" + String(p || "").trim(),
+  async load(){ try { this.keys = new Set((await Files.keys("files")).filter(k => typeof k === "string" && k.startsWith("rec:"))); } catch (e) {} },
+  has(w, p){ return this.keys.has(this.key(w, p)); },
+  async play(w, p){
+    const k = this.key(w, p); if (!this.keys.has(k)) return false;
+    try {
+      let u = this.url.get(k);
+      if (!u) { const b = await Files.get(k); if (!b) { this.keys.delete(k); return false; } u = URL.createObjectURL(b); this.url.set(k, u); }
+      if ("speechSynthesis" in window) speechSynthesis.cancel();
+      if (this.audio) this.audio.pause();
+      this.audio = new Audio(u); await this.audio.play(); return true;
+    } catch (e) { return false; }
+  },
+  async save(w, p, blob){
+    if (!blob || !blob.size) return;
+    if (blob.size > 3 * 1024 * 1024) return toast("That audio file is too big. Use one under 3 MB.");
+    if (!/^audio\/|^video\/(mp4|webm|ogg)/.test(blob.type || "") && blob.type) return toast("That file isn't audio.");
+    const k = this.key(w, p);
+    try { await Files.set(k, blob); } catch (e) { return toast(quotaError(e) ? "Not enough space on this device to keep the recording." : "Couldn’t save the recording."); }
+    const old = this.url.get(k); if (old) URL.revokeObjectURL(old); this.url.delete(k);
+    this.keys.add(k); toast(`Saved. ${w} (${p}) now plays your recording.`); render(); this.play(w, p);
+  },
+  async del(w, p){ const k = this.key(w, p); try { await Files.del(k); } catch (e) {} this.keys.delete(k); const u = this.url.get(k); if (u) URL.revokeObjectURL(u); this.url.delete(k); render(); },
+  async start(w, p){
+    if (!navigator.mediaDevices || !window.MediaRecorder) return toast("This browser can't record. Use “Add audio file” instead.");
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch (e) { return toast("The microphone wasn't allowed. You can allow it in the browser's site settings, or add an audio file."); }
+    const mr = new MediaRecorder(stream), chunks = [];
+    mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = () => { stream.getTracks().forEach(t => t.stop()); const live = this.live; this.live = null; clearTimeout(live && live.timer);
+      if (live && !live.cancel) this.save(w, p, new Blob(chunks, {type: mr.mimeType || "audio/mp4"})); else render(); };
+    this.live = {w, p, mr, timer: setTimeout(() => this.stop(), 6000)};
+    mr.start(); render();
+  },
+  stop(){ if (this.live && this.live.mr.state !== "inactive") this.live.mr.stop(); },
+  rowHTML(w, p){
+    if (!w || !p) return "";
+    const on = this.live && this.live.w === w && this.live.p === p, has = this.has(w, p);
+    return `<div class="recrow">${on
+      ? `<button type="button" class="btn sm rec-on" data-act="recstop">■ Stop recording</button><span class="hint">Say ${esc(w)} (${esc(p)}) clearly. It stops by itself after 6 seconds.</span>`
+      : has
+        ? `<span class="hint">Plays your recording for ${esc(w)} (${esc(p)}).</span> <button type="button" class="btn sm" data-act="recstart" data-w="${esc(w)}" data-p="${esc(p)}">Record again</button> <button type="button" class="linkish" data-act="recdel" data-w="${esc(w)}" data-p="${esc(p)}">Use the voice instead</button>`
+        : `<span class="hint">Wrong sound?</span> <button type="button" class="btn sm" data-act="recstart" data-w="${esc(w)}" data-p="${esc(p)}">🎙 Record it</button> <label class="btn sm">Add audio file<input type="file" accept="audio/*" hidden data-recfile data-w="${esc(w)}" data-p="${esc(p)}"></label>`}</div>`;
+  }
+};
+// Say a word: your recording for this word and reading if there is one, else the voice
+function sayWord(w, p, text, rateMul){ if (Rec.has(w, p)) { Rec.play(w, p); return; } TTS.speak(text || w, rateMul); }
 function voiceOptionsHTML(){
   const want = S.meta.settings.voice, vs = TTS.list();
   const auto = `<option value="" ${want ? "" : "selected"}>Automatic${!want && TTS.voice ? ` (${esc(TTS.voice.name)})` : ""}</option>`;
@@ -729,7 +784,7 @@ function nextCard(doRender=true){
 }
 function autoPlay(){
   if (!sess.cur || sess.phase !== "run" || S.tab !== "review") return;
-  if (sess.flipped) TTS.speak(sess.cur.w);
+  if (sess.flipped) sayWord(sess.cur.w, sess.cur.p);
 }
 function requeue(id){ sess.again++; sess.queue.splice(Math.min(sess.queue.length, 4), 0, id); }
 function rate(r){
@@ -767,7 +822,7 @@ function master(){
   });
   nextCard();
 }
-function flip(){ if (!sess.cur || sess.phase !== "run" || sess.flipped) return; sess.flipped = true; render(); TTS.speak(sess.cur.w); }
+function flip(){ if (!sess.cur || sess.phase !== "run" || sess.flipped) return; sess.flipped = true; render(); sayWord(sess.cur.w, sess.cur.p); }
 
 /* LCS diff of two char arrays -> flags */
 function align(a, b){
@@ -914,7 +969,7 @@ function renderReview(){
 let Q = {phase:"setup", n:10, type:"word", how:"type", items:[], i:0, res:[], check:null, shown:false, hint:false, hooks:null, pick:null, ink:[], fix:[], lapsed:new Set(), howSet:false};
 function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 const quizTarget = it => it.ss ? it.ss.c : it.phrase ? it.phrase.zh : it.card.w;
-function quizSpeak(slow){ const it = Q.items[Q.i]; if (!it || it.ss) return; TTS.speak(it.phrase ? it.phrase.zh : dictationSpeech(it.card), slow ? 0.7 : 1); }
+function quizSpeak(slow){ const it = Q.items[Q.i]; if (!it || it.ss) return; if (it.phrase) return TTS.speak(it.phrase.zh, slow ? 0.7 : 1); sayWord(it.card.w, it.card.p, dictationSpeech(it.card), slow ? 0.7 : 1); }
 function startQuiz(items){
   const deck = curDeck(); if (!deck || !deck.cards.length) return;
   const fresh = !items;
@@ -950,7 +1005,7 @@ function quizCheck(){
   const inp = $("#qans"); if (!inp || Q.check) return;
   Q.check = checkAnswer(inp.value, quizTarget(Q.items[Q.i]));
   quizRecord(Q.check.correct, inp.value);
-  render(); TTS.speak(quizTarget(Q.items[Q.i])); quizStrokes();
+  render(); { const it = Q.items[Q.i]; if (!it.ss && !it.phrase) sayWord(it.card.w, it.card.p); else TTS.speak(quizTarget(it)); } quizStrokes();
   if (!Q.check.correct && S.meta.settings.autoStory !== false) Story.open(Q.check.b.filter((c, i) => !Q.check.okB[i]), {auto:true});
 }
 // The stroke panel covers the bottom of the card, so it carries the quiz's own buttons.
@@ -977,7 +1032,7 @@ function quizPick(k){   // same-sound question
   if (!ok && S.meta.settings.autoStory !== false) Story.open([it.ss.c, it.ss.opts[k]], {auto:true});
 }
 function quizReveal(){
-  if (Q.how === "type" || Q.shown) return; Q.shown = true; Ink.opts = false; render(); TTS.speak(quizTarget(Q.items[Q.i]));
+  if (Q.how === "type" || Q.shown) return; Q.shown = true; Ink.opts = false; render(); { const it = Q.items[Q.i]; if (!it.ss && !it.phrase) sayWord(it.card.w, it.card.p); else TTS.speak(quizTarget(it)); }
   if (Q.how === "paper") quizStrokes();   // on screen, stroke order is a button so it doesn't cover your writing
 }
 function quizNext(){
@@ -1309,7 +1364,11 @@ const Backup = {
         return;
       }
       this.busy = "Collecting the textbooks…"; this.show();
-      const entries = [{name: "backup.json", data: new Blob([JSON.stringify(Object.assign(this.base("full"), {books}))], {type: "application/json"})}];
+      await Rec.load();
+      const recs = [], recFiles = [];
+      for (const k of Rec.keys) { const b = await Files.get(k); if (!b) continue; const i = recs.length, [w, p] = k.slice(4).split("|");
+        recs.push({w, p, type: b.type || "audio/mp4", file: `recs/${i}.audio`}); recFiles.push({name: `recs/${i}.audio`, data: b}); }
+      const entries = [{name: "backup.json", data: new Blob([JSON.stringify(Object.assign(this.base("full"), {books, recs}))], {type: "application/json"})}, ...recFiles];
       for (const b of books) {
         const c = await Files.get(b.id, "covers"); if (c) entries.push({name: `covers/${b.id}.jpg`, data: c});
         const f = await Files.get(b.id, "pdfs"); if (f) entries.push({name: `pdfs/${b.id}.pdf`, data: f});
@@ -1322,7 +1381,7 @@ const Backup = {
   },
   // Read a backup file without changing anything
   async open(file){
-    let data, covers = {}, pdfs = {};
+    let data, covers = {}, pdfs = {}, recs = [];
     const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
     if (head[0] === 0x50 && head[1] === 0x4b) {
       const z = await Zip.read(file), j = z.get("backup.json"); if (!j) throw new Error("bad");
@@ -1330,6 +1389,11 @@ const Backup = {
       for (const [n, b] of z) {
         let m = n.match(/^covers\/([\w-]{1,40})\.jpg$/); if (m) covers[m[1]] = new Blob([b], {type: "image/jpeg"});
         m = n.match(/^pdfs\/([\w-]{1,40})\.pdf$/); if (m) pdfs[m[1]] = new Blob([b], {type: "application/pdf"});
+      }
+      for (const r of Array.isArray(data.recs) ? data.recs : []) {   // your recordings: short words with pinyin, small audio files
+        if (!r || typeof r.w !== "string" || typeof r.p !== "string" || r.w.length > 12 || r.p.length > 60 || !hasHan(r.w) || /\|/.test(r.w)) continue;
+        const b = z.get(String(r.file || "")); if (!b || !/^recs\/\d{1,5}\.audio$/.test(r.file) || b.size > 3 * 1024 * 1024) continue;
+        recs.push({w: r.w, p: r.p, blob: new Blob([b], {type: /^(audio\/[\w.+-]+|video\/(mp4|webm|ogg))(;[\w=.,\s-]{0,40})?$/.test(r.type) ? r.type : "audio/mp4"})});
       }
     } else {
       data = JSON.parse(await file.text());
@@ -1341,7 +1405,7 @@ const Backup = {
       if (!h.includes("%PDF-")) delete pdfs[id];
     }
     const books = data.books || [], cards = data.meta.decks.reduce((t, d) => t + ((data.decks[d.id] || {}).cards || []).length, 0);
-    return {name: file.name, data, covers, pdfs, books: books.length, files: Object.keys(pdfs).length, decks: data.meta.decks.length, cards,
+    return {name: file.name, data, covers, pdfs, recs, books: books.length, files: Object.keys(pdfs).length, decks: data.meta.decks.length, cards,
       size: Object.values(pdfs).reduce((t, b) => t + b.size, 0)};
   },
   check(d){
@@ -1437,10 +1501,14 @@ const Backup = {
         }
       }
       saveMeta(); Store.flushAll(); await Library.reload();
+      await Rec.load(); let recN = 0;
+      for (const r of p.recs || []) if (replace || !Rec.has(r.w, r.p)) { try { await Files.set(Rec.key(r.w, r.p), r.blob); recN++; } catch (e) {} }
+      await Rec.load(); Rec.url.forEach(u => URL.revokeObjectURL(u)); Rec.url.clear(); report.recs = recN;
       applyTheme(); TTS.pick(); renderDeckSel(); resetSession(); Book.reset(); Focus = null; R.lesson = null; R.sel = null; Q.phase = "setup";
       this.pending = null; this.confirm = false; render();
       const bits = [replace ? `Replaced with ${report.decks} deck${report.decks === 1 ? "" : "s"}` : `Merged: ${report.decks} new deck${report.decks === 1 ? "" : "s"}, ${report.cards} new card${report.cards === 1 ? "" : "s"}`];
       if (d.books) bits.push(`${report.books} new textbook${report.books === 1 ? "" : "s"}${report.files ? `, ${report.files} PDF file${report.files === 1 ? "" : "s"} saved` : ""}`);
+      if (report.recs) bits.push(`${report.recs} recording${report.recs === 1 ? "" : "s"}`);
       toast(bits.join("; ") + "." + (report.failed.length ? " Not saved: " + report.failed.join(" · ") : ""));
     } catch (e) { console.warn(e); toast("Couldn’t finish restoring. Nothing was removed; try again."); }
     finally { this.busy = null; this.show(); }
@@ -1895,7 +1963,8 @@ function sheetHTML(){
   return `<div class="sheet" role="dialog" aria-label="Word details"><div class="sheet-in">
     <div class="tzg-row">${[...s.w].map(ch => tzg(ch, "sm")).join("")}</div>
     <div class="sgrow">
-      <div class="row"><span class="py" style="font-size:22px">${esc(s.p)}</span><button class="icon-btn" data-say="${esc(s.say || s.w)}" aria-label="Play ${esc(s.w)}">${ICON_PLAY}</button><button type="button" class="btn sm" data-act="strokes" data-w="${esc(s.w)}">笔顺 Stroke order</button><button type="button" class="btn sm" data-act="story" data-w="${esc(s.w)}">Story</button><button class="linkish" data-act="rclose" style="margin-left:auto">Close</button></div>
+      <div class="row"><span class="py" style="font-size:22px">${esc(s.p)}</span><button class="icon-btn" data-sayw="${esc(s.w)}" data-p="${esc(s.p || "")}" data-say2="${esc(s.say || s.w)}" aria-label="Play ${esc(s.w)}">${ICON_PLAY}</button><button type="button" class="btn sm" data-act="strokes" data-w="${esc(s.w)}">笔顺 Stroke order</button><button type="button" class="btn sm" data-act="story" data-w="${esc(s.w)}">Story</button><button class="linkish" data-act="rclose" style="margin-left:auto">Close</button></div>
+      ${Rec.rowHTML(s.w, s.p)}
       ${s.m ? `<div style="font-size:18px">${esc(s.m)}</div>` : ""}
       ${oddWord([s.w, s.p, ""]) ? `<p class="odd-note">This character doesn’t look right: it has no known pinyin, so it was probably copied wrongly from the PDF. Compare it with your book and correct it. <button class="linkish" data-act="redit">Edit text</button></p>` : ""}
       ${s.m || cards.some(c => c.w === s.w) ? "" : dictHTML(s)}
@@ -3740,9 +3809,10 @@ document.addEventListener("click", e => {
   if (ds.ss) { const [k, v] = ds.ss.split(":"); S.meta.settings[k] = (k === "sessSize" && v !== "all") ? +v : v; saveMeta(); return render(); }
   if (ds.rate && t.tagName === "BUTTON") return rate(+ds.rate);
   if (ds.say) return TTS.speak(ds.say);
+  if (ds.sayw !== undefined) return sayWord(ds.sayw, ds.p, ds.say2);
   if (ds.q) { const [k, v] = ds.q.split(":"); Q[k] = (k === "n" && v !== "all") ? +v : v; if (k === "how") { S.meta.settings.quizHow = v; saveMeta(); } return render(); }
-  if (ds.tk) { const [pi, ri, ti] = ds.tk.split(":").map(Number); const t = curLesson().passages[pi].paras[ri][ti]; const say = wordSpeech(curLesson().passages[pi].paras[ri], ti); R.sel = {key:ds.tk, w:t[0], p:t[1], m:t[2], say}; render(); return TTS.speak(say); }
-  if (ds.card) { const c = curDeck().cards.find(x => x.id === ds.card); if (c) { R.sel = {key:"c"+c.id, w:c.w, p:c.p, m:""}; render(); TTS.speak(c.w); } return; }
+  if (ds.tk) { const [pi, ri, ti] = ds.tk.split(":").map(Number); const t = curLesson().passages[pi].paras[ri][ti]; const say = wordSpeech(curLesson().passages[pi].paras[ri], ti); R.sel = {key:ds.tk, w:t[0], p:t[1], m:t[2], say}; render(); return sayWord(t[0], t[1], say); }
+  if (ds.card) { const c = curDeck().cards.find(x => x.id === ds.card); if (c) { R.sel = {key:"c"+c.id, w:c.w, p:c.p, m:""}; render(); sayWord(c.w, c.p); } return; }
   if (ds.rview) { S.meta.settings.readView = ds.rview; saveMeta(); return render(); }
   if (ds.rl || ds.rstep) {
     let id = ds.rl;
@@ -3776,6 +3846,9 @@ document.addEventListener("click", e => {
     case "newround": roundSet().clear(); S.meta.settings.sessKind = "practice"; saveMeta(); resetSession(); return render();
     case "nolimit": { const p = curProg(); ensureDaily(p); p.daily.extra[S.mode] = (p.daily.extra[S.mode]||0) + newAllowanceGap(); saveProg(S.meta.current); return render(); }
     case "vtest": return TTS.speak(VOICE_SAMPLE);
+    case "recstart": return Rec.start(ds.w, ds.p);
+    case "recstop": return Rec.stop();
+    case "recdel": return Rec.del(ds.w, ds.p);
     case "qstart": case "qnew": return startQuiz();
     case "qcheck": return quizCheck();
     case "qnext": return quizNext();
@@ -3845,6 +3918,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("change", e => {
   if (e.target.dataset && e.target.dataset.fsel != null && F && F.lessons) { scanLesson(e.target.dataset.fsel).sel = e.target.checked; return render(); }
+  if (e.target.matches && e.target.matches("[data-recfile]")) { const f = e.target.files && e.target.files[0]; if (f) Rec.save(e.target.dataset.w, e.target.dataset.p, f); e.target.value = ""; return; }
   if (e.target.id === "voiceSel") { S.meta.settings.voice = e.target.value; saveMeta(); TTS.pick(); e.target.innerHTML = voiceOptionsHTML(); return TTS.speak(VOICE_SAMPLE); }
   const tg = e.target.dataset && e.target.dataset.tog;
   if (tg) { S.meta.settings[tg] = e.target.checked; saveMeta(); render(); }

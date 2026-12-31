@@ -229,6 +229,7 @@ After that, intervals adapt to how each word goes. **Again** also brings the wor
 
 - **A Chinese keyboard** (pinyin input) to type answers.
 - **A Mandarin voice on your device.** Audio uses your browser's built-in text-to-speech. Pick a voice under **Decks → Voice**. In Chrome, "Google 普通话（中国大陆）" usually sounds best and is chosen automatically when available. If the app warns that no Chinese voice was found, add Mandarin (Chinese, China) speech in your system's language or accessibility settings and reload.
+- **Fixing a word the voice says wrong.** Browser voices choose their own pronunciation and can't be told the pinyin, so some words come out wrong (for example 拗 niù, read as ào). Tap the word in Reading, then **🎙 Record it** or **Add audio file**. From then on the app plays your recording for that word and reading in Reading, flashcards and the Quiz. **Use the voice instead** removes it. Recordings stay on this device and are included in the **Complete library** backup. Whole lines and lessons are still read by the voice.
 - A modern browser: Chrome, Edge, Safari, or Firefox.
 
 ## Your data
