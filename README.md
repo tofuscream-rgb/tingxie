@@ -156,7 +156,19 @@ A pack is a `.json` file. It contains no pictures, only where they sit on the pa
 
 There are three more types: `spots` (mark places on a picture), `draw` (write on part of the page) and `read` (read `pages` aloud, or recite them with `recite`). `page` is the PDF page, and `a` holds the right answers, counted from 0. Leave out `bank` to type the answer. `answers` is `reference` unless the answers come from the publisher (`official`).
 
+### Mistake notebook (错题本)
+
+Open it from **Quiz** or from a textbook's notebook. It keeps the dictation words and textbook exercises you got wrong in the current deck, with your answer (handwriting included), the correct answer, the lesson and page, and how often you missed it.
+
+- **Try again** repeats one mistake; **Retry exercises** and **Dictate missed words** go through all of them.
+- A mistake moves to **Learned** once you get it right on two different days, or when you tap **I know this now**.
+- **Often mixed up** lists characters you wrote in place of each other.
+- **Extra practice** makes "which character fits?" questions from words in your deck. They're labelled as made by the app.
+- It doesn't change flashcard ratings, and it's included in backups.
+
 ### Page view: read the real textbook pages
+
+If a page prints no pinyin, the **Pinyin** switch shows generated pinyin above the lesson's words. If the page prints its own, the switch hides or shows that.
 
 In **Reading**, choose a textbook from your shelf for the current deck to read each lesson on the real textbook pages instead of as plain text. **Read** on a textbook does the same.
 

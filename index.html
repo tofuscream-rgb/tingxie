@@ -307,6 +307,11 @@ h3{margin:22px 0 10px;font-size:18px}
 .pvcov,.pvtaps{position:absolute;inset:0}
 .pv:not(.nopy) .pvcov{display:none}
 .pvcov i{position:absolute;border-radius:2px}
+.pvpage{container-type:inline-size}
+.pvpy{position:absolute;display:flex;justify-content:space-around;pointer-events:none;font-family:Figtree,system-ui,sans-serif;font-weight:500;line-height:1.15;color:#22705F;white-space:nowrap}
+.pvpy i{font-style:normal;flex:1 1 0;min-width:0;display:flex;justify-content:center}
+.pv.nopy .pvpy{display:none}
+.chip ruby{ruby-position:over;margin:0 .07em}.chip rt{font-family:Figtree,system-ui,sans-serif;font-size:.5em;color:var(--muted)}
 .pvtk{position:absolute;border-radius:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pvtk:hover{background:rgba(34,112,95,.12)}
 .pv.hl .pvtk.v{background:rgba(34,112,95,.2)}
@@ -342,6 +347,16 @@ h3{margin:22px 0 10px;font-size:18px}
 .nb-ls{list-style:none;margin:0;padding:0}
 .nb-flat{margin:12px 0;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:0 12px}
 .nb-flat>li:first-child{border-top:0}
+.er-list{list-style:none;margin:12px 0;padding:0;display:grid;gap:10px}
+.er-item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.er-item p{margin:4px 0}.er-item h4{margin:0 0 4px;font-size:13px;color:var(--muted)}
+.er-q{margin:8px 0;font-size:17px}.er-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 18px}
+.er-two>div{background:var(--surface-2);border-radius:10px;padding:10px;overflow-wrap:anywhere}
+.er-big{font-size:28px}.er-ink{display:flex;flex-wrap:wrap;gap:6px}
+.er-ink svg{width:72px;height:72px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.er-ink polyline{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.er-pairs{display:flex;flex-wrap:wrap;gap:8px 18px}.er-pair{display:inline-flex;align-items:center;gap:6px}
+.nb-sum+.panel{margin-top:12px}.er-filt{gap:8px;margin-top:14px}.er-filt select{min-height:40px;max-width:100%}
 .ex-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .ex-list button{width:100%;display:flex;gap:10px;text-align:left;align-items:flex-start;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;padding:10px;font:inherit;min-height:48px;cursor:pointer}
 .ex-mark{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--muted)}
@@ -942,6 +957,8 @@ function renderDeckSel(){
 function render(){
   $("main").classList.remove("has-sheet");
   document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === S.tab)));
+  if (Err.view && Err.view.tab !== S.tab) Err.view = null;
+  if (Err.view && curDeck()) { $("#app").innerHTML = Err.html(); Err.mount(); return Split.update(); }
   if (S.tab === "review") renderReview();
   else if (S.tab === "quiz") renderQuiz();
   else if (S.tab === "reading") renderReading();
@@ -1083,13 +1100,13 @@ function startQuiz(items){
   render(); quizSpeak();
 }
 function quizRecord(ok, input){
-  const it = Q.items[Q.i]; Q.res[Q.i] = {ok, input};
+  const it = Q.items[Q.i]; Q.res[Q.i] = {ok, input}; Err.quiz(it, ok, input);
   if (it.card && !it.ss) { const p = curProg(); p.dict ||= {}; const d = p.dict[it.card.id] ||= {ok:0, miss:0}; if (ok) d.ok++; else d.miss++; d.last = Date.now(); d.lastOk = ok; saveProg(S.meta.current); }
   if (it.card && !it.ss && (Q.how === "paper" || Q.how === "ink")) {   // handwriting has its own schedule, apart from flashcard ratings
     const p = curProg(), st = p.srs[it.card.id] || {};
     p.srs[it.card.id] = Object.assign({}, st, {write: schedule(st.write, ok ? 3 : 1)}); saveProg(S.meta.current);
   }
-  if (!ok && !Q.lapsed.has(it.card.id)) {
+  if (!ok && !(it.ss && it.ss.gap) && !Q.lapsed.has(it.card.id)) {   // extra practice leaves flashcards alone
     Q.lapsed.add(it.card.id);
     const p = curProg(), st = p.srs[it.card.id] || {};
     if (!st.m) { p.srs[it.card.id] = Object.assign({}, st, {read: schedule(st.read, 1)}); saveProg(S.meta.current); }
@@ -1149,7 +1166,7 @@ function renderQuiz(){
         <div class="field"><label>Answer by</label><div class="seg">${opt("how","type","Typing")}${opt("how","paper","Writing on paper")}${opt("how","ink","Writing on screen")}</div></div>
       </div>
       <p class="hint">${Q.how === "paper" ? "Write each answer in your notebook, reveal it, then mark whether you got it right." : Q.how === "ink" ? "Write each answer on screen with your Apple Pencil or finger. Nothing is shown until you reveal the answer; then compare and mark whether you got it right." : "Type each answer with your Chinese keyboard."}</p>
-      <button class="btn primary" data-act="qstart">Start quiz</button></div>`;
+      <div class="row"><button class="btn primary" data-act="qstart">Start quiz</button><button class="btn" data-er="open"><span class="han">错题本</span> Mistakes to review (${Err.due(S.meta.current).length})</button></div></div>`;
   } else if (Q.phase === "run") {
     const it = Q.items[Q.i], target = quizTarget(it), n = [...normalize(target)].length, N = Q.items.length;
     const right = Q.res.filter(r => r && r.ok).length, answered = Q.res.filter(Boolean).length;
@@ -1159,11 +1176,11 @@ function renderQuiz(){
     const storyBtn = `<button class="btn" data-act="story" data-w="${esc(target)}">Story</button>`;
     if (it.ss) {
       const s = it.ss, done = Q.pick != null;
-      inner = `<p class="st-eye" style="margin:26px 0 0">Same sound, which character?</p>
-        <div style="font-size:20px;text-align:center"><b>${esc(s.viet)}</b>: which one is “${esc(s.hv)}”?</div>
+      inner = `<p class="st-eye" style="margin:26px 0 0">${s.gap ? "Which character fits?" : "Same sound, which character?"}</p>
+        ${s.gap ? `<div class="han" style="font-size:44px;text-align:center">${esc(s.gap)}</div><div style="text-align:center">${esc(s.py)}${s.viet ? ` · ${esc(s.viet)}` : ""}</div><p class="hint">Extra practice made by the app, not from your textbook</p>` : `<div style="font-size:20px;text-align:center"><b>${esc(s.viet)}</b>: which one is “${esc(s.hv)}”?</div>`}
         <div class="ss-opts">${s.opts.map((x, k) => `<button type="button" class="han ${done ? (x === s.c ? "ok" : k === Q.pick ? "bad" : "") : ""}" data-ss-pick="${k}" ${done ? "disabled" : ""}>${esc(x)}</button>`).join("")}</div>
         ${done ? `<div class="verdict ${s.opts[Q.pick] === s.c ? "ok" : "bad"}">${s.opts[Q.pick] === s.c ? "Correct" : "Not quite"}</div>
-          <div class="hint" style="text-align:center"><span class="han" style="font-size:18px;color:var(--ink)">${esc(s.hanzi)}</span> = ${esc(s.viet)}<br>${esc(s.why)}</div>
+          <div class="hint" style="text-align:center"><span class="han" style="font-size:18px;color:var(--ink)">${esc(s.hanzi)}</span>${s.viet ? ` = ${esc(s.viet)}` : ""}<br>${esc(s.why)}</div>
           <div class="row">${storyBtn}<button class="btn primary" data-act="qnext">${Q.i < N-1 ? "Next word (Enter)" : "See results (Enter)"}</button></div>` : ""}`;
     } else if (Q.how === "type") {
       inner = !Q.check
@@ -1199,7 +1216,7 @@ function renderQuiz(){
     }
     html = `<div class="row" style="justify-content:space-between"><b>Word ${Q.i+1} of ${N}</b><span class="hint">${answered ? `${right} of ${answered} right` : ""}</span><button class="linkish" data-act="qend">End quiz</button></div>
       <div class="qbar"><span style="width:${(Q.i/N)*100}%"></span></div>
-      <div class="card enter${Q.how === "ink" && Ink.full && !it.ss ? " ink-full" : ""}" style="min-height:320px"><span class="cardtag">${it.ss ? "Same sound" : it.phrase ? "Phrase" : "Word"}</span>
+      <div class="card enter${Q.how === "ink" && Ink.full && !it.ss ? " ink-full" : ""}" style="min-height:320px"><span class="cardtag">${it.ss ? it.ss.gap ? "Extra practice" : "Same sound" : it.phrase ? "Phrase" : "Word"}</span>
         ${it.ss ? "" : `<div class="row" style="margin-top:10px"><button type="button" class="big-play" data-act="qplay" aria-label="Play again">${ICON_PLAY}</button><button class="btn" data-act="qslow">Slower</button></div>`}
         ${inner}
       </div>
@@ -1209,12 +1226,12 @@ function renderQuiz(){
     const pct = N ? right / N : 0;
     const msg = right === N ? "Perfect score" : pct >= 0.8 ? "Nicely done" : "Keep going";
     html = `<div class="panel"><div class="empty" style="padding:10px 0 0"><div class="qscore">${right}<span> / ${N}</span></div><h2>${msg}</h2>
-      ${missed.length ? `<p>The ${missed.length} word${missed.length>1?"s":""} you missed ${missed.length>1?"are":"is"} now in your flashcard reviews.</p>` : ""}</div>
+      ${missed.length && !Q.items.every(it => it.ss && it.ss.gap) ? `<p>The ${missed.length} word${missed.length>1?"s":""} you missed ${missed.length>1?"are":"is"} now in your flashcard reviews.</p>` : ""}</div>
       <ul class="qres">${Q.items.map((it,i) => { const r = Q.res[i] || {ok:false, input:""}; const t = quizTarget(it);
         return `<li>${Q.ink[i] && !Ink.blank(Q.ink[i]) ? `<div class="ink-pad ink-thumbs" data-ink-pad="thumb" data-i="${i}" title="What you wrote"></div>` : ""}<div class="tzg-row">${[...normalize(t)].map(ch => tzg(ch, "xs " + (r.ok ? "ok" : "bad"))).join("")}</div>
-          <div class="info">${it.ss ? `<b>Same sound</b> ${esc(it.ss.viet)} · ${esc(it.ss.hv)}` : `<b>${esc(it.phrase && it.phrase.py || it.card.p)}</b> ${esc(it.phrase ? it.phrase.en : it.card.m)}`}${!r.ok && r.input ? `<div class="wrote">${it.ss ? "You picked" : "You wrote"} <span class="zh">${esc(r.input)}</span></div>` : ""}</div>
+          <div class="info">${it.ss ? it.ss.gap ? `<b class="han">${esc(it.ss.hanzi)}</b> ${esc(it.ss.py)} ${esc(it.ss.viet)}` : `<b>Same sound</b> ${esc(it.ss.viet)} · ${esc(it.ss.hv)}` : `<b>${esc(it.phrase && it.phrase.py || it.card.p)}</b> ${esc(it.phrase ? it.phrase.en : it.card.m)}`}${!r.ok && r.input ? `<div class="wrote">${it.ss ? "You picked" : "You wrote"} <span class="zh">${esc(r.input)}</span></div>` : ""}</div>
           <button type="button" class="icon-btn" data-say="${esc(t)}" aria-label="Play ${esc(t)}">${ICON_PLAY}</button></li>`; }).join("")}</ul>
-      <div class="row">${missed.length ? `<button class="btn primary" data-act="qretry">Retry the ${missed.length} missed</button>` : ""}<button class="btn ${missed.length ? "" : "primary"}" data-act="qnew">New quiz</button><button class="btn" data-act="qsetup">Change settings</button></div></div>`;
+      <div class="row">${missed.length ? `<button class="btn primary" data-act="qretry">Retry the ${missed.length} missed</button>` : ""}<button class="btn ${missed.length ? "" : "primary"}" data-act="qnew">New quiz</button>${Focus && Focus.err ? "" : `<button class="btn" data-er="open">Mistake notebook</button>`}<button class="btn" data-act="qsetup">Change settings</button></div></div>`;
   }
   app.innerHTML = `<div id="notice">${noticeHTML()}</div>${html}`;
   const inp = $("#qans"); if (inp) setTimeout(() => inp.focus({preventScroll:true}), 30);
@@ -1561,6 +1578,7 @@ const Backup = {
   mergeDeck(tid, bd, bp, sameDeck){
     const deck = S.decks[tid], prog = S.prog[tid] ||= {srs: {}, daily: {}}; let added = 0;
     prog.srs ||= {};
+    const mistake = (from, to) => { const x = (bp.err || {})[from], y = (prog.err || {})[to]; if (x && typeof x === "object" && (!y || (x.t || 0) > (y.t || 0))) (prog.err ||= {})[to] = x; };
     const byId = new Map(deck.cards.map(c => [c.id, c])), byKey = new Map(deck.cards.map(c => [cardKey(c.w, c.p), c]));
     for (const c of bd.cards) {
       let t = sameDeck ? byId.get(c.id) : null;
@@ -1574,11 +1592,15 @@ const Backup = {
       const b = (bp.srs || {})[c.id]; if (b) prog.srs[t.id] = this.mergeSrs(prog.srs[t.id], b);
       const db = (bp.dict || {})[c.id], da = (prog.dict || {})[t.id];
       if (db && (!da || (db.last || 0) > (da.last || 0))) (prog.dict ||= {})[t.id] = db;
+      mistake("d:" + c.id, "d:" + t.id);
     }
     deck.lessons ||= [];
     for (const L of bd.lessons || []) if (L && L.id && !deck.lessons.some(x => x.id === L.id)) deck.lessons.push(L);
     for (const [k, v] of Object.entries(bp.read || {})) if (!(prog.read ||= {})[k] || prog.read[k] < v) prog.read[k] = v;
     for (const [k, v] of Object.entries(bp.ex || {})) if (v && (!(prog.ex ||= {})[k] || (prog.ex[k].last || 0) < (v.last || 0))) prog.ex[k] = v;
+    for (const k of Object.keys(bp.err || {})) if (k.startsWith("x:")) mistake(k, k);
+    for (const [k, v] of Object.entries(bp.mix || {})) if (v && (!(prog.mix ||= {})[k] || (prog.mix[k].n || 0) < (v.n || 0))) prog.mix[k] = v;
+    delete prog.errSeed;   // look again for older mistakes the backup brought in
     saveDeck(tid); saveProg(tid);
     return added;
   },
@@ -2150,7 +2172,7 @@ function renderReadingBody(){
       <button class="btn danger" data-act="rdel">${D.confirm === "l" + L.id ? "Tap again to remove" : "Remove passage"}</button>
     </div>
     <p class="hint" style="margin:0 0 6px"><span class="han" style="font-size:18px;color:var(--ink)">${esc(L.title)}</span>${L.pages ? `, textbook pages ${esc(L.pages)}` : ""}. Tap any word for its meaning.${oddChars(L).length ? ` <span class="pill" style="color:var(--bad);border-color:var(--bad)" title="Characters with no known pinyin, outlined in red">${oddChars(L).length} character${oddChars(L).length === 1 ? "" : "s"} to check</span>` : ""}${L.scanned ? ` <span class="pill" title="Found by scanning a textbook PDF">auto-scanned</span>` : ""}</p>
-    ${own ? own.map(([t, cs]) => `<div class="chips"><span class="hint">${t}</span>${cs.map(c => `<button type="button" class="chip han" data-card="${c.id}">${esc(c.w)}</button>`).join("")}</div>`).join("") : vocab.length ? `<div class="chips"><span class="hint">Deck words in this lesson:</span>${vocab.map(c => `<button type="button" class="chip han" data-card="${c.id}">${esc(c.w)}</button>`).join("")}</div>` : ""}
+    ${own ? own.map(([t, cs]) => `<div class="chips"><span class="hint">${t}</span>${cs.map(c => `<button type="button" class="chip han" data-card="${c.id}">${set.readPy === false ? esc(c.w) : rubyHTML(c.w, c.p)}</button>`).join("")}</div>`).join("") : vocab.length ? `<div class="chips"><span class="hint">Deck words in this lesson:</span>${vocab.map(c => `<button type="button" class="chip han" data-card="${c.id}">${set.readPy === false ? esc(c.w) : rubyHTML(c.w, c.p)}</button>`).join("")}</div>` : ""}
     ${R.edit === L.id ? editHTML(L) : pages || `${pageView ? pageViewNote(L) : ""}<div class="read ${set.readPy === false ? "nopy" : ""} ${set.readHl === false ? "" : "hl"}">${pass}</div>`}
     ${sheetHTML()}`;
   if (pages && R.edit !== L.id) Book.mount(L, isV);
@@ -2970,7 +2992,7 @@ let Focus = null;   // {deck, ids:Set, label, book, lesson}
 const focusCards = () => { const d = curDeck(); if (!d) return []; return Focus && Focus.deck === S.meta.current ? d.cards.filter(c => Focus.ids.has(c.id)) : d.cards; };
 function focusBarHTML(){
   return `<div class="focusbar"><span>Studying <b class="han">${esc(Focus.label)}</b> · ${focusCards().length} cards</span>
-    ${Focus.book ? `<button class="btn sm" data-nb="back">Back to the notebook</button>${Split.button()}` : ""}<button class="btn sm" data-nb="unfocus">Whole deck</button></div>`;
+    ${Focus.err ? `<button class="btn sm" data-er="return">Back to mistakes</button>` : ""}${Focus.book ? `<button class="btn sm" data-nb="back">Back to the notebook</button>${Split.button()}` : ""}<button class="btn sm" data-nb="unfocus">Whole deck</button></div>`;
 }
 // What a card's progress says: flashcard familiarity (FSRS) and dictation results are kept apart
 function cardState(p, c){
@@ -3029,13 +3051,14 @@ function notebookHTML(b){
       <div class="row" style="gap:8px;margin-top:10px">
         ${last ? `<button class="btn primary" data-nb="resume" data-l="${esc(last.id)}">Resume: <span class="han">${esc(last.title)}</span></button>` : ""}
         <button class="btn" data-nb="cards" data-scope="book">All flashcards</button>
+        <button class="btn" data-er="open" data-book="${esc(b.id)}"><span class="han">错题本</span> Mistakes (${Err.due(did).length})</button>
         <button class="btn" data-nb="weak">Weak characters (${tot.missed.length + allIds.filter(id => { const c = deck.cards.find(x => x.id === id); return c && !cardState(p, c).familiar && cardState(p, c).seen; }).length})</button>
         <button class="btn" data-nb="build">Update flashcards</button>
         <button class="btn" data-nb="csv" data-scope="book">Export CSV</button>
         <button class="btn" data-nb="print" data-scope="book">Print</button>
         <label class="btn">${Ex.packs.get(b.id) ? "Replace exercise pack" : "Add exercise pack"}<input type="file" id="expack" accept=".json,application/json" hidden></label>
       </div>
-      ${Ex.packs.get(b.id) ? `<p class="hint">Exercises: ${Ex.packs.get(b.id).exercises.filter(e => (p.ex || {})[e.id]?.done).length} of ${Ex.packs.get(b.id).exercises.length} finished.</p>` : ""}
+      ${Ex.packs.get(b.id) ? `<p class="hint">Exercises: ${Ex.statsText(Ex.stats(b, all))}</p>` : ""}
       ${checkN ? `<p class="hint">⚠ ${checkN} card${checkN === 1 ? " has" : "s have"} a meaning, example or translation that couldn't be found. They're marked in the lists below; edit them in Decks.</p>` : ""}
       ${b.notebook && !b.notebook.dict ? `<p class="an-flag">The dictionary couldn't load when the flashcards were made, so meanings are missing. Tap “Update flashcards” when you're online.</p>` : ""}
     </div>
@@ -3075,9 +3098,9 @@ function lessonBodyHTML(L, deck, p, st, b){
       ${hasWrite ? `<button class="btn" data-nb="dict" data-scope="lesson:${esc(L.id)}" data-cat="write">会写 characters (${hasWrite})</button>` : ""}
       <button class="btn" data-nb="dict" data-scope="lesson:${esc(L.id)}" data-cat="all" ${st.n ? "" : "disabled"}>All lesson characters (${st.n})</button>
       <span class="hint">${st.dict === null ? "No dictation yet" : `${st.dict}% right so far`}</span></div></section>
-    <section><h3>错字复习 <span class="hint">Mistakes</span></h3>${missed.length ? `<p class="han nb-missed">${missed.map(c => `<button class="nb-ch" data-nb="story" data-w="${esc(c.w)}">${esc(c.w)}</button>`).join("")}</p>
+    <section><h3>错题复习 <span class="hint">Mistakes</span></h3>${(n => n ? `<p><button class="btn" data-er="open" data-book="${esc(b.id)}" data-l="${esc(L.id)}">Mistake notebook: ${n} to review</button></p>` : "")(Err.due(Notebook.deckFor(b), L.id).length)}${missed.length ? `<p class="han nb-missed">${missed.map(c => `<button class="nb-ch" data-nb="story" data-w="${esc(c.w)}">${esc(c.w)}</button>`).join("")}</p>
       <div class="row" style="gap:8px"><button class="btn" data-nb="cards" data-scope="ids:${esc(missed.map(c => c.id).join(","))}" data-label="${esc(L.title)}: mistakes">Flashcards</button><button class="btn" data-nb="dict" data-scope="ids:${esc(missed.map(c => c.id).join(","))}" data-label="${esc(L.title)}: mistakes">Dictation</button><button class="btn" data-nb="print" data-scope="ids:${esc(missed.map(c => c.id).join(","))}" data-label="${esc(L.title)}: mistakes">Print</button></div>` : `<p class="hint">Nothing missed yet.</p>`}</section>
-    <section><h3>学习进度 <span class="hint">Progress</span></h3><p class="hint">Reading: ${read ? `read ${ago(read)}` : "not read yet"} · Flashcards: ${st.familiar} of ${st.n} known · Dictation: ${st.dict === null ? "not practised" : `${st.dict}% right`} · Can write: ${st.canWrite} of ${st.n}${st.readNotWrite ? ` · <b>${st.readNotWrite}</b> you can read but not write yet` : ""} · Last studied ${ago(st.last)}</p></section>
+    <section><h3>学习进度 <span class="hint">Progress</span></h3><p class="hint">Reading: ${read ? `read ${ago(read)}` : "not read yet"} · Flashcards: ${st.familiar} of ${st.n} known · Dictation: ${st.dict === null ? "not practised" : `${st.dict}% right`} ${(x => x.n && x.done + x.shown + (x.first !== null) ? ` · Exercises: ${Ex.statsText(x)}` : "")(Ex.stats(b, [L]))} · Can write: ${st.canWrite} of ${st.n}${st.readNotWrite ? ` · <b>${st.readNotWrite}</b> you can read but not write yet` : ""} · Last studied ${ago(st.last)}</p></section>
   </div>`;
 }
 // Which cards a button means: one lesson, a unit, the whole textbook, the ticked lessons, or a list of ids
@@ -3264,15 +3287,24 @@ const Ex = {
   },
   current(){
     const v = this.view; if (!v) return null;
+    if (v.queue) {   // retrying mistakes: the exercises come from several lessons
+      const b = Library.get(v.book), l = b && b.structure ? v.queue.map(id => this.find(b, id)).filter(Boolean) : [], i = Math.max(0, l.findIndex(e => e.id === v.ex)), e = l[i]; if (!e) return null;
+      const L = b.structure.units.flatMap(u => u.lessons).find(x => e.page >= x.from && e.page <= (x.to || x.from)); return L ? {b, L, l, i, e} : null;
+    }
     const b = Library.get(v.book), L = b && b.structure && b.structure.units.flatMap(u => u.lessons).find(x => x.id === v.lesson); if (!L) return null;
     const l = this.list(b, L), i = Math.max(0, l.findIndex(e => e.id === v.ex)), e = l[i]; if (!e) return null;
     return {b, L, l, i, e};
   },
+  find(b, id){ const pack = this.packs.get(b.id), e = pack && pack.exercises.find(x => x.id === id); if (e) return e; const m = /^page(\d+)$/.exec(id); return m ? {id, page: +m[1], name: "", free: true, parts: []} : null; },
+  async openQueue(b, queue, ex, back){ await this.load(b.id); this.view = {book: b.id, queue, ex, back}; const c = this.current(); if (!c) { this.view = null; return render(); } this.writing = !!c.e.free; R.sel = null; render(); window.scrollTo(0, 0); },
+  stats(b, Ls){ const P = this.prog(b), l = Ls.flatMap(L => this.list(b, L)), r = l.map(e => P[e.id]).filter(x => x && x.tries), f = r.filter(x => x.first !== undefined);
+    return {n: l.length, done: r.filter(x => x.done).length, first: f.length ? Math.round(f.reduce((t, x) => t + x.first, 0) / f.length * 100) : null, hint: r.filter(x => x.hint).length, shown: l.filter(e => (P[e.id] || {}).shown).length}; },
+  statsText(s){ return `${s.done} of ${s.n} finished${s.first !== null ? ` · first try ${s.first}% right` : ""}${s.hint ? ` · ${s.hint} with a hint` : ""}${s.shown ? ` · ${s.shown} with the answer opened` : ""}`; },
   blank(p){ return p.type === "choose" ? [] : p.type === "match" ? p.left.map(() => null) : p.type === "fill" ? p.a.map(() => "") : p.type === "spots" ? p.spots.map(() => null) : p.type === "open" ? [""] : []; },
   // The answers being worked on; kept with the progress so an unfinished exercise can be picked up again
   state(b, e){
     if (!this.st[e.id]) {
-      const r = this.prog(b)[e.id], fits = r && Array.isArray(r.ans) && r.ans.length === e.parts.length;
+      const r = this.prog(b)[e.id], fits = !(this.view && this.view.queue) && r && Array.isArray(r.ans) && r.ans.length === e.parts.length;
       this.st[e.id] = {a: e.parts.map((p, k) => fits && Array.isArray(r.ans[k]) ? r.ans[k].slice() : this.blank(p)), checked: null, shown: false, hint: false, act: null};
     }
     return this.st[e.id];
@@ -3301,7 +3333,7 @@ const Ex = {
     if (left >= 0) { toast(c.e.parts.length > 1 ? `Question ${left + 1} isn’t finished yet.` : "Finish your answer first."); const el = $(`[data-part="${left}"]`); if (el) el.scrollIntoView({block: "center", behavior: "smooth"}); return; }
     st.checked = auto; st.act = null;
     const flat = auto.filter(Boolean).flat(), ok = flat.filter(Boolean).length;
-    if (!st.shown) this.record(c, ok / flat.length, st);
+    if (!st.shown) { this.record(c, ok / flat.length, st); Err.exercise(c, ok === flat.length, st); }
     render(); toast(ok === flat.length ? "All correct! 太棒了！" : `${ok} of ${flat.length} right. Look at the ones marked in red.`);
   },
   retry(){
@@ -3317,13 +3349,15 @@ const Ex = {
   show(){
     const c = this.current(), st = this.state(c.b, c.e), P = this.prog(c.b), r = P[c.e.id] ||= {tries: 0};
     if (!r.done) r.shown = true; r.last = Date.now(); this.save(c.b);
-    st.shown = true; st.act = null; render();
+    st.shown = st.peek = true; st.act = null;
+    if (!r.done && !st.missed && c.e.parts.some((p, k) => this.mark(p, st.a[k]))) Err.exercise(c, "looked", st);
+    render();
   },
   self(ok){
     const c = this.current(), st = this.state(c.b, c.e), P = this.prog(c.b), r = P[c.e.id] ||= {tries: 0};
     r.tries++; r.last = Date.now(); if (r.first === undefined) r.first = ok ? 1 : 0;
     if (ok) r.done = Date.now(); else { delete r.done; }
-    st.self = ok; this.save(c.b); render(); toast(ok ? "Marked as done." : "Marked to try again.");
+    r.ans = st.a.map(x => x.slice()); st.self = ok; this.save(c.b); if (!ok || !c.e.parts.some((p, k) => this.mark(p, st.a[k])) || st.checked && st.checked.filter(Boolean).flat().every(Boolean)) Err.exercise(c, ok, st); render(); toast(ok ? "Marked as done." : "Marked to try again.");
   },
   /* drawing */
   txt(t, tap = true){
@@ -3401,8 +3435,8 @@ const Ex = {
     const byMe = p => p.type === "draw" || p.type === "open" || p.type === "read", self = e.free || e.parts.some(byMe), auto = e.parts.some(p => !byMe(p));
     const noKey = !e.free && !auto && !e.parts.some(p => this.answerText(p));   // nothing to reveal: reading aloud, tracing
     const all = st.checked && st.checked.filter(Boolean).flat().every(Boolean), last = i === l.length - 1, r = this.prog(b)[e.id];
-    const next = `<button class="btn ${all || st.self ? "primary" : ""}" data-ex="${last ? "close" : "next"}">${last ? "Back to the lesson" : "Next exercise"}</button>`;
-    return `<div class="ex-top row"><button class="btn sm" data-ex="close">← <span class="han">${esc(lessonLabel(L))}</span></button><span class="hint">Exercise ${i + 1} of ${l.length} · ${pg}</span>
+    const rq = !!this.view.queue, next = `<button class="btn ${all || st.self ? "primary" : ""}" data-ex="${last ? "close" : "next"}">${last ? rq ? "Back to mistakes" : "Back to the lesson" : "Next exercise"}</button>`;
+    return `<div class="ex-top row"><button class="btn sm" data-ex="close">← ${rq ? "Mistake notebook" : `<span class="han">${esc(lessonLabel(L))}</span>`}</button><span class="hint">${rq ? "Retry" : "Exercise"} ${i + 1} of ${l.length} · ${rq ? `<span class="han">${esc(lessonLabel(L))}</span> · ` : ""}${pg}</span>
         <label class="tog" style="margin-left:auto"><input type="checkbox" data-tog="readPy" ${S.meta.settings.readPy === false ? "" : "checked"}>Pinyin</label>
         <button class="btn sm" data-ex="prev" ${i ? "" : "disabled"} aria-label="Previous exercise">‹</button><button class="btn sm" data-ex="next" ${last ? "disabled" : ""} aria-label="Next exercise">›</button></div>
       <div class="panel ex ${S.meta.settings.readPy === false ? "nopy" : ""}">
@@ -3491,6 +3525,7 @@ const Ex = {
   action(act, ds){
     if (act === "open") return this.open(ds.l, ds.e);
     const c = this.current(); if (!c) return; const st = this.state(c.b, c.e);
+    if (act === "close" && this.view.queue) { const back = this.view.back; this.view = null; this.st = {}; R.sel = null; S.tab = back.tab; Library.nb = back.nb; Err.view = {tab: back.tab}; render(); window.scrollTo(0, 0); return; }
     if (act === "close") { const id = this.view.lesson; this.keep(c, st); this.view = null; this.st = {}; R.sel = null; NB.open.add(id); render(); const li = $(`[data-lid="${CSS.escape(id)}"]`); if (li) li.scrollIntoView({block: "start"}); return; }
     if (act === "next" || act === "prev") { const e = c.l[c.i + (act === "next" ? 1 : -1)]; if (!e) return; this.keep(c, st); this.view.ex = e.id; R.sel = null; this.writing = !!e.free; render(); window.scrollTo(0, 0); return; }
     if (act === "check") return this.check();
@@ -3523,6 +3558,211 @@ const Ex = {
     else if (ds.exc) { st.cat = get(ds.exc)[1]; }
     else if (ds.exp) { const [k, i] = get(ds.exp), p = c.e.parts[k], cat = st.cat || 0; if (p.one && st.a[k][i] !== cat) st.a[k] = st.a[k].map(x => x === cat ? null : x); st.a[k][i] = st.a[k][i] === cat ? null : cat; }
     render();
+  }
+};
+
+/* ---------- mistake notebook (错题本) ----------
+   Kept in each deck's progress as prog.err: "x:<exercise>" and "d:<card>". A mistake goes away after two right
+   answers on different days. It never changes flashcard ratings or schedules. prog.mix counts which character
+   was used for which. */
+const Err = {
+  view: null, kind: "all", status: "due", lesson: "", shown: new Set(),
+  day: t => new Date(t).setHours(0, 0, 0, 0),
+  num: v => Number.isFinite(+v) ? +v : 0,
+  prog(did){ const p = S.prog[did]; if (!p) return null; if (!p.err || typeof p.err !== "object") p.err = {}; if (!p.mix || typeof p.mix !== "object") p.mix = {}; if (!p.errSeed) this.seed(did, p); return p; },
+  // Mistakes made before this notebook existed: known only as "missed", so their answer may be blank
+  seed(did, p){
+    p.errSeed = 1;
+    for (const [id, r] of Object.entries(p.ex || {})) if (r && r.tries && (r.first < 1 || !r.done) && !p.err["x:" + id])
+      p.err["x:" + id] = {n: 1, t0: r.last || Date.now(), t: r.last || Date.now(), miss: r.last || Date.now(), right: r.done || 0, ...(r.done ? {} : {ans: r.ans})};
+    for (const [id, d] of Object.entries(p.dict || {})) if (d && d.miss && !d.lastOk && !p.err["d:" + id])
+      p.err["d:" + id] = {n: d.miss, t0: d.last || Date.now(), t: d.last || Date.now(), miss: d.last || Date.now(), right: 0};
+    saveProg(did);
+  },
+  status_(r){ return r.done ? "done" : r.right && this.day(this.num(r.right)) >= this.day(Date.now()) ? "wait" : "due"; },
+  wrong(did, key, extra){
+    const p = this.prog(did); if (!p) return; const now = Date.now(), r = p.err[key] ||= {n: 0, t0: now};
+    if (!extra.looked) { r.n = this.num(r.n) + 1; delete r.looked; }
+    delete r.ans; delete r.input; delete r.ink; delete r.phrase; delete r.how;
+    Object.assign(r, extra, {t: now, miss: now, right: 0, done: 0}); this.log(r, 0); this.trim(p); saveProg(did);
+  },
+  right(did, key, help){
+    const p = this.prog(did), r = p && p.err[key]; if (!r || r.done) return null; const now = Date.now();
+    if (r.right && this.day(this.num(r.right)) < this.day(now)) r.done = now; else if (!r.right) r.right = now;
+    r.t = now; this.log(r, help ? 2 : 1); saveProg(did); return r.done ? "done" : "wait";
+  },
+  log(r, v){ r.log = (Array.isArray(r.log) ? r.log : []).concat([[Date.now(), v]]).slice(-12); },
+  // Handwriting takes the most room, so only the 80 latest are kept
+  trim(p){ Object.values(p.err).filter(r => r.ink).sort((a, b) => b.miss - a.miss).slice(80).forEach(r => { delete r.ink; }); },
+  mixed(did, want, got){
+    if (!want || !got || want === got || [...want].length !== 1 || [...got].length !== 1 || !isHan(want) || !isHan(got)) return;
+    const p = this.prog(did), m = p.mix[want + got] ||= {n: 0}; m.n = this.num(m.n) + 1; m.t = Date.now();
+  },
+  packInk(d){ return d.cells.map(c => c.map(s => { const o = []; let l = null; s.pts.forEach((q, i) => { if (!l || i === s.pts.length - 1 || Math.hypot(q[0] - l[0], q[1] - l[1]) > 0.025) { o.push(Math.round(q[0] * 200), Math.round(q[1] * 200)); l = q; } }); return o; })); },
+  inkHTML(ink){
+    if (!Array.isArray(ink)) return "";
+    return `<span class="er-ink">${ink.slice(0, 12).map(c => `<svg viewBox="0 0 200 200" role="img" aria-label="What you wrote">${(Array.isArray(c) ? c : []).map(s => { const v = (Array.isArray(s) ? s : []).map(x => this.num(x)); if (v.length === 2) v.push(v[0] + 1, v[1]); return `<polyline points="${v.join(" ")}"/>`; }).join("")}</svg>`).join("")}</span>`;
+  },
+  // Called by the dictation quiz for every answer
+  quiz(it, ok, input){
+    const did = S.meta.current; if (!it.card) return;
+    if (it.ss) { if (!ok) { this.prog(did); this.mixed(did, it.ss.c, input); saveProg(did); } return; }
+    const key = "d:" + it.card.id; if (ok) { this.right(did, key, Q.hint || Q.hooks); return; }
+    const x = {how: Q.how}; if (it.phrase) x.phrase = {zh: it.phrase.zh, en: it.phrase.en};
+    if (Q.how === "type") { x.input = input; const a = [...normalize(input)], b = [...normalize(quizTarget(it))]; if (a.length === b.length) { this.prog(did); b.forEach((c, i) => this.mixed(did, c, a[i])); } }
+    if (Q.how === "ink" && !Ink.blank(Q.ink[Q.i])) x.ink = this.packInk(Q.ink[Q.i]);
+    this.wrong(did, key, x);
+  },
+  // Called by textbook exercises: ok true or false, or "looked" when the answer was opened first
+  exercise(c, ok, st){
+    const did = Notebook.deckFor(c.b), key = "x:" + c.e.id; if (!did) return;
+    if (ok === true) return this.right(did, key, st.hint || st.peek);
+    const old = this.prog(did).err[key], x = {page: c.e.page};
+    if (ok === "looked") { if (old && !old.done) return; x.looked = 1; }
+    else { x.ans = st.a.map(a => a.slice());
+      if (st.checked && !st.missed) c.e.parts.forEach((p, k) => { const m = st.checked[k]; if (!m) return;
+        if (p.type === "fill") p.a.forEach((w, i) => { if (!m[i]) this.mixed(did, w[0], st.a[k][i]); });
+        else if (p.type === "choose" && p.a.length === 1 && !m[0]) { const g = p.opts[st.a[k][0]], w = p.opts[p.a[0]]; if (typeof g === "string" && typeof w === "string") this.mixed(did, w, g); } }); }
+    if (st.missed && old) { old.n = this.num(old.n) - 1; if (Array.isArray(old.log)) old.log.pop(); }   // several tries in one sitting count once
+    if (ok !== "looked") st.missed = true;
+    this.wrong(did, key, x);
+  },
+  book(did){ return Library.books.find(b => b.structure && Notebook.deckFor(b) === did) || null; },
+  // Every mistake with what's needed to show it; ones whose card is gone are left out
+  list(did){
+    const p = this.prog(did), deck = S.decks[did]; if (!p || !deck) return [];
+    const b = this.book(did), cards = new Map(deck.cards.map(c => [c.id, c])), all = b ? b.structure.units.flatMap(u => u.lessons) : [];
+    return Object.entries(p.err).map(([key, r]) => {
+      if (!r || typeof r !== "object") return null; const id = key.slice(2), status = this.status_(r);
+      if (key[0] === "d") { const c = cards.get(id); return c && {key, r, status, kind: "dict", c, L: all.find(L => lessonIds(L).includes(id))}; }
+      const e = b && Ex.find(b, id); if (!e && !b) return null;
+      const pg = e ? e.page : this.num(r.page); return {key, r, status, kind: "ex", id, e, b, page: pg, L: all.find(L => pg >= L.from && pg <= (L.to || L.from))};
+    }).filter(Boolean).sort((a, b) => this.num(b.r.miss) - this.num(a.r.miss));
+  },
+  due(did, lesson){ return this.list(did).filter(x => x.status === "due" && (!lesson || x.L && x.L.id === lesson)); },
+  sound(did, c){ const e = Story.data && Story.entry(c), k = S.decks[did].cards.find(x => x.w === c); return plainPy(k ? k.p : e ? e.pinyin : window.pinyinPro ? window.pinyinPro.pinyin(c) : ""); },
+  parts(c){ const e = Story.data && Story.entry(c); return e ? (e.parts || []).map(p => p.char) : []; },
+  why(did, a, b){ const s = this.sound(did, a); if (s && s === this.sound(did, b)) return "same sound"; const q = this.parts(b); return this.parts(a).some(x => q.includes(x)) || q.includes(a) || this.parts(a).includes(b) ? "look alike" : "mixed up"; },
+  category(did, x){
+    const r = x.r;
+    if (x.kind === "dict") {
+      if (r.how === "paper" || r.how === "ink") return "Couldn’t write it";
+      if (!r.input) return r.how === "type" ? "Left blank" : "Dictation";
+      const a = [...normalize(r.input)], b = [...normalize(r.phrase ? r.phrase.zh : x.c.w)], i = a.length === b.length ? b.findIndex((c, k) => c !== a[k]) : -1;
+      return i < 0 ? "Wrong number of characters" : {"same sound": "Same sound", "look alike": "Looks alike", "mixed up": "Mixed up"}[this.why(did, b[i], a[i])];
+    }
+    if (r.looked) return "Answer opened first"; if (!x.e || x.e.free) return "Exercise page";
+    return {choose: "Choosing", match: "Matching", fill: "Fill in", order: "Word order", spots: "Marking", draw: "Writing", open: "Saying and writing", read: "Reading aloud"}[(x.e.parts.find(p => p.type !== "read" && p.type !== "draw") || x.e.parts[0]).type];
+  },
+  // The learner's answer to one part, as text; "" when there is nothing to show
+  said(p, a){
+    if (!Array.isArray(a)) return ""; const o = (l, i) => i === null || i === undefined || !l[i] ? "–" : typeof l[i] === "string" ? l[i] : `picture ${i + 1}`;
+    if (p.type === "choose") return a.map(i => o(p.opts, i)).join("、");
+    if (p.type === "match") return p.left.map((_, i) => a[i] === p.a[i] ? "" : `${o(p.left, i)} → ${o(p.right, a[i])}`).filter(Boolean).join("；");
+    if (p.type === "fill") { let i = 0; return p.text.replace(/\{\}/g, () => `【${a[i++] || "　"}】`); }
+    if (p.type === "order") return a.map(i => o(p.items, i)).join("");
+    if (p.type === "spots") return `${p.spots.filter((s, i) => (a[i] ?? null) === s[2]).length} of ${p.spots.length} places right`;
+    return p.type === "open" ? String(a[0] || "") : "";
+  },
+  itemHTML(did, x){
+    const r = x.r, open = this.shown.has(x.key), n = this.num(r.n);
+    const src = `${x.kind === "dict" ? "Dictation" : "Textbook exercise"}${x.L ? ` · <span class="han">${esc(lessonLabel(x.L))}</span>` : ""}${x.kind === "ex" ? (o => ` · ${o !== null && o !== undefined && x.page - o >= 1 ? `p. ${x.page - o}` : `PDF p. ${x.page}`}`)(x.b.structure.offset) : ""}`;
+    const hist = `${r.looked && !n ? "Not answered yet" : `Missed ${n === 1 ? "once" : n === 2 ? "twice" : n + " times"}`} · last ${ago(this.num(r.miss))}${x.status === "wait" ? " · right today, comes back tomorrow" : x.status === "done" ? ` · learned ${ago(this.num(r.done))}` : r.right ? " · right once, needs one more" : ""}`;
+    let q, mine = "", ans = "", chars = [];
+    if (x.kind === "dict") {
+      const t = r.phrase && typeof r.phrase === "object" ? {zh: String(r.phrase.zh || ""), en: String(r.phrase.en || "")} : null, w = t ? t.zh : x.c.w; chars = [...normalize(w)];
+      q = `<b>${esc(t ? t.en || x.c.m : x.c.m) || "Listen and write"}</b> <button type="button" class="icon-btn" data-say="${esc(w)}" aria-label="Hear it">${ICON_PLAY}</button>`;
+      mine = r.ink ? this.inkHTML(r.ink) : r.input ? `<span class="han er-big">${esc(r.input)}</span>` : `<span class="hint">${r.how === "paper" ? "Written on paper" : r.how ? "Nothing written" : "Not saved: this was missed before the mistake notebook existed"}</span>`;
+      ans = `<span class="han er-big">${esc(w)}</span> ${t ? "" : esc(x.c.p)} ${x.c.ex && !t ? `<span class="hint han">${esc(x.c.ex)}</span>` : ""}`;
+    } else if (!x.e) q = `<b>Exercise</b> <span class="hint">Add the exercise pack for this textbook to see the question.</span>`;
+    else if (x.e.free) q = `<b>Exercise page</b>`;
+    else {
+      const e = x.e; q = `<b class="han">${esc(e.name)}</b> <span class="han">${esc(e.instr)}</span><br><span class="hint">${esc(e.en)}</span>`;
+      const A = Array.isArray(r.ans) && r.ans.length === e.parts.length ? r.ans : null;
+      const bad = e.parts.map((p, k) => { const m = A && Array.isArray(A[k]) ? Ex.mark(p, A[k]) : null; return {p, a: A && A[k], bad: !A || !m || !m.every(Boolean)}; }).filter(y => y.bad);
+      mine = bad.map(y => this.said(y.p, y.a)).filter(Boolean).map(t => `<p class="han">${esc(t)}</p>`).join("") || `<span class="hint">${r.looked ? "You opened the answer first" : A ? "You marked this one as missed" : "Not saved"}</span>`;
+      ans = bad.map(y => ({t: Ex.answerText(y.p), w: y.p.why || y.p.criteria || ""})).filter(y => y.t).map(y => `<p class="han">${esc(y.t)}</p>${y.w ? `<p class="hint">${esc(y.w)}</p>` : ""}`).join("");
+      if (ans) ans += `<p class="hint">${(Ex.packs.get(x.b.id) || {}).answers === "official" ? "Official answer" : "AI reference answer, not the publisher’s"}</p>`;
+      const inDeck = new Set(S.decks[did].cards.flatMap(c => [...c.w])); chars = uniq([...bad.flatMap(y => y.p.type === "open" || y.p.type === "read" ? [] : [...Ex.answerText(y.p)])]).filter(c => inDeck.has(c)).slice(0, 8);
+    }
+    return `<li class="er-item" data-key="${esc(x.key)}"><div class="row er-top"><span class="nb-tag">${esc(this.category(did, x))}</span><span class="hint">${src}</span></div>
+      <div class="er-q">${q}</div>
+      <div class="er-two"><div><h4>Your answer</h4>${mine}</div>${ans ? `<div><h4>Answer</h4>${open ? ans : `<button class="linkish" data-er="show" data-k="${esc(x.key)}">Show answer</button>`}</div>` : ""}</div>
+      ${open && chars.length ? `<p class="nb-missed">${uniq(chars).map(c => `<button class="nb-ch han" data-nb="story" data-w="${esc(c)}">${esc(c)}</button>`).join("")}</p>` : ""}
+      <p class="hint">${hist}</p>
+      <div class="row">${x.kind === "ex" ? (x.e ? `<button class="btn sm" data-er="tryx" data-k="${esc(x.id)}">Try again</button>` : "") : `<button class="btn sm" data-er="tryd" data-k="${esc(x.c.id)}">Try again</button>`}
+        ${x.status === "done" ? `<button class="linkish" data-er="back" data-k="${esc(x.key)}">Practise it again</button>` : `<button class="linkish" data-er="known" data-k="${esc(x.key)}">I know this now</button>`}</div></li>`;
+  },
+  pairs(did){ const p = this.prog(did); return Object.entries(p.mix).map(([k, m]) => { const [a, b] = [...k]; return {a, b, n: this.num(m && m.n)}; }).filter(x => x.b && isHan(x.a) && isHan(x.b) && x.n).sort((a, b) => b.n - a.n); },
+  html(){
+    const did = S.meta.current, deck = curDeck(), b = this.book(did);
+    if (b && !Ex.packs.has(b.id)) Ex.load(b.id).then(() => { if (this.on()) render(); });
+    if (!Story.data && !this.asked) { this.asked = true; Story.load().then(() => { if (this.on()) render(); }).catch(() => {}); }
+    const all = this.list(did), base = all.filter(x => !this.lesson || x.L && x.L.id === this.lesson), cnt = s => base.filter(x => x.status === s).length;
+    const list = base.filter(x => x.status === this.status && (this.kind === "all" || x.kind === this.kind)), due = base.filter(x => x.status === "due"), dx = due.filter(x => x.kind === "ex" && x.e), dd = due.filter(x => x.kind === "dict");
+    const seg = (k, v, l) => `<button type="button" data-er="set" data-k="${k}" data-v="${v}" aria-pressed="${this[k] === v}">${l}</button>`;
+    const lessons = uniq(all.map(x => x.L).filter(Boolean)), pairs = this.pairs(did).slice(0, 12), lim = this.more || 30;
+    return `<div class="row"><button class="btn" data-er="close">← Back</button><h2 style="margin:0"><span class="han">错题本</span> Mistake notebook</h2></div>
+      <div class="panel nb-sum"><p class="hint" style="margin-top:0"><span class="han">${esc(deck.name)}</span> · A mistake is learned after you get it right on two different days.</p>
+        <div class="row" style="gap:16px"><div class="nb-stat"><b>${cnt("due")}</b><span>to review now</span></div><div class="nb-stat"><b>${cnt("wait")}</b><span>back tomorrow</span></div><div class="nb-stat"><b>${cnt("done")}</b><span>learned</span></div></div>
+        <div class="row" style="gap:8px;margin-top:10px">
+          <button class="btn ${dx.length ? "primary" : ""}" data-er="allx" ${dx.length ? "" : "disabled"}>Retry exercises (${dx.length})</button>
+          <button class="btn ${dx.length ? "" : dd.length ? "primary" : ""}" data-er="alld" ${dd.length ? "" : "disabled"}>Dictate missed words (${dd.length})</button>
+          <button class="btn" data-er="extra" ${dd.length || pairs.length ? "" : "disabled"}>Extra practice</button></div>
+        <p class="hint">Extra practice makes new “which character fits?” questions from your weak characters. They’re made by the app, not taken from your textbook.</p></div>
+      ${pairs.length ? `<div class="panel"><h3 style="margin-top:0">Often mixed up</h3><div class="er-pairs">${pairs.map(x => `<span class="er-pair"><button class="nb-ch han" data-nb="story" data-w="${esc(x.a)}">${esc(x.a)}</button><span class="hint">written as</span><button class="nb-ch han" data-nb="story" data-w="${esc(x.b)}">${esc(x.b)}</button><span class="hint">${x.n}× · ${this.why(did, x.a, x.b)}</span></span>`).join("")}</div></div>` : ""}
+      <div class="row er-filt"><div class="seg">${seg("status", "due", `To review (${cnt("due")})`)}${seg("status", "wait", "Tomorrow")}${seg("status", "done", "Learned")}</div>
+        <div class="seg">${seg("kind", "all", "All")}${seg("kind", "ex", "Exercises")}${seg("kind", "dict", "Dictation")}</div>
+        ${lessons.length ? `<select id="erlesson" class="deck" aria-label="Lesson"><option value="">All lessons</option>${lessons.map(L => `<option value="${esc(L.id)}" ${this.lesson === L.id ? "selected" : ""}>${esc(lessonLabel(L))}</option>`).join("")}</select>` : ""}</div>
+      ${list.length ? `<ul class="er-list">${list.slice(0, lim).map(x => this.itemHTML(did, x)).join("")}</ul>${list.length > lim ? `<button class="btn" data-er="more">Show ${Math.min(30, list.length - lim)} more</button>` : ""}`
+        : `<div class="panel empty"><p>${this.status === "due" ? all.length ? "Nothing to review right now." : "No mistakes yet. Ones you make in dictation and textbook exercises are saved here." : this.status === "wait" ? "Nothing is waiting for tomorrow." : "Nothing learned yet."}</p></div>`}`;
+  },
+  on(){ return !!(this.view && this.view.tab === S.tab && !Ex.view); },
+  mount(){ const s = $("#erlesson"); if (s) s.onchange = () => { this.lesson = s.value; this.more = 0; render(); }; },
+  open(lesson){ this.view = {tab: S.tab}; this.lesson = lesson || ""; this.status = "due"; this.kind = "all"; this.more = 0; this.shown.clear(); render(); window.scrollTo(0, 0); },
+  dictate(ids){
+    Focus = {deck: S.meta.current, ids: new Set(ids), label: "Mistakes", book: null, lesson: null, err: this.view && this.view.tab};
+    this.view = null; resetSession(); Q.n = "all"; Q.type = "word"; Q.phase = "setup"; S.tab = "quiz"; render(); window.scrollTo(0, 0);
+  },
+  exercises(ids, at){
+    const b = this.book(S.meta.current); if (!b || !ids.length) return;
+    const back = {tab: this.view.tab, nb: Library.nb}; this.view = null; Library.nb = b.id; S.tab = "books"; Ex.st = {}; Ex.openQueue(b, ids, at || ids[0], back);
+  },
+  // "Which character fits?" questions from words the deck already has
+  async extra(){
+    const did = S.meta.current, deck = curDeck(), pairs = this.pairs(did); this.why(did, "一", "一");
+    try { await Dict.load(); } catch (e) {} let pp = null; try { pp = await loadPinyin(); } catch (e) {}
+    const weak = uniq(pairs.flatMap(x => [x.a, x.b]).concat(this.due(did).filter(x => x.kind === "dict").flatMap(x => [...normalize(x.c.w)]))).filter(isHan);
+    const words = new Map(); for (const c of deck.cards) { const add = (z, en) => { if ([...z].length >= 2 && [...z].length <= 5 && [...z].every(isHan) && !words.has(z)) words.set(z, en); }; add(c.w, c.m); splitExamples(c).forEach(x => add(x.zh, x.en)); }
+    const pool = uniq(deck.cards.flatMap(c => [...c.w])).filter(isHan), items = [];
+    for (const c of shuffle(weak.slice())) {
+      const card = deck.cards.find(k => k.w === c) || deck.cards.find(k => k.w.includes(c)); if (!card || items.length >= 10) continue;
+      const w = shuffle([...words.keys()].filter(z => [...z].filter(x => x === c).length === 1))[0]; if (!w) continue;
+      const fits = x => Dict.map && Dict.map.has(w.replace(c, x)) || words.has(w.replace(c, x)), snd = this.sound(did, c), pt = this.parts(c);
+      const near = pairs.filter(x => x.a === c || x.b === c).map(x => x.a === c ? x.b : x.a), rest = shuffle(pool.slice()), like = rest.filter(x => this.sound(did, x) === snd || this.parts(x).some(y => pt.includes(y)));
+      const opts = uniq([...near, ...like, ...rest]).filter(x => x !== c && !fits(x)).slice(0, 3); if (opts.length < 2) continue;
+      items.push({card, phrase: null, ss: {gap: w.replace(c, "＿"), py: pp ? pinyinOf(w, pp).join(" ") : "", c, hanzi: w, viet: words.get(w) || "", hv: "", opts: shuffle([c, ...opts]), why: ""}});
+    }
+    if (!items.length) return toast("There aren’t enough words with your weak characters to make questions yet.");
+    Focus = {deck: did, ids: new Set(items.map(x => x.card.id)), label: "Mistakes", book: null, lesson: null, err: this.view && this.view.tab};
+    this.view = null; resetSession(); S.tab = "quiz"; Q.lapsed = new Set(); startQuiz(items); window.scrollTo(0, 0);
+  },
+  action(act, ds){
+    const did = S.meta.current;
+    if (act === "open") { if (ds.book) { const d = Notebook.deckFor(Library.get(ds.book)); if (d && d !== did) { S.meta.current = d; saveMeta(); renderDeckSel(); } } return this.open(ds.l); }
+    if (act === "return") { const t = Focus && Focus.err || "quiz"; Focus = null; resetSession(); Q.phase = "setup"; S.tab = t; return this.open(); }
+    if (act === "close") { this.view = null; return render(); }
+    if (act === "set") { this[ds.k === "kind" ? "kind" : "status"] = ds.v; this.more = 0; return render(); }
+    if (act === "more") { this.more = (this.more || 30) + 30; return render(); }
+    if (act === "show") { this.shown.add(ds.k); return render(); }
+    if (act === "known" || act === "back") { const r = this.prog(did).err[ds.k]; if (!r) return; const old = {right: r.right, done: r.done}; if (act === "known") r.done = Date.now(); else { r.done = 0; r.right = 0; } saveProg(did); render();
+      return toast(act === "known" ? "Moved to Learned." : "Back in To review.", "Undo", () => { Object.assign(r, old); saveProg(did); render(); }); }
+    const due = this.due(did, this.lesson);
+    if (act === "tryd") return this.dictate([ds.k]);
+    if (act === "alld") return this.dictate(due.filter(x => x.kind === "dict").map(x => x.c.id));
+    if (act === "tryx") return this.exercises([ds.k]);
+    if (act === "allx") return this.exercises(due.filter(x => x.kind === "ex" && x.e).map(x => x.id));
+    if (act === "extra") return this.extra();
   }
 };
 
@@ -4237,7 +4477,7 @@ const Book = {
     const pg = await this.doc.getPage(n), vp = pg.getViewport({scale:1}), tc = await pg.getTextContent();
     // A scanned page: the characters recognised when the textbook was analysed
     const seen = Library.get(this.loadedId)?.structure?.ocr?.[n] || Library.get(this.loadedId)?.structure?.ocrL?.[n];
-    if (seen && !tc.items.some(it => hasHan(it.str || ""))) return this.pages[n] = {n, vp, pinyin:[], chars:seen.map(([c, x, y, size]) => ({c, x:x - size / 2, y, size, w:size, n}))};
+    if (seen && !tc.items.some(it => hasHan(it.str || ""))) return this.pages[n] = {n, vp, scan:true, pinyin:[], chars:seen.map(([c, x, y, size]) => ({c, x:x - size / 2, y, size, w:size, n}))};
     const items = tc.items.filter(it => it.str && it.str.trim()).map(it => ({s:fixHan(it.str), x:it.transform[4], y:it.transform[5], size:Math.hypot(it.transform[2], it.transform[3]) || it.height || 10, w:it.width}));
     const han = items.filter(it => hasHan(it.s));
     // Pinyin is drawn in a custom font, so it reads as plain letters ("xiAo bWi") sitting just above Chinese characters
@@ -4360,19 +4600,21 @@ const Book = {
     // One box per word per line it sits on
     const boxes = {}, covers = {};
     for (const n of pages) { boxes[n] = []; const Pg = this.pages[n]; covers[n] = Pg.pinyin.map(it => this.pct(Pg, it.x - it.size * 0.15, it.y - it.size * 0.26, it.x + it.w + it.size * 0.15, it.y + it.size * 1.15)); }
-    let cur = null;
+    let cur = null, ki = -1;
     seq.forEach((s, i) => {
-      const ch = at[i];
+      const ch = at[i]; ki = i && seq[i - 1].key === s.key ? ki + 1 : 0;   // which character of its word this is
       if (!s.word || !ch) { if (!s.word) cur = null; return; }
-      if (cur && cur.key === s.key && cur.n === ch.n && Math.abs(cur.y - ch.y) < ch.size * 0.3) { cur.x2 = Math.max(cur.x2, ch.x + ch.w); cur.x1 = Math.min(cur.x1, ch.x); return; }
-      cur = {key:s.key, n:ch.n, y:ch.y, size:ch.size, x1:ch.x, x2:ch.x + ch.w};
+      if (cur && cur.key === s.key && cur.n === ch.n && Math.abs(cur.y - ch.y) < ch.size * 0.3) { cur.x2 = Math.max(cur.x2, ch.x + ch.w); cur.x1 = Math.min(cur.x1, ch.x); cur.ks.push(ki); return; }
+      cur = {key:s.key, n:ch.n, y:ch.y, size:ch.size, x1:ch.x, x2:ch.x + ch.w, ks:[ki]};
       boxes[ch.n].push(cur);
     });
-    for (const n of pages) boxes[n] = boxes[n].map(b => Object.assign(this.pct(this.pages[n], b.x1, b.y - b.size * 0.16, b.x2, b.y + b.size * 0.9), {key:b.key}));
+    for (const n of pages) boxes[n] = boxes[n].map(b => Object.assign(this.pct(this.pages[n], b.x1, b.y - b.size * 0.16, b.x2, b.y + b.size * 0.9), {key:b.key, ks:b.ks}));
+    // Pages that print their own pinyin keep it; the others get pinyin drawn above each word
+    const plain = {}; for (const n of pages) plain[n] = this.pages[n].pinyin.length < boxes[n].length * 0.1;
     const found = at.filter(Boolean).length;
     const filled = new Set(at.filter((ch, i) => ch && hasHan(seq[i].c)));
     const missing = {}; for (const n of pages) missing[n] = this.pages[n].chars.filter(ch => ch.c === null && !filled.has(ch)).map(ch => this.pct(this.pages[n], ch.x, ch.y - ch.size * 0.16, ch.x + ch.w, ch.y + ch.size * 0.9));
-    return {pages, boxes, covers, missing, found, total:seq.filter(s => hasHan(s.c)).length};
+    return {pages, boxes, covers, missing, plain, found, total:seq.filter(s => hasHan(s.c)).length};
   },
   // Put each page in its slot, reusing pages already drawn; draw new ones as they scroll near the screen
   mount(L, isV){
@@ -4389,6 +4631,7 @@ const Book = {
         el.innerHTML = `<canvas></canvas><div class="pvcov">${pv.covers[n].map(c => `<i style="${box(c)}"></i>`).join("")}</div>
           <div class="pvtaps">${pv.boxes[n].map(b => { const [pi, ri, ti] = b.key.split(":").map(Number), t = L.passages[pi].paras[ri][ti];
             return `<span class="pvtk ${isV(t[0]) ? "v" : ""} ${oddWord(t) ? "odd" : ""}" data-tk="${b.key}" role="button" tabindex="0" aria-label="${esc(t[0])}" style="${box(b)}"></span>`; }).join("")}
+          ${pv.plain[n] ? pv.boxes[n].map((b, bi) => this.pyHTML(L, n, b, bi)).join("") : ""}
           ${(pv.missing[n] || []).map(b => `<span class="pvmiss" data-act="redit" role="button" tabindex="0" title="This character is missing from the lesson text. Tap to add it." aria-label="Missing character: tap to add it" style="${box(b)}"></span>`).join("")}</div>`;
         this.els.set(key, el);
       }
@@ -4396,6 +4639,34 @@ const Book = {
       slot.replaceWith(el);
       el.querySelectorAll("[data-tk]").forEach(t => t.classList.toggle("on", !!R.sel && R.sel.key === t.dataset.tk));
       if (!el.drawnW) this.observer ? this.observer.observe(el) : this.draw(el);
+    });
+  },
+  pyHTML(L, n, b, bi){
+    const [pi, ri, ti] = b.key.split(":").map(Number), t = L.passages[pi].paras[ri][ti], syl = String(t[1] || "").split(/\s+/), mine = b.ks.map(k => syl[k] || "");
+    if (!mine.some(Boolean)) return "";
+    const vp = this.pages[n].vp, h = b.h * vp.height / vp.width, w = b.w / b.ks.length, long = Math.max(...mine.map(x => x.length));   // in % of the page's width
+    const fs = Math.max(h * 0.32, Math.min(h * 0.42, w * 0.96 / (long * 0.5)));
+    return `<span class="pvpy" data-py="${bi}" aria-hidden="true" style="left:${b.l}%;width:${b.w}%;bottom:${100 - b.t}%;font-size:${fs.toFixed(3)}cqw">${mine.map(x => `<i>${esc(x)}</i>`).join("")}</span>`;
+  },
+  // Boxes read from a scan are approximate: fit each one to the ink it covers, and move its pinyin with it
+  snap(el, ctx, cv){
+    const taps = [...el.querySelectorAll(".pvtk")], W = cv.width, H = cv.height, d = ctx.getImageData(0, 0, W, H).data;
+    const B = taps.map(t => { const g = k => parseFloat(t.style[k]) / 100; return {x: g("left") * W, y: g("top") * H, w: g("width") * W, h: g("height") * H}; });
+    B.forEach((b, i) => {
+      const m = b.h * 0.3; let x0 = b.x - m, x1 = b.x + b.w + m, y0 = b.y - m, y1 = b.y + b.h + m;
+      B.forEach((o, j) => { if (j === i) return;   // never reach past the middle of the gap to a neighbour
+        if (o.y < b.y + b.h && o.y + o.h > b.y) { if (o.x >= b.x + b.w * 0.5) x1 = Math.min(x1, Math.max(b.x + b.w, (b.x + b.w + o.x) / 2)); else x0 = Math.max(x0, Math.min(b.x, (o.x + o.w + b.x) / 2)); }
+        else if (o.x < b.x + b.w && o.x + o.w > b.x) { if (o.y >= b.y + b.h) y1 = Math.min(y1, (b.y + b.h + o.y) / 2); else y0 = Math.max(y0, (o.y + o.h + b.y) / 2); } });
+      x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1));
+      const cols = new Uint32Array(Math.max(0, x1 - x0)), rows = new Uint32Array(Math.max(0, y1 - y0)); let n = 0;
+      for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const o = (y * W + x) * 4; if (d[o] + d[o + 1] + d[o + 2] < 270) { cols[x - x0]++; rows[y - y0]++; n++; } }
+      if (n < 20 || n > cols.length * rows.length * 0.45) return;   // nothing dark, or a picture
+      const min = Math.max(2, b.h * 0.03), ends = a => { let p = 0, q = a.length - 1; while (p < q && a[p] < min) p++; while (q > p && a[q] < min) q--; return [p, q + 1]; };
+      const [cx0, cx1] = ends(cols), [ry0, ry1] = ends(rows), nw = cx1 - cx0, nh = ry1 - ry0;
+      if (nw < b.w * 0.45 || nh < b.h * 0.3 || nw > b.w * 1.7 || nh > b.h * 1.7) return;
+      const pad = b.h * 0.05, l = (x0 + cx0 - pad) / W * 100, tp = (y0 + ry0 - pad) / H * 100, w = (nw + pad * 2) / W * 100, h = (nh + pad * 2) / H * 100, t = taps[i];
+      Object.assign(t.style, {left: l + "%", top: tp + "%", width: w + "%", height: h + "%"});
+      const py = el.querySelector(`[data-py="${i}"]`); if (py) Object.assign(py.style, {left: l + "%", width: w + "%", bottom: (100 - tp) + "%"});
     });
   },
   async draw(el){
@@ -4408,6 +4679,7 @@ const Book = {
       const ctx = cv.getContext("2d", {willReadFrequently:true});
       await page.render({canvasContext:ctx, viewport:vp}).promise;
       el.querySelector("canvas").replaceWith(cv); el.drawnW = cssW;
+      if (this.pages[n].scan && !el.snapped) { el.snapped = true; this.snap(el, ctx, cv); }
       // Fill each pinyin cover with the average colour of the page just around it, so it blends in. The ring's
       // upper and lower halves are averaged separately and blended top to bottom, to follow gradients and pictures.
       const covs = el.querySelectorAll(".pvcov i");
@@ -4585,6 +4857,8 @@ function addCards(deck, cards){
 document.addEventListener("click", e => {
   const nb = e.target.closest("[data-nb]");
   if (nb) { notebookAction(nb.dataset.nb, nb); return; }
+  const er = e.target.closest("[data-er]");
+  if (er) { Err.action(er.dataset.er, er.dataset); return; }
   const xe = e.target.closest("[data-ex]");
   if (xe) { Ex.action(xe.dataset.ex, xe.dataset); return; }
   const xt = e.target.closest("[data-exo],[data-exl],[data-exr],[data-exb],[data-exw],[data-exs],[data-exc],[data-exp]");
@@ -4602,7 +4876,7 @@ document.addEventListener("click", e => {
   const t = e.target.closest("button, [data-act], [data-tk]"); if (!t) return;
   const ds = t.dataset;
   if (ds.ssPick != null) return quizPick(+ds.ssPick);
-  if (ds.tab) { R.sel = null; if (Strokes.word) Strokes.close(); Story.close(); S.tab = ds.tab; D.confirm = null; TTS.stop(); render(); if (S.tab==="review") autoPlay(); return; }
+  if (ds.tab) { R.sel = null; Err.view = null; if (Strokes.word) Strokes.close(); Story.close(); S.tab = ds.tab; D.confirm = null; TTS.stop(); render(); if (S.tab==="review") autoPlay(); return; }
   if (ds.ss) { const [k, v] = ds.ss.split(":"); S.meta.settings[k] = (k === "sessSize" && v !== "all") ? +v : v; saveMeta(); return render(); }
   if (ds.rate && t.tagName === "BUTTON") return rate(+ds.rate);
   if (ds.say) return TTS.speak(ds.say);
@@ -4734,6 +5008,7 @@ document.addEventListener("keydown", e => {
   if (e.target.dataset && (e.target.dataset.tk || e.target.dataset.extk) && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); return e.target.click(); }
   if (e.key === "Escape" && Strokes.word) { e.preventDefault(); return Strokes.close(); }
   if (Strokes.word && !inInput && S.tab !== "quiz") return;   // keep review shortcuts from firing behind the panel
+  if (Err.view) return;
   if (S.tab === "reading" && e.key === "Escape" && R.sel) { R.sel = null; return render(); }
   if (S.tab === "review") {
     if (inInput || e.target.tagName === "BUTTON" && e.key === "Enter") return;
