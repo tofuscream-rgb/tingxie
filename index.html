@@ -267,6 +267,14 @@ h3{margin:22px 0 10px;font-size:18px}
 .btn.sm{padding:5px 11px;font-size:13px}
 /* reading */
 .rbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
+.lstrip-wrap{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.lstrip{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;padding:2px 2px 10px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-overflow-scrolling:touch}
+.lstrip::-webkit-scrollbar{height:8px}
+.lstrip::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+.lstrip button{flex:none;white-space:nowrap;max-width:14em;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:8px 14px;font-size:14px;font-weight:600;color:var(--muted);scroll-snap-align:start}
+.lstrip button[aria-pressed="true"]{background:var(--jade);border-color:var(--jade);color:#fff}
+.lstep{flex:none;font-size:22px;line-height:1;width:36px;height:36px}
+.lstep:disabled{opacity:.35}
 .tog{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
 .tog input{appearance:none;-webkit-appearance:none;width:36px;height:20px;border-radius:20px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .15s}
 .tog input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:transform .15s}
@@ -564,6 +572,7 @@ async function boot(){
   resetSession();
   render();
   Book.init();
+  setTimeout(() => repairAllPinyin().catch(() => {}), 1500);
   fixSavedText();
 }
 
@@ -1845,6 +1854,7 @@ const Dict = {
       const clean = d => d.replace(/[^\s|\[\]]+\|([^\s|\[\]]+)/g, "$1").replace(/\[[^\]]*\]/g, "").replace(/\s+([,;)])/g, "$1").trim();
       return {p:markPinyin(p), defs:e.split("; ").filter(d => !/^CL:/.test(d)).map(clean).filter(Boolean)}; })
       .filter(x => x.defs.length)
+      .filter((x, _, all) => !/^(old |archaic )?variant of/i.test(x.defs.join("; ")) || all.every(y => /^(old |archaic )?variant of/i.test(y.defs.join("; "))))
       .sort((a, b) => (b.p.replace(/\s+/g, "").toLowerCase() === want) - (a.p.replace(/\s+/g, "").toLowerCase() === want) || (a.p[0] !== a.p[0].toLowerCase()) - (b.p[0] !== b.p[0].toLowerCase()))
       .slice(0, 3);
   }
@@ -1866,7 +1876,7 @@ function dictHTML(s){
   if (!hasHan(s.w)) return "";
   if (!Dict.map) {
     if (Dict.failed) return `<p class="hint" style="margin:0">Couldn’t load the dictionary. Check your internet connection and tap the word again.</p>`;
-    Dict.load().then(() => { if (R.sel === s) render(); });
+    Dict.load().then(() => { const d = curDeck(); if (d && repairLessonPinyin(d.lessons)) saveDeck(S.meta.current); if (R.sel === s) render(); });
     return `<p class="hint" style="margin:0">Looking it up… (the first time downloads the dictionary, about 4 MB)</p>`;
   }
   const entry = (w, list) => list.map(x => `<div class="dict"><b class="han">${esc(w)}</b> <span class="dpy">${esc(x.p)}</span> ${esc(x.defs.slice(0, 6).join("; "))}</div>`).join("");
@@ -1893,7 +1903,17 @@ function sheetHTML(){
         return `<div class="dcard"><span class="han" style="font-size:26px">${esc(c.w)}</span> <b style="color:var(--jade)">${esc(c.p)}</b> ${esc(c.m)} <span class="pill ${st.m?"m":""}">${status}</span>${c.ex ? `<div class="han" style="font-size:19px;margin-top:2px">${esc(c.ex)} <span class="hint" style="font-family:Figtree,sans-serif;font-size:13px">${esc(c.exen)}</span></div>` : ""}</div>`; }).join("")}
     </div></div></div>`;
 }
+// "1 春夏秋冬" for a numbered lesson with a title, "Lesson 3" with only a number, else the title
+function lessonLabel(l){
+  const t = String(l.title || "").trim(), plain = /^Lesson \d+$/.test(t);
+  return l.num ? (t && !plain ? `${l.num} ${t}` : `Lesson ${l.num}`) : (t || "Reading");
+}
 function renderReading(){
+  renderReadingBody();
+  const on = document.querySelector('.lstrip [aria-pressed="true"]'), strip = on && on.parentElement;
+  if (on && strip) { const l = on.offsetLeft - strip.offsetLeft, r = l + on.offsetWidth; if (l < strip.scrollLeft || r > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = Math.max(0, l - 40); }
+}
+function renderReadingBody(){
   const app = $("#app"), deck = curDeck(), lessons = (deck && deck.lessons) || [];
   $("main").classList.toggle("has-sheet", !!R.sel && lessons.length > 0);
   if (!lessons.length) {
@@ -1919,7 +1939,13 @@ function renderReading(){
         : `<button class="btn" data-tab="books">Add a textbook</button>`}
     </div>
     <div class="rbar">
-      <div class="seg" role="group" aria-label="Lesson">${lessons.map(l => `<button type="button" data-rl="${esc(l.id)}" aria-pressed="${l.id === L.id}">${l.num ? `Lesson ${l.num}` : esc(l.title)}</button>`).join("")}</div>
+    </div>
+    <div class="lstrip-wrap">
+      <button type="button" class="icon-btn lstep" data-rstep="-1" aria-label="Previous lesson" ${lessons[0].id === L.id ? "disabled" : ""}>‹</button>
+      <div class="lstrip" role="group" aria-label="Lesson">${lessons.map(l => { const t = lessonLabel(l); return `<button type="button" data-rl="${esc(l.id)}" aria-pressed="${l.id === L.id}" title="${esc(t)}">${esc(t)}</button>`; }).join("")}</div>
+      <button type="button" class="icon-btn lstep" data-rstep="1" aria-label="Next lesson" ${lessons[lessons.length - 1].id === L.id ? "disabled" : ""}>›</button>
+    </div>
+    <div class="rbar">
       <label class="tog"><input type="checkbox" data-tog="readPy" ${set.readPy === false ? "" : "checked"}>Pinyin</label>
       <label class="tog"><input type="checkbox" data-tog="readHl" ${set.readHl === false ? "" : "checked"}>Underline deck words</label>
       <button class="btn" data-act="rall" style="margin-left:auto">Read whole lesson</button>
@@ -2883,7 +2909,56 @@ function syllableCentres(it){
 const fixHan = t => String(t).replace(/[\u2E80-\u2FDF\uF900-\uFAFF]/g, c => c.normalize("NFKC")).replace(/[\u0000-\u0008\u000E-\u001F\uE000-\uF8FF\uFFFD\u{F0000}-\u{10FFFF}]/gu, MISSING);   // PDF.js gives \u0000 for a shape with no character
 function pinyinOf(text, pp){
   const chars = [...text], py = pp.pinyin(text, {type:"array", toneType:"symbol"});
-  return (py.length === chars.length ? py : chars.map(ch => pp.pinyin(ch))).map((y, i) => y === chars[i] ? "" : y);   // unknown: no pinyin, not the character
+  return dictReadings(chars, (py.length === chars.length ? py : chars.map(ch => pp.pinyin(ch))).map((y, i) => y === chars[i] ? "" : y));   // unknown: no pinyin, not the character
+}
+// pinyin-pro misreads some words with a character that has two readings (拗不过 as ào bú guò; the book has niù bu guò).
+// When the dictionary is loaded, a 2-4 character dictionary word that starts and ends on word boundaries, and whose
+// entries all agree on a different reading, wins. Only the letters are taken from the dictionary, so tone changes
+// pinyin-pro writes on purpose (一 yí, 不 bú) stay.
+const plainPy = y => String(y || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ü|u:|v/g, "u").toLowerCase();
+function dictReadings(chars, py){
+  if (!Dict.map || chars.length < 2) return py;
+  const text = chars.join(""), seg = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("zh", {granularity:"word"}) : null;
+  const edge = new Set([0, chars.length]);
+  if (seg) { let i = 0; for (const x of seg.segment(text)) { i += [...x.segment].length; edge.add(i); } } else for (let i = 0; i <= chars.length; i++) edge.add(i);
+  const out = py.slice();
+  for (let i = 0; i < chars.length; ) {
+    let took = 0;
+    if (edge.has(i) && hasHan(chars[i])) for (let n = Math.min(4, chars.length - i); n >= 2 && !took; n--) {
+      if (!edge.has(i + n)) continue;
+      const w = chars.slice(i, i + n).join(""), lines = Dict.map.get(w); if (!lines) continue;
+      const reads = uniq(lines.map(l => l.split("\t")[1]).filter(p => p && p[0] === p[0].toLowerCase()).map(p => p.split(" ").map(plainPy).map(x => x.replace(/[1-5]$/, "")).join(" ")));
+      if (reads.length !== 1) continue;
+      const syl = reads[0].split(" "); if (syl.length !== n) continue;
+      const marked = markPinyin((lines.find(l => { const p = l.split("\t")[1]; return p && p[0] === p[0].toLowerCase(); }) || "").split("\t")[1] || "").split(" ");
+      for (let k = 0; k < n; k++) if (out[i + k] && plainPy(out[i + k]) !== syl[k] && marked[k]) out[i + k] = marked[k];
+      took = n;
+    }
+    i += took || 1;
+  }
+  return out;
+}
+// Fix the pinyin of lessons saved before dictReadings existed. Returns true if anything changed.
+function repairLessonPinyin(lessons){
+  if (!Dict.map) return false;
+  let changed = false;
+  for (const L of lessons || []) for (const pa of L.passages || []) for (const para of pa.paras || []) {
+    const chars = para.flatMap(t => [...t[0]]), old = para.flatMap(t => t.length >= 2 ? (t[1] ? t[1].split(" ") : [...t[0]].map(() => "")) : [...t[0]].map(() => ""));
+    if (old.length !== chars.length) continue;
+    const fixed = dictReadings(chars, old); let i = 0;
+    for (const t of para) { const n = [...t[0]].length;
+      if (t.length >= 2) { const nv = fixed.slice(i, i + n).join(" "); if (nv !== t[1] && fixed.slice(i, i + n).every(Boolean)) { t[1] = nv; changed = true; } }
+      i += n; }
+  }
+  return changed;
+}
+async function repairAllPinyin(){
+  let cached = null; try { cached = await Files.get("cedict-1.3.20251213"); } catch (e) {}
+  if (!cached) return;   // never download the dictionary just for this
+  await Dict.load(); if (!Dict.map) return;
+  let any = false;
+  for (const [id, d] of Object.entries(S.decks)) if (d && d.lessons && repairLessonPinyin(d.lessons)) { saveDeck(id); any = true; }
+  if (any && S.tab === "read") render();
 }
 // One paragraph -> the lesson-pack token list: [word, pinyin, meaning] for words, [text] for everything else.
 // meanings (optional) maps a deck word to its meaning.
@@ -3629,7 +3704,11 @@ document.addEventListener("click", e => {
   if (ds.tk) { const [pi, ri, ti] = ds.tk.split(":").map(Number); const t = curLesson().passages[pi].paras[ri][ti]; R.sel = {key:ds.tk, w:t[0], p:t[1], m:t[2]}; render(); return TTS.speak(t[0]); }
   if (ds.card) { const c = curDeck().cards.find(x => x.id === ds.card); if (c) { R.sel = {key:"c"+c.id, w:c.w, p:c.p, m:""}; render(); TTS.speak(c.w); } return; }
   if (ds.rview) { S.meta.settings.readView = ds.rview; saveMeta(); return render(); }
-  if (ds.rl) { R.edit = null; R.lesson = ds.rl; R.sel = null; D.confirm = null; render(); return window.scrollTo(0, 0); }
+  if (ds.rl || ds.rstep) {
+    let id = ds.rl;
+    if (ds.rstep) { const ls = (curDeck() && curDeck().lessons) || [], i = ls.findIndex(l => l.id === R.lesson) + +ds.rstep; if (i < 0 || i >= ls.length) return; id = ls[i].id; }
+    R.edit = null; R.lesson = id; R.sel = null; D.confirm = null; render(); return window.scrollTo(0, 0);
+  }
   if (ds.rp) { const [pi, ri] = ds.rp.split(":").map(Number); return TTS.speak(paraText(curLesson().passages[pi].paras[ri])); }
   if (ds.themeSet) { S.meta.settings.theme = ds.themeSet; saveMeta(); applyTheme(); return render(); }
   if (ds.ret) { S.meta.settings.retention = +ds.ret; saveMeta(); return render(); }
