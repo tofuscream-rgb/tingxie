@@ -156,6 +156,26 @@ A pack is a `.json` file. It contains no pictures, only where they sit on the pa
 
 There are three more types: `spots` (mark places on a picture), `draw` (write on part of the page) and `read` (read `pages` aloud, or recite them with `recite`). `page` is the PDF page, and `a` holds the right answers, counted from 0. Leave out `bank` to type the answer. `answers` is `reference` unless the answers come from the publisher (`official`).
 
+### Correcting pinyin
+
+Generated pinyin can be wrong. Tap a word in Reading, then **Fix pinyin**, and type it with tone marks or numbers (`fa4 xiao3r`).
+
+- **Save everywhere** corrects the word in every reading, flashcard and exercise. A single character keeps its other readings.
+- **Only here** corrects just that place.
+- Corrections survive **Update flashcards**, are included in backups, and are listed in **Decks**, where they can be removed.
+
+### Fixing lessons before saving a textbook
+
+In a textbook's analysis preview:
+
+- **Merge with next** joins two lessons. **Split** divides one at a page you choose; check which characters belong to each part.
+- **Edit text** opens the lesson's reading text, and can read it from its pages again.
+- **Section headings and series**: type the headings the book prints above its lists and analyse again with them. Saved under a series name, they are used for a new book only if they're found on its pages.
+
+### Printing exercises
+
+A notebook's **Print** has **Textbook exercises**, with the answers on a separate sheet if **Answer key** is ticked. Without an exercise pack, it prints the book's own exercise pages.
+
 ### Mistake notebook (错题本)
 
 Open it from **Quiz** or from a textbook's notebook. It keeps the dictation words and textbook exercises you got wrong in the current deck, with your answer (handwriting included), the correct answer, the lesson and page, and how often you missed it.
