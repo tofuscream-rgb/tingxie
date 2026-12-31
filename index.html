@@ -1975,6 +1975,7 @@ function sheetHTML(){
 // "1 春夏秋冬" for a numbered lesson with a title, "Lesson 3" with only a number, else the title
 function lessonLabel(l){
   const t = String(l.title || "").trim(), plain = /^Lesson \d+$/.test(t);
+  if (/^第.{1,3}课$/.test(t)) return t;
   return l.num ? (t && !plain ? `${l.num} ${t}` : `Lesson ${l.num}`) : (t || "Reading");
 }
 function renderReading(){
@@ -2088,6 +2089,160 @@ function pageViewNote(L){
   return `<p class="hint" style="margin:0 0 8px">${msg}</p>`;
 }
 
+/* ---------- reading scanned pages (OCR) ----------
+   A scanned textbook has pictures of pages and no text. Its characters are recognised in this browser with
+   PaddleOCR's small Chinese models (PP-OCRv4, Apache 2.0) run by ONNX Runtime Web (MIT). The models are downloaded
+   once and kept on the device; page images never leave it. Recognition makes mistakes, so its results always go
+   through the editable preview, and characters it was unsure of are listed there. */
+const ORT_BASE = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
+const OCR_BASE = "https://cdn.jsdelivr.net/npm/@gutenye/ocr-models@1.4.2/assets/";
+const OCR_SURE = 0.8;
+const Ocr = {
+  loading:null, det:null, rec:null, keys:null,
+  async file(name, say){
+    const k = "ocr-1.4.2-" + name;
+    try { const c = await Files.get(k); if (c) return await c.arrayBuffer(); } catch (e) {}
+    const res = await fetch(OCR_BASE + name); if (!res.ok) throw new Error("net");
+    const total = +res.headers.get("content-length") || 0, parts = []; let got = 0;
+    if (res.body) { const rd = res.body.getReader(); for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; say && say(got, total); } }
+    else parts.push(await res.arrayBuffer());
+    const blob = new Blob(parts);
+    try { await Files.set(k, blob); } catch (e) {}   // no room to keep it: it is downloaded again next time
+    return await blob.arrayBuffer();
+  },
+  load(say){
+    return this.loading ||= (async () => {
+      if (!window.ort) await new Promise((ok, fail) => { const s = document.createElement("script"); s.src = ORT_BASE + "ort.wasm.min.js"; s.crossOrigin = "anonymous"; s.onload = ok; s.onerror = fail; document.head.append(s); });
+      ort.env.wasm.wasmPaths = ORT_BASE; ort.env.wasm.numThreads = 1; ort.env.logLevel = "error";
+      const opt = {executionProviders:["wasm"], graphOptimizationLevel:"all"}, mb = (a, t) => say && say(`Downloading the character reader (once only)… ${(a / 1e6).toFixed(0)} MB`);
+      this.keys = new TextDecoder().decode(await this.file("ppocr_keys_v1.txt")).split(/\r?\n/); if (!this.keys[this.keys.length - 1]) this.keys.pop();
+      this.det = await ort.InferenceSession.create(await this.file("ch_PP-OCRv4_det_infer.onnx", mb), opt);
+      this.rec = await ort.InferenceSession.create(await this.file("ch_PP-OCRv4_rec_infer.onnx", (a, t) => mb(a + 4.7e6, t)), opt);
+    })().catch(e => { this.loading = null; throw new Error("The character reader couldn’t be downloaded. Check your internet connection and try again."); });
+  },
+  // Where the text is: boxes in canvas pixels
+  async find(cv){
+    const k = Math.min(1, 1120 / Math.max(cv.width, cv.height)), W = Math.max(32, Math.round(cv.width * k / 32) * 32), H = Math.max(32, Math.round(cv.height * k / 32) * 32);
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d", {willReadFrequently:true}); g.imageSmoothingQuality = "high"; g.drawImage(cv, 0, 0, W, H);
+    const d = g.getImageData(0, 0, W, H).data, n = W * H, x = new Float32Array(3 * n);
+    for (let i = 0; i < n; i++) { x[i] = (d[i * 4 + 2] / 255 - .485) / .229; x[n + i] = (d[i * 4 + 1] / 255 - .456) / .224; x[2 * n + i] = (d[i * 4] / 255 - .406) / .225; }
+    const out = await this.det.run({[this.det.inputNames[0]]: new ort.Tensor("float32", x, [1, 3, H, W])}), p = out[this.det.outputNames[0]].data;
+    const seen = new Uint8Array(n), st = new Int32Array(n), boxes = [];
+    for (let s = 0; s < n; s++) {
+      if (seen[s] || p[s] <= .3) continue;
+      let top = 0, x0 = W, x1 = 0, y0 = H, y1 = 0, sum = 0, cnt = 0; st[top++] = s; seen[s] = 1;
+      while (top) {
+        const q = st[--top], qx = q % W, qy = (q - qx) / W; cnt++; sum += p[q];
+        if (qx < x0) x0 = qx; if (qx > x1) x1 = qx; if (qy < y0) y0 = qy; if (qy > y1) y1 = qy;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = qx + dx, ny = qy + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const m = ny * W + nx; if (!seen[m] && p[m] > .3) { seen[m] = 1; st[top++] = m; } }
+      }
+      const w = x1 - x0 + 1, h = y1 - y0 + 1; if (cnt < 12 || w < 4 || h < 4 || sum / cnt < .55) continue;
+      const o = w * h * 1.6 / (2 * (w + h)), sx = cv.width / W, sy = cv.height / H;
+      const a = Math.max(0, (x0 - o) * sx), b = Math.max(0, (y0 - o) * sy);
+      boxes.push({x:a, y:b, w:Math.min(cv.width, (x1 + 1 + o) * sx) - a, h:Math.min(cv.height, (y1 + 1 + o) * sy) - b});
+    }
+    return boxes;
+  },
+  // What one box says: characters with their confidence and horizontal position
+  async read(cv, b){
+    const H = 48, W = Math.max(48, Math.min(1600, Math.round(H * b.w / b.h))), c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d", {willReadFrequently:true}); g.imageSmoothingQuality = "high"; g.drawImage(cv, b.x, b.y, b.w, b.h, 0, 0, W, H);
+    const d = g.getImageData(0, 0, W, H).data, n = W * H, x = new Float32Array(3 * n);
+    for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) x[j * n + i] = d[i * 4 + 2 - j] / 127.5 - 1;
+    const out = await this.rec.run({[this.rec.inputNames[0]]: new ort.Tensor("float32", x, [1, 3, H, W])}), t = out[this.rec.outputNames[0]], [, T, C] = t.dims, v = t.data;
+    const chars = []; let prev = 0;
+    for (let i = 0; i < T; i++) {
+      let m = 0, mv = -1; for (let j = 0, o = i * C; j < C; j++) if (v[o + j] > mv) { mv = v[o + j]; m = j; }
+      if (m && m !== prev) { const ch = m - 1 < this.keys.length ? this.keys[m - 1] : " "; if (ch.trim()) chars.push({c:ch, p:mv, x:b.x + (i + .5) / T * b.w}); }
+      else if (m && chars.length && mv > chars[chars.length - 1].p) chars[chars.length - 1].p = mv;
+      prev = m;
+    }
+    return chars;
+  },
+  // A row's text. Words set close together come back as one box: split them where the gap between characters is wide
+  spaced(items){
+    return items.map(({cs}) => {
+      const gaps = cs.slice(1).map((c, i) => c.x - cs[i].x), pitch = [...gaps].sort((a, b) => a - b)[Math.floor(gaps.length / 4)];
+      return cs.map((c, i) => (i && pitch && hasHan(c.c) && hasHan(cs[i - 1].c) && gaps[i - 1] > pitch * 1.4 ? " " : "") + c.c).join("");
+    }).join(" ");
+  },
+  // Big single characters in a grid (一起学生字): look again wherever a row and a column cross with nothing found
+  // there, which happens when a character is circled in pencil
+  async fillGrid(cv, items){
+    const big = items.filter(i => i.cs.some(c => hasHan(c.c)) && i.cs.length <= 6).map(i => ({i, size:i.h * .68}));
+    const biggest = Math.max(0, ...big.map(b => b.size)), sizes = big.map(b => b.size).filter(v => v > biggest * .4).sort((a, b) => a - b), top = sizes[Math.floor(sizes.length / 2)]; if (!top) return;   // the middle size: a tilted row makes a taller box
+    const cells = big.filter(b => b.size > top * .7).flatMap(b => b.i.cs.filter(c => hasHan(c.c)).map(c => ({x:c.x, y:b.i.mid})));
+    if (cells.length < 8 || top < cv.height * .025) return;
+    const group = (k, tol) => { const g = []; for (const v of cells.map(c => c[k]).sort((a, b) => a - b)) { const l = g[g.length - 1]; if (l && v - l[l.length - 1] < tol) l.push(v); else g.push([v]); } return g.filter(a => a.length > 1).map(a => a.reduce((t, v) => t + v, 0) / a.length); };
+    const xs = group("x", top * .8), ys = group("y", top * .8);
+    if (xs.length < 3 || xs.length > 6 || ys.length < 2 || xs.some((x, i) => i && x - xs[i - 1] < top * 1.35)) return;   // running text, not a grid
+    for (const y of ys) for (const x of xs) {
+      if (cells.some(c => Math.abs(c.x - x) < top * .8 && Math.abs(c.y - y) < top * .8)) continue;
+      const near = cells.filter(c => Math.abs(c.x - x) < top * .8).sort((a, b) => Math.abs(a.y - y) - Math.abs(b.y - y))[0], X = near ? near.x : x;
+      let best = null;
+      for (const k of [1.15, 1.35, 1.6]) {
+        const w = top * k, b = {x:Math.max(0, X - w / 2), y:Math.max(0, y - w / 2), w, h:w}, cs = (await this.read(cv, b)).filter(c => hasHan(c.c));
+        if (cs.length === 1 && (!best || cs[0].p > best.cs[0].p)) best = {...b, h:top / .68, mid:y, cs};
+      }
+      if (best && best.cs[0].p > .3) { best.cs[0].p = Math.min(best.cs[0].p, OCR_SURE - .01); best.cs[0].x = X; items.push(best); }   // always listed for checking
+    }
+  },
+  release(){ try { this.det && this.det.release(); this.rec && this.rec.release(); } catch (e) {} this.det = this.rec = this.loading = null; },
+  // One page -> the same {height, width, lines} that pdfLines gives, in PDF units
+  async page(page){
+    const base = page.getViewport({scale:1}), scale = Math.min(3, 2000 / Math.max(base.width, base.height)), vp = page.getViewport({scale});
+    const cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+    const g = cv.getContext("2d", {willReadFrequently:true}); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
+    await page.render({canvasContext:g, viewport:vp}).promise;
+    const items = [];
+    for (const b of await this.find(cv)) {
+      if (b.h > b.w * 1.8) continue;   // upright labels at the page edge
+      const cs = await this.read(cv, b); if (!cs.length) continue;
+      const mean = cs.reduce((t, c) => t + c.p, 0) / cs.length; if (mean < .5) continue;
+      items.push({...b, cs, mid:b.y + b.h / 2});
+    }
+    await this.fillGrid(cv, items);
+    cv.width = cv.height = 0;   // give the memory back at once (Safari is slow to)
+    items.sort((a, b) => a.mid - b.mid);
+    const rows = [];
+    for (const it of items) {
+      const r = rows.find(r => Math.abs(r.mid - it.mid) < Math.min(r.h, it.h) * .45);
+      if (r) { r.items.push(it); r.mid = r.items.reduce((t, i) => t + i.mid, 0) / r.items.length; r.h = Math.max(r.h, it.h); } else rows.push({mid:it.mid, h:it.h, items:[it]});
+    }
+    return {height:base.height, width:base.width, lines:rows.sort((a, b) => a.mid - b.mid).map(r => {
+      r.items.sort((a, b) => a.x - b.x); const last = r.items[r.items.length - 1], cs = r.items.flatMap(i => i.cs), h = r.h * .66 / scale;
+      let text = this.spaced(r.items);
+      if (/[，。！？；,]/.test(text)) text = text.replace(/(\p{Script=Han})([,:;?!])/gu, (_, a, q) => a + ({",":"，", ":":"：", ";":"；", "?":"？", "!":"！"})[q]).replace(/([\p{Script=Han}，。！？；：、“”])\s+(?=[\p{Script=Han}，。！？；：、“”])/gu, "$1");
+      return {y:base.height - r.mid / scale - h * .36, x:r.items[0].x / scale, r:(last.x + last.w) / scale, h, text:text.trim(),
+        unsure:cs.filter(c => hasHan(c.c) && c.p < OCR_SURE).map(c => c.c).join("") || undefined,
+        cs:cs.filter(c => hasHan(c.c)).map(c => [c.c, Math.round(c.x / scale * 10) / 10])};
+    })};
+  }
+};
+// Section headings that teaching books print at the top of a page, allowing for a misread or missing character
+const PAGE_SECTIONS = [[/学(生.|.字)$/, "recog"], [/^(生字|识字)$/, "recog"], [/(读|学)词.$/, "words"], [/^词语$/, "words"], [/读(句子|短文|儿歌|故事|古诗|课文)$/, "text"], [/^(句子|短文|儿歌|课文)$/, "text"]];
+const PARENT_NOTE = /^(父母|家长|老师|教师)(指南|指导|提示|须知)$/;
+function cnNumber(t){
+  if (/^\d+$/.test(t)) return +t;
+  const m = t.match(/^([一二三四五六七八九])?(十)?([一二三四五六七八九])?$/), d = c => c ? "一二三四五六七八九".indexOf(c) + 1 : 0;
+  return !m ? null : m[2] ? (d(m[1]) || 1) * 10 + d(m[3]) : d(m[1]) || null;
+}
+const lessonLine = t => { const m = squash(t).match(/^第([一二三四五六七八九十]{1,3}|\d{1,2})课(.*)$/); return m && cnNumber(m[1]) ? {num:cnNumber(m[1]), rest:m[2]} : null; };
+// Recognised pages: find each page's section heading and footer, and drop notes to parents
+function tidyOcrPage(pg){
+  const last = pg.lines.slice(-2).map(l => squash(l.text)), f = last.map(t => t.match(/(第[一二三四五六七八九十]{1,3}课|[\p{Script=Han}]{0,4}复习)\s*(\d{0,3})$/u)).find(Boolean);
+  pg.foot = f ? f[1] : null;
+  const num = last.map(t => t.match(/^[^\p{Script=Han}\d]*(\d{1,3})[^\d]*[\p{Script=Han}]/u) || t.match(/\p{Script=Han}(\d{1,3})$/u)).find(Boolean); pg.printedGuess = num ? +num[1] : null;
+  const top = pg.lines.filter(l => hasHan(l.text)).slice(0, 2).map(l => hanOf(l.text).join(""));
+  for (const t of top) for (const [re, k] of PAGE_SECTIONS) if (!pg.sect && t.length <= 6 && re.test(t)) { pg.sect = k; pg.sectLine = t; }
+  const i = pg.lines.findIndex(l => PARENT_NOTE.test(squash(l.text)));
+  if (i > 0) pg.lines = pg.lines.slice(0, i);
+  if (pg.sect) pg.lines = pg.lines.filter(l => hasHan(l.text) && hanOf(l.text).join("") !== pg.sectLine).map(l => Object.assign({}, l, {   // bullets and stray marks at the ends
+    x:l.cs && l.cs.length ? l.cs[0][1] - l.h / 2 : l.x,
+    text:l.text.replace(/^[^\p{Script=Han}“‘《]+/u, "").replace(/[^\p{Script=Han}，。！？；：、”’》…]+$/u, "")}));
+}
+
 /* ---------- textbook analysis ----------
    Reads a whole textbook from the library, without needing a deck: its contents page (目录), units, lessons and the
    official character and word lists (识字表, 写字表, 词语表, or lists printed on each lesson's pages). The result is
@@ -2101,6 +2256,7 @@ const CN_NUM = "一二三四五六七八九十";
 const squash = t => t.replace(/\s+/g, "");
 const hanOf = t => [...t].filter(c => hasHan(c));
 const uniq = a => [...new Set(a)];
+const cnNumeral = n => n <= 10 ? "零一二三四五六七八九十"[n] : (n < 20 ? "" : CN_NUM[Math.floor(n / 10) - 1]) + "十" + (n % 10 ? CN_NUM[n % 10 - 1] : "");
 function lessonKind(title, section){
   const t = squash(title);
   for (const k of ["语文园地", "口语交际", "快乐读书吧", "识字加油站", "我爱阅读", "和大人一起读"]) if (t.startsWith(k)) return k;
@@ -2112,20 +2268,22 @@ function unitHeader(t){
   return m ? {unit:`第${m[1]}单元`, rest:m[2]} : null;
 }
 function analyseBook(pages){
-  const notes = [];
+  const notes = [], ocr = pages.some(pg => pg.ocr);
+  if (ocr) { notes.push("This book is scanned, so its characters were recognised from the page pictures. Recognition can make mistakes: compare each lesson with its pages before saving."); pages.forEach(tidyOcrPage); }
   // Printed page numbers: the most common PDF-to-printed offset among bare numbers at the top or bottom of pages
   const offsets = new Map();
   for (const pg of pages) for (const l of pg.lines) if (bareNum(l.text) && (l.y < pg.h * 0.12 || l.y > pg.h * 0.92)) { const o = pg.n - +l.text; offsets.set(o, (offsets.get(o) || 0) + 1); }
+  for (const pg of pages) if (pg.printedGuess) offsets.set(pg.n - pg.printedGuess, (offsets.get(pg.n - pg.printedGuess) || 0) + 1);
   const best = [...offsets].sort((a, b) => b[1] - a[1])[0], offset = best && best[1] >= 2 ? best[0] : null;
   const printed = n => offset !== null && n - offset >= 1 ? n - offset : null;
   const withText = pages.filter(pg => pg.lines.reduce((t, l) => t + hanOf(l.text).length, 0) >= 5).length;
-  if (withText < Math.max(1, pages.length * 0.3)) return {offset, units:[], unassigned:[], tables:[], toc:[], notes:["No text was found in this PDF: it is probably scanned images. The app can’t read those (there is no reliable way to recognise the characters on an iPad), so add the lessons and their characters by hand below, using “Show page” to see each page."], noText:true};
+  if (withText < Math.max(1, pages.length * (ocr ? 0.1 : 0.3))) return {offset, units:[], unassigned:[], tables:[], toc:[], notes:["No Chinese text was found in this PDF, so add the lessons and their characters by hand below, using “Show page” to see each page."], noText:true};
   // Sort each page's lines into furniture (unit headers, page numbers, watermarks, footnotes) and body
   for (const pg of pages) {
     pg.unit = null; pg.section = null;
     for (const l of pg.lines) { const u = unitHeader(l.text); if (u && (l.y > pg.h * 0.85 || l.y < pg.h * 0.1)) { pg.unit = u.unit; if (u.rest && SECTION_WORDS.includes(u.rest)) pg.section = u.rest; } }
     pg.body = pg.lines.filter(l => (hasHan(l.text) || l.text.includes(MISSING)) && !isFurniture(l.text) && !bareNum(l.text));
-    const top = pg.body.slice(0, 3).map(l => squash(l.text));
+    const top = pg.sect ? [] : pg.body.slice(0, 3).map(l => squash(l.text));
     pg.toc = top.some(t => /^目\s*录$|^目录$/.test(t));
     pg.tableKind = null;
     for (const t of top) for (const [re, kind] of TABLE_KINDS) if (!pg.tableKind && re.test(t)) pg.tableKind = kind;
@@ -2189,10 +2347,19 @@ function analyseBook(pages){
       const p = printed(pg.n), i = ord.findIndex(l => bareNum(l.text) && +l.text !== p && top(l));
       const beside = ord.find(l => top(l) && /^\d{1,2}\s*\p{Script=Han}/u.test(l.text) && +l.text.match(/^\d+/)[0] !== p);
       let st = null;
-      if (i >= 0 && ord[i + 1] && hasHan(ord[i + 1].text)) st = {num:+ord[i].text, title:squash(ord[i + 1].text)};
+      const nth = pg.lines.filter(l => l.y > pg.h * 0.5).slice(0, 3).map(l => lessonLine(l.text)).find(Boolean);
+      if (nth) st = {num:nth.num, title:nth.rest || `第${cnNumeral(nth.num)}课`};
+      else if (ocr) {   // recognised pages have too many stray numbers to trust the other signs
+        const before = pages[pg.n - 2], open = lessons[lessons.length - 1];
+        // a lesson's opening page wasn't recognised: its character page still shows that a new lesson began
+        if (pg.sect === "recog" && open && pages.slice(open.from - 1, pg.n - 1).some(q => q.sect === "recog")) st = {num:open.num ? open.num + 1 : null, title:open.num ? `第${cnNumeral(open.num + 1)}课` : "Lesson", from:pg.n - 1, flags:["Its first page wasn’t recognised. Check its number and pages."]};
+        // the review section at the end is only named in the page footers
+        else if (pg.foot && /复习$/.test(pg.foot) && !(open && open.title === pg.foot)) st = {num:null, title:pg.foot, from:before && !before.foot && !before.sect && open && before.n > open.from ? before.n : pg.n, kind:"其他"};
+      }
+      else if (i >= 0 && ord[i + 1] && hasHan(ord[i + 1].text)) st = {num:+ord[i].text, title:squash(ord[i + 1].text)};
       else if (beside) st = {num:+beside.text.match(/^\d+/)[0], title:squash(beside.text.replace(/^\d+/, ""))};
       else { const t = pg.body.slice(0, 2).find(l => /^(语文园地|快乐读书吧|口语交际|识字加油站|我爱阅读)/.test(squash(l.text))); if (t) st = {num:null, title:squash(t.text)}; }
-      if (st) lessons.push({num:st.num, title:st.title.replace(/[\u2460-\u2473]/g, ""), section, unit, from:pg.n, flags:[]});
+      if (st) lessons.push({num:st.num, title:st.title.replace(/[\u2460-\u2473]/g, ""), section, unit, from:st.from || pg.n, flags:st.flags || [], fixedKind:st.kind});
     }
   }
   // Each lesson runs to the page before the next one, stopping at divider pages, contents and tables
@@ -2205,7 +2372,7 @@ function analyseBook(pages){
     l.to = Math.max(l.from, Math.min(to, pages.length));
     // A page's own header says which unit and section it is in
     const head = pages[l.from - 1]; if (head && head.unit) l.unit = head.unit; if (head && head.section) l.section = head.section;
-    l.kind = lessonKind(l.title, l.section);
+    l.kind = l.fixedKind || lessonKind(l.title, l.section); delete l.fixedKind;
   });
 
   // 3. Lesson text, and character lists printed on the lesson pages
@@ -2213,6 +2380,17 @@ function analyseBook(pages){
     const own = pages.slice(l.from - 1, l.to).filter(pg => !pg.tableKind && !pg.toc);
     const titleKey = squash(l.title);
     l.recog = []; l.write = []; l.words = []; l.src = {};
+    // Pages headed 学生字 / 读词语 / 读句子: each says what it holds, and the rest (pictures, exercises) isn't reading text
+    if (ocr && (own.some(pg => pg.sect) || l.kind === "其他")) {
+      l.sectioned = true;
+      const at = k => own.filter(pg => pg.sect === k), where = k => { const n = at(k)[0].n; return printed(n) ? `page ${printed(n)}` : `PDF page ${n}`; };
+      if (at("recog").length) { l.recog = at("recog").flatMap(pg => pg.lines.flatMap(x => hanOf(x.text))); l.src.recog = where("recog"); }
+      if (at("words").length) { l.words = at("words").flatMap(pg => pg.lines.flatMap(x => x.text.replace(/\s+儿(?=\s|$)/g, "儿").split(/[^\p{Script=Han}]+/u).filter(Boolean))); l.src.words = where("words"); }
+      l.text = pagesText(at("text").map(pg => Object.assign({}, pg, {kept:pg.lines, width:pg.w, prose:true})));
+      const unsure = uniq(own.filter(pg => pg.sect).flatMap(pg => pg.lines.flatMap(x => [...(x.unsure || "")])));
+      if (unsure.length) l.flags.push(`Hard to read on the page, so check them: ${unsure.join(" ")}`);
+      continue;
+    }
     const textPages = own.map(pg => {
       const kept = pg.body.filter(line => {
         const t = squash(line.text);
@@ -2274,10 +2452,10 @@ function analyseBook(pages){
   for (const l of lessons) {
     if (!l.recog.length && l.listGuess) { l.recog = uniq(l.listGuess); l.src.recog = "an unlabelled row of characters on the lesson’s page"; l.flags.push("Its characters come from an unlabelled row on the page. Check that they are its new characters."); }
     l.recog = uniq(l.recog); l.write = uniq(l.write); l.words = uniq(l.words);
-    if (!l.recog.length && !l.write.length && !l.words.length && !/^(口语交际|快乐读书吧|和大人一起读)$/.test(l.kind)) l.flags.push("No character list was found for it.");
+    if (!l.recog.length && !l.write.length && !l.words.length && !/^(口语交际|快乐读书吧|和大人一起读|其他)$/.test(l.kind)) l.flags.push("No character list was found for it.");
     const set = new Set(hanOf(l.title + l.text)), notIn = uniq(l.recog.concat(l.write)).filter(c => !set.has(c));
-    if (notIn.length && l.text) l.flags.push(`Listed characters missing from its text: ${notIn.join(" ")}. The PDF’s text may have left them out.`);
-    delete l.listGuess;
+    if (notIn.length && l.text && !l.sectioned) l.flags.push(`Listed characters missing from its text: ${notIn.join(" ")}. The PDF’s text may have left them out.`);
+    delete l.listGuess; delete l.sectioned;
   }
   // Units: as the contents or the page headers name them, else one per section
   const units = [];
@@ -2288,9 +2466,12 @@ function analyseBook(pages){
     l.id = "t" + uid(); u.lessons.push(l);
   }
   if (!tocPages.length && !entries.length) {} else if (!tocPages.length) notes.push("No contents page was found.");
-  if (!tables.length) notes.push("No 识字表, 写字表 or 词语表 was found, so character lists come from the lesson pages.");
+  if (!tables.length && !ocr) notes.push("No 识字表, 写字表 or 词语表 was found, so character lists come from the lesson pages.");
   if (offset === null) notes.push("Printed page numbers weren’t found, so PDF page numbers are shown.");
-  return {offset, toc: tocPages.map(p => p.n), tables: tables.map(({kind, from, to}) => ({kind, from, to})), units, unassigned: unassigned.map(r => ({kind:r.kind, label:r.label, section:r.section, items:r.items, page:r.page})), notes};
+  // Where the recognised reading text sits, for the tap boxes in Reading's Page view
+  let ocrAt; if (ocr) { ocrAt = {}; const sects = pages.some(pg => pg.sect);
+    for (const pg of pages) if (sects ? pg.sect === "text" : !pg.toc && !pg.tableKind) { const cs = pg.lines.flatMap(l => (l.cs || []).map(([c, x]) => [c, x, Math.round(l.y * 10) / 10, Math.round(l.h * 10) / 10])); if (cs.length) ocrAt[pg.n] = cs; } }
+  return {offset, ocr: ocrAt, toc: tocPages.map(p => p.n), tables: tables.map(({kind, from, to}) => ({kind, from, to})), units, unassigned: unassigned.map(r => ({kind:r.kind, label:r.label, section:r.section, items:r.items, page:r.page})), notes};
 }
 
 const KIND_NAMES = ["课文", "识字", "汉语拼音", "阅读", "语文园地", "口语交际", "快乐读书吧", "识字加油站", "我爱阅读", "和大人一起读", "其他"];
@@ -2304,7 +2485,12 @@ const Analyzer = {
     this.doc = await lib.getDocument({data: new Uint8Array(await blob.arrayBuffer()), cMapUrl: PDFJS_CMAPS, cMapPacked: true, isEvalSupported: false}).promise;
     this.docId = id; return this.doc;
   },
-  progress(){ const el = $("#anprog"); if (!el || !this.job) return; el.querySelector("progress").value = this.job.done; el.querySelector("progress").max = this.job.total; el.querySelector("span").textContent = `Reading page ${this.job.done} of ${this.job.total}…`; },
+  progress(){ const el = $("#anprog"); if (!el || !this.job) return; el.querySelector("progress").value = this.job.done; el.querySelector("progress").max = this.job.total; el.querySelector("span").textContent = this.label(); },
+  label(){
+    const J = this.job; if (J.msg && !J.ocr) return J.msg;
+    let left = ""; if (J.ocr && J.done - J.first >= 3) { const s = (Date.now() - J.since) / (J.done - J.first) * (J.total - J.done) / 1000; left = s > 90 ? ` About ${Math.round(s / 60)} minutes left.` : s > 5 ? " Less than 2 minutes left." : ""; }
+    return J.ocr ? `Recognising the characters on page ${Math.min(J.done + 1, J.total)} of ${J.total}…${left}` : `Reading page ${J.done} of ${J.total}…`;
+  },
   // Read every page's text (carrying on from where an earlier run stopped), then work out the structure
   async run(id, fresh){
     if (this.job) return toast("Another textbook is being analysed. Wait for it, or stop it first.");
@@ -2316,10 +2502,12 @@ const Analyzer = {
     this.job = {id, done:draft.pages.length, total:doc.numPages, cancel:false};
     this.view = id; this.edit = null; render();
     try {
+      if (draft.scanned === undefined) draft.scanned = await this.isScanned(doc);
+      if (draft.scanned) { this.say("Getting the character reader ready…"); await Ocr.load(t => this.say(t)); this.job.ocr = true; this.job.since = Date.now(); this.job.first = this.job.done; this.progress(); }
       for (let n = draft.pages.length + 1; n <= doc.numPages; n++) {
         if (this.job.cancel) break;
-        const page = await doc.getPage(n), r = await pdfLines(page);
-        draft.pages.push({n, h:r.height, w:r.width, lines:r.lines.map(l => ({y:Math.round(l.y * 10) / 10, x:Math.round(l.x * 10) / 10, r:Math.round(l.r * 10) / 10, h:Math.round(l.h * 10) / 10, text:l.text}))});
+        const page = await doc.getPage(n), r = draft.scanned ? await Ocr.page(page) : await pdfLines(page);
+        draft.pages.push({n, h:r.height, w:r.width, ocr:draft.scanned || undefined, lines:r.lines.map(l => ({unsure:l.unsure, cs:l.cs, y:Math.round(l.y * 10) / 10, x:Math.round(l.x * 10) / 10, r:Math.round(l.r * 10) / 10, h:Math.round(l.h * 10) / 10, text:l.text}))});
         page.cleanup?.();
         this.job.done = n; this.progress();
         if (n % 4 === 0 || n === doc.numPages) { await Files.set("scan-" + id, draft); await Library.update(id, {analysis:{state:"reading", read:n, total:doc.numPages}}); }
@@ -2331,14 +2519,23 @@ const Analyzer = {
       this.edit = draft.result;
     } catch (e) {
       console.warn(e);
-      toast(quotaError(e) ? "Not enough storage space on this device to keep the analysis." : "The analysis stopped because of an error. Resume to carry on.");
+      toast(quotaError(e) ? "Not enough storage space on this device to keep the analysis." : /^The character reader/.test(e && e.message || "") ? e.message : "The analysis stopped because of an error. Resume to carry on.");
       this.view = null;
-    } finally { this.job = null; render(); }
+    } finally { this.job = null; Ocr.release(); render(); }
+  },
+  say(t){ if (this.job) this.job.msg = t; const el = $("#anprog span"); if (el) el.textContent = t; },
+  // Scanned: hardly any of a sample of pages has Chinese text, though they do have pictures
+  async isScanned(doc){
+    const N = doc.numPages, ns = uniq(Array.from({length:Math.min(10, N)}, (_, i) => 1 + Math.floor(i * N / Math.min(10, N)))); let text = 0;
+    for (const n of ns) { const tc = await (await doc.getPage(n)).getTextContent(); if (hanOf(tc.items.map(i => i.str || "").join("")).length >= 5) text++; }
+    return text < Math.max(1, ns.length * .3);
   },
   async open(id){
     const b = Library.get(id); if (!b) return;
     const draft = await Files.get("scan-" + id).catch(() => null);
     this.edit = draft && draft.result ? draft.result : b.structure ? structuredClone(b.structure) : null;
+    // An empty result from before scanned pages could be read: read the book again
+    if (this.edit && this.edit.noText && !(draft && draft.scanned) && !(this.edit.units || []).some(u => u.lessons.length)) { this.edit = null; return this.run(id, true); }
     if (!this.edit) return this.run(id);
     this.view = id; render();
   },
@@ -2395,7 +2592,7 @@ function analysisHTML(){
   if (!b) return "";
   const back = `<button class="btn" data-bk="anback">← Shelf</button>`;
   if (J && J.id === b.id) return `<div class="row">${back}<h2 class="han" style="margin:0">${esc(b.title)}</h2></div>
-    <div class="panel" id="anprog"><p><span>Reading page ${J.done} of ${J.total}…</span></p><progress max="${J.total}" value="${J.done}" style="width:100%"></progress>
+    <div class="panel" id="anprog"><p><span>${esc(Analyzer.label())}</span></p><progress max="${J.total}" value="${J.done}" style="width:100%"></progress>
       <p class="hint">Everything stays on this device. You can stop and resume later: pages read so far are kept.</p>
       <button class="btn" data-bk="anstop" data-id="${esc(b.id)}">Stop</button></div>`;
   if (!s) return `<div class="row">${back}</div>`;
@@ -2424,7 +2621,7 @@ function analysisHTML(){
     <p class="hint">Check what was found, fix anything that's wrong, then save. Nothing is used until you save, and your edits are kept on this device until then.</p>
     <div class="panel an-sum"><p><b>${nL} lesson${nL === 1 ? "" : "s"}</b> in ${s.units.length} unit${s.units.length === 1 ? "" : "s"}${flagged ? `, <span class="an-flagc">${flagged} to check</span>` : ""}.
       ${s.toc && s.toc.length ? `Contents on PDF page${s.toc.length > 1 ? "s" : ""} ${s.toc.join(", ")}.` : ""} ${tbl.join(", ")}${tbl.length ? "." : ""}
-      ${s.offset !== null && s.offset !== undefined ? `PDF page numbers are ${s.offset} more than the printed ones.` : ""}</p>
+      ${s.offset !== null && s.offset !== undefined ? `PDF page numbers are ${Math.abs(s.offset)} ${s.offset < 0 ? "less" : "more"} than the printed ones.` : ""}</p>
       ${(s.notes || []).map(n => `<p class="hint">${esc(n)}</p>`).join("")}
       ${(s.unassigned || []).length ? `<p class="an-flag">⚠ Table rows that match no lesson: ${s.unassigned.map(r => `${esc(r.label)} (${esc(r.items.slice(0, 8).join(" "))}${r.items.length > 8 ? "…" : ""})`).join("; ")}. Add them to a lesson by hand if they belong to one.</p>` : ""}</div>
     ${s.units.map(u => `<details class="an-u" open><summary><input data-uf="title" data-u="${esc(u.id)}" class="han" value="${esc(u.title)}" aria-label="Unit name"> <span class="hint">${u.lessons.length} lesson${u.lessons.length === 1 ? "" : "s"}</span></summary>
@@ -3157,7 +3354,7 @@ async function scanPdf(file){
       pages.push(Object.assign({n}, await pdfLines(await doc.getPage(n))));
     }
   } finally { doc.destroy(); }
-  if (!pages.some(pg => pg.lines.some(l => hasHan(l.text)))) throw new Error("No Chinese text was found in this PDF. It may be scanned images, which can’t be read.");
+  if (!pages.some(pg => pg.lines.some(l => hasHan(l.text)))) throw new Error("No Chinese text was found in this PDF. If it’s a scanned book, add it in Textbooks and tap Analyse there: that can read scanned pages.");
   // Printed page numbers: bare numbers at the very top or bottom; the most common PDF-to-printed offset wins
   const offsets = new Map();
   for (const pg of pages) for (const l of pg.lines) if (bareNum(l.text) && (l.y < pg.height * 0.12 || l.y > pg.height * 0.92)) { const o = pg.n - +l.text; offsets.set(o, (offsets.get(o) || 0) + 1); }
@@ -3234,7 +3431,7 @@ function pagesText(pages){
       const prev = ls[i - 1], last = paras[paras.length - 1];
       const newPara = !paras.length || poem
         || l.x - left > l.h * 1.2                                         // indented
-        || !PUNCT.test(l.text) || !PUNCT.test(prev ? prev.text : last)    // title or list line
+        || !pg.prose && (!PUNCT.test(l.text) || !PUNCT.test(prev ? prev.text : last))    // title or list line
         || SENTENCE_END.test(prev ? prev.text : last) && (!prev || prev.r < right - l.h * 1.5);   // a sentence ended before the margin, or at the end of the last page
       if (newPara) paras.push(l.text); else paras[paras.length - 1] += l.text;
     });
@@ -3463,6 +3660,9 @@ const Book = {
   async page(n){
     if (this.pages[n]) return this.pages[n];
     const pg = await this.doc.getPage(n), vp = pg.getViewport({scale:1}), tc = await pg.getTextContent();
+    // A scanned page: the characters recognised when the textbook was analysed
+    const seen = Library.get(this.loadedId)?.structure?.ocr?.[n];
+    if (seen && !tc.items.some(it => hasHan(it.str || ""))) return this.pages[n] = {n, vp, pinyin:[], chars:seen.map(([c, x, y, size]) => ({c, x:x - size / 2, y, size, w:size, n}))};
     const items = tc.items.filter(it => it.str && it.str.trim()).map(it => ({s:fixHan(it.str), x:it.transform[4], y:it.transform[5], size:Math.hypot(it.transform[2], it.transform[3]) || it.height || 10, w:it.width}));
     const han = items.filter(it => hasHan(it.s));
     // Pinyin is drawn in a custom font, so it reads as plain letters ("xiAo bWi") sitting just above Chinese characters

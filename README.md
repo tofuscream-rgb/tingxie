@@ -90,7 +90,7 @@ Everything found is shown in an **editable preview** before it's saved: lesson t
 
 Reading a big book takes a while, with a progress bar. **Stop** keeps the pages read so far, and **Resume analysis** carries on from there, also after closing the app. Edits to the preview are kept on the device until you **Save to the textbook** or **Discard**. Saved lessons can be opened again with **Lessons**, or redone with **Analyse again**.
 
-PDFs that are scanned images have no text to read, and there's no reliable way to recognise the characters in the browser on an iPad. For those the preview starts empty: add the lessons and their characters by hand, using Show page.
+**Scanned books** (pictures of pages, with no text inside) are read with character recognition that runs in your browser. The first time, it downloads a character reader of about 27 MB, most of which is kept on the device; the page pictures are never uploaded. Expect 2 seconds or more per page, and you can stop and resume. It understands books laid out with a 第X课 page followed by pages headed 学生字, 读词语 and 读句子: those become the lesson's characters, words and reading text, and notes to parents and exercise pages are left out. Recognition makes mistakes, so characters it was unsure of are listed with ⚠. Compare each lesson with its pages before saving. Reading's Page view then works on the scanned pages too, with tappable words.
 
 #### Lesson notebooks
 
@@ -260,6 +260,7 @@ The app is `index.html` plus the `data/` folder for story cards.
 
 - Scheduling algorithm: [FSRS](https://github.com/open-spaced-repetition) by the open-spaced-repetition project.
 - Spreadsheet import: [SheetJS](https://sheetjs.com/).
+- Reading scanned pages: [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) PP-OCRv4 models (Apache 2.0), packaged by [@gutenye/ocr](https://github.com/gutenye/ocr) (MIT), run with [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT).
 - Pinyin for imported and scanned passages: [pinyin-pro](https://github.com/zh-lx/pinyin-pro).
 - Reading textbook PDFs: [PDF.js](https://mozilla.github.io/pdf.js/).
 - Dictionary: [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) (CC BY-SA 4.0), via [cedict-json](https://github.com/matt-tingen/cedict-json).
