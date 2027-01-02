@@ -22,7 +22,7 @@ Pick a session size of 5, 10, 20, or all of the available words. When a session 
 - In typing and paper modes, the stroke order animation pops up when the answer is shown, with the buttons to mark yourself or go to the next word.
 - **Retry the missed** runs a new round with only the words you got wrong.
 - Missed words are added to your flashcard reviews automatically, once per word per quiz (a retry doesn't push the same word back again).
-- Handwriting (paper and screen) keeps its own schedule and score, separate from your flashcard ratings. A lesson's **Progress** shows how many characters you can write, and the notebook's **Can read, can't write yet** filter picks the ones you recognise but miss in dictation.
+- Handwriting (paper and screen) keeps its own schedule and score, so the app can tell what you can write from what you only recognise. A lesson's **Progress** shows how many characters you can write, and the notebook's **Can read, can't write yet** filter picks the ones you recognise but miss in dictation.
 
 **Writing on screen** is free handwriting for dictation on an iPad with Apple Pencil, or with a finger or mouse. Nothing is shown while you write: no outline, stroke order, pinyin or answer.
 
@@ -101,7 +101,7 @@ Saving an analysis makes the textbook's **notebook**: a deck of its own, named a
 - **生字卡片 Flashcards:** Review with just this lesson's cards.
 - **听写练习 Dictation:** the Quiz with the lesson's 会写 characters only, or all of its characters.
 - **错字复习 Mistakes:** characters missed in dictation, or forgotten in flashcards, with buttons to practise them.
-- **学习进度 Progress:** read or not, how many cards are known, dictation accuracy, and when it was last studied.
+- **学习进度 Progress:** read or not, how many cards are known (from flashcards or dictation), dictation accuracy, and when it was last studied.
 
 Units and the whole book have their own buttons, and you can tick several lessons and choose which characters to use (all official, 会认 only, 会写 only, 词语 only, not known yet, missed before). **Resume** goes back to the last lesson you opened, and **Weak characters** practises the ones you've studied but don't know yet, plus your mistakes. While a lesson is being studied, Review and Quiz show a bar with **Back to the notebook** and **Whole deck**.
 
@@ -123,7 +123,7 @@ How the cards are made:
 
 **Split view** (on an iPad in landscape, or any screen at least 900 px wide) shows the lesson's original textbook pages on the left, and the notebook, flashcards or dictation on the right. The pages stay while you switch between them; **‹ ›** move to the previous or next lesson. Turn it on with **Split view** in the notebook or the study bar.
 
-Flashcard ratings and dictation results are kept separately: dictation never counts as a flashcard rating, and a word you missed in dictation is added to your flashcard reviews once, as before.
+A word you write correctly in dictation counts as known everywhere: its flashcard moves about two weeks or more ahead, and it leaves **Not known yet**. Using the writing hint, or getting it right only when retrying a miss, doesn't count. A word you miss goes back into your flashcard reviews once per quiz. Rating a flashcard never counts as being able to write the word.
 
 ### Textbook exercises (课后练习)
 

@@ -661,6 +661,7 @@ async function boot(){
     if (!S.decks[S.meta.current]) S.meta.current = meta.decks[0].id;
     applyTheme(); TTS.pick();
   }
+  syncKnown();
   renderDeckSel();
   resetSession();
   render();
@@ -1113,8 +1114,35 @@ function startQuiz(items){
   }
   if (fresh) Q.lapsed = new Set();   // a retry of missed words keeps this, so a word is pushed back into flashcards once
   if (items.some(it => it.phrase && !it.phrase.py)) loadPinyin().then(pp => { for (const it of items) if (it.phrase && !it.phrase.py) it.phrase.py = PyFix.word(it.phrase.zh, pinyinOf(it.phrase.zh, pp).filter(Boolean).join(" ")); }).catch(() => {});
-  Q.items = shuffle(items.slice()); Q.ink = []; Q.fix = []; Q.i = 0; Q.res = []; Q.check = null; Q.shown = false; Q.hint = false; Q.hooks = null; Q.pick = null; Q.phase = "run";
+  Q.items = shuffle(items.slice()); Q.known = new Set(); Q.ink = []; Q.fix = []; Q.i = 0; Q.res = []; Q.check = null; Q.shown = false; Q.hint = false; Q.hooks = null; Q.pick = null; Q.phase = "run";
   render(); quizSpeak();
+}
+// A word written correctly in dictation is known, so its flashcard is scheduled as if rated Good, and never for less
+// than a new word rated Easy (about two weeks). Mastered words stay mastered.
+const KNOWN_S = 7;   // FSRS stability, in days, from which a word counts as known
+function knownRead(r, at=Date.now()){
+  const n = migrate(r) ? schedule(r, 3, at) : null; if (n && n.s >= KNOWN_S) return n;
+  return Object.assign(schedule(null, 4, at), {reps: (r && r.reps || 0) + 1, lapses: r && r.lapses || 0});
+}
+function dictationKnown(id){
+  const p = curProg(), st = p.srs[id] || {}; if (st.m) return;
+  p.srs[id] = Object.assign({}, st, {read: knownRead(st.read)}); saveProg(S.meta.current);
+  (Q.known ||= new Set()).add(id);
+  if (sess.phase === "run" && sess.kind === "srs") {   // leave it out of a flashcard session that is still open
+    const had = sess.queue.length; sess.queue = sess.queue.filter(x => x !== id); delete sess.relearn[id]; delete sess.isNew[id];
+    const cur = sess.cur && sess.cur.id === id; if (cur || sess.queue.length < had) sess.finished.add(id); if (cur) nextCard(false);
+  }
+}
+// The same for dictation done before this rule, or brought in by a backup. Flashcard ratings given later still count,
+// and so does a miss that was only put right by retrying it in the same sitting.
+function syncKnown(){
+  for (const [did, p] of Object.entries(S.prog)) { let any = false; p.srs ||= {};
+    for (const [id, d] of Object.entries(p.dict || {})) {
+      const st = p.srs[id] || {}, r = migrate(st.read); if (!d || !d.lastOk || !d.last || st.m || r && (r.s >= KNOWN_S || r.last >= d.last || d.miss && d.last - r.last < DAY / 2)) continue;
+      p.srs[id] = Object.assign({}, st, {read: knownRead(st.read, d.last)}); any = true;
+    }
+    if (any) saveProg(did);
+  }
 }
 function quizRecord(ok, input){
   const it = Q.items[Q.i]; Q.res[Q.i] = {ok, input}; Err.quiz(it, ok, input);
@@ -1123,8 +1151,9 @@ function quizRecord(ok, input){
     const p = curProg(), st = p.srs[it.card.id] || {};
     p.srs[it.card.id] = Object.assign({}, st, {write: schedule(st.write, ok ? 3 : 1)}); saveProg(S.meta.current);
   }
+  if (ok && it.card && !it.ss && !Q.lapsed.has(it.card.id) && !(Q.hooks && Q.hooks.length)) dictationKnown(it.card.id);   // not after a writing hint
   if (!ok && !(it.ss && it.ss.gap) && !Q.lapsed.has(it.card.id)) {   // extra practice leaves flashcards alone
-    Q.lapsed.add(it.card.id);
+    Q.lapsed.add(it.card.id); if (Q.known) Q.known.delete(it.card.id);
     const p = curProg(), st = p.srs[it.card.id] || {};
     if (!st.m) { p.srs[it.card.id] = Object.assign({}, st, {read: schedule(st.read, 1)}); saveProg(S.meta.current); }
   }
@@ -1254,7 +1283,7 @@ function renderQuiz(){
     const pct = N ? right / N : 0;
     const msg = right === N ? "Perfect score" : pct >= 0.8 ? "Nicely done" : "Keep going";
     html = `<div class="panel"><div class="empty" style="padding:10px 0 0"><div class="qscore">${right}<span> / ${N}</span></div><h2>${msg}</h2>
-      ${missed.length && !Q.items.every(it => it.ss && it.ss.gap) ? `<p>The ${missed.length} word${missed.length>1?"s":""} you missed ${missed.length>1?"are":"is"} now in your flashcard reviews.</p>` : ""}</div>
+      ${missed.length && !Q.items.every(it => it.ss && it.ss.gap) ? `<p>The ${missed.length} word${missed.length>1?"s":""} you missed ${missed.length>1?"are":"is"} now in your flashcard reviews.</p>` : ""}${Q.known && Q.known.size ? `<p>${Q.known.size} word${Q.known.size > 1 ? "s" : ""} you wrote correctly now count${Q.known.size > 1 ? "" : "s"} as known, so ${Q.known.size > 1 ? "their flashcards" : "its flashcard"} won’t come up again for a while.</p>` : ""}</div>
       <ul class="qres">${Q.items.map((it,i) => { const r = Q.res[i] || {ok:false, input:""}; const t = quizTarget(it);
         return `<li>${Q.ink[i] && !Ink.blank(Q.ink[i]) ? `<div class="ink-pad ink-thumbs" data-ink-pad="thumb" data-i="${i}" title="What you wrote"></div>` : ""}<div class="tzg-row">${[...normalize(t)].map(ch => tzg(ch, "xs " + (r.ok ? "ok" : "bad"))).join("")}</div>
           <div class="info">${it.ss ? it.ss.gap ? `<b class="han">${esc(it.ss.hanzi)}</b> ${esc(it.ss.py)} ${esc(it.ss.viet)}` : `<b>Same sound</b> ${esc(it.ss.viet)} · ${esc(it.ss.hv)}` : `<b>${esc(it.phrase && it.phrase.py || it.card.p)}</b> ${esc(it.phrase ? it.phrase.en : it.card.m)}`}${!r.ok && r.input ? `<div class="wrote">${it.ss ? "You picked" : "You wrote"} <span class="zh">${esc(r.input)}</span></div>` : ""}</div>
@@ -1666,7 +1695,7 @@ const Backup = {
         }
         Series.merge(d.meta.series); PyFix.merge(d.meta.pyfix);
       }
-      saveMeta(); Store.flushAll(); await Library.reload();
+      syncKnown(); saveMeta(); Store.flushAll(); await Library.reload();
       await Rec.load(); let recN = 0;
       for (const r of p.recs || []) if (replace || !Rec.has(r.w, r.p)) { try { await Files.set(Rec.key(r.w, r.p), r.blob); recN++; } catch (e) {} }
       await Rec.load(); Rec.url.forEach(u => URL.revokeObjectURL(u)); Rec.url.clear(); report.recs = recN;
@@ -3235,10 +3264,10 @@ function focusBarHTML(){
   return `<div class="focusbar"><span>Studying <b class="han">${esc(Focus.label)}</b> · ${focusCards().length} cards</span>
     ${Focus.err ? `<button class="btn sm" data-er="return">Back to mistakes</button>` : ""}${Focus.book ? `<button class="btn sm" data-nb="back">Back to the notebook</button>${Split.button()}` : ""}<button class="btn sm" data-nb="unfocus">Whole deck</button></div>`;
 }
-// What a card's progress says: flashcard familiarity (FSRS) and dictation results are kept apart
+// What a card's progress says: known (FSRS, from flashcards or correct dictation), and separately whether you can write it
 function cardState(p, c){
   const st = p.srs[c.id] || {}, r = st.read, d = (p.dict || {})[c.id];
-  const familiar = !!st.m || !!(r && r.s >= 7);
+  const familiar = !!st.m || !!(r && r.s >= KNOWN_S);
   const w = st.write, canWrite = !!(w && w.s >= 7 && d && d.lastOk), cantWrite = !canWrite && (!!(d && d.miss && !d.lastOk) || !!(w && w.lapses));
   return {seen: !!r || !!st.m, familiar, mastered: !!st.m, dOk: d ? d.ok : 0, dMiss: d ? d.miss : 0, canWrite, cantWrite,
     missed: !!(d && !d.lastOk) || !!(r && r.lapses && !familiar), last: Math.max(r && r.last || 0, d && d.last || 0)};
@@ -3341,7 +3370,7 @@ function lessonBodyHTML(L, deck, p, st, b){
       <span class="hint">${st.dict === null ? "No dictation yet" : `${st.dict}% right so far`}</span></div></section>
     <section><h3>错题复习 <span class="hint">Mistakes</span></h3>${(n => n ? `<p><button class="btn" data-er="open" data-book="${esc(b.id)}" data-l="${esc(L.id)}">Mistake notebook: ${n} to review</button></p>` : "")(Err.due(Notebook.deckFor(b), L.id).length)}${missed.length ? `<p class="han nb-missed">${missed.map(c => `<button class="nb-ch" data-nb="story" data-w="${esc(c.w)}">${esc(c.w)}</button>`).join("")}</p>
       <div class="row" style="gap:8px"><button class="btn" data-nb="cards" data-scope="ids:${esc(missed.map(c => c.id).join(","))}" data-label="${esc(L.title)}: mistakes">Flashcards</button><button class="btn" data-nb="dict" data-scope="ids:${esc(missed.map(c => c.id).join(","))}" data-label="${esc(L.title)}: mistakes">Dictation</button><button class="btn" data-nb="print" data-scope="ids:${esc(missed.map(c => c.id).join(","))}" data-label="${esc(L.title)}: mistakes">Print</button></div>` : `<p class="hint">Nothing missed yet.</p>`}</section>
-    <section><h3>学习进度 <span class="hint">Progress</span></h3><p class="hint">Reading: ${read ? `read ${ago(read)}` : "not read yet"} · Flashcards: ${st.familiar} of ${st.n} known · Dictation: ${st.dict === null ? "not practised" : `${st.dict}% right`} ${(x => x.n && x.done + x.shown + (x.first !== null) ? ` · Exercises: ${Ex.statsText(x)}` : "")(Ex.stats(b, [L]))} · Can write: ${st.canWrite} of ${st.n}${st.readNotWrite ? ` · <b>${st.readNotWrite}</b> you can read but not write yet` : ""} · Last studied ${ago(st.last)}</p></section>
+    <section><h3>学习进度 <span class="hint">Progress</span></h3><p class="hint">Reading: ${read ? `read ${ago(read)}` : "not read yet"} · Known: ${st.familiar} of ${st.n} · Dictation: ${st.dict === null ? "not practised" : `${st.dict}% right`} ${(x => x.n && x.done + x.shown + (x.first !== null) ? ` · Exercises: ${Ex.statsText(x)}` : "")(Ex.stats(b, [L]))} · Can write: ${st.canWrite} of ${st.n}${st.readNotWrite ? ` · <b>${st.readNotWrite}</b> you can read but not write yet` : ""} · Last studied ${ago(st.last)}</p></section>
   </div>`;
 }
 // Which cards a button means: one lesson, a unit, the whole textbook, the ticked lessons, or a list of ids
