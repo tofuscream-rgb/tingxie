@@ -508,6 +508,7 @@ main.has-sheet{padding-bottom:48vh}
 .st-glyphbox .st-big{font-size:84px}
 .st-parts{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
 .st-part{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:10px;background:var(--surface);padding:5px 10px;color:var(--ink);font:inherit}
+.sync-in{font:inherit;width:100%;max-width:420px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card,transparent);color:var(--ink);margin-bottom:8px;display:block}
 .qmean{font-size:18px;text-align:center;max-width:36em}
 .st-pn{display:flex;flex-direction:column;min-width:0;line-height:1.35}.st-zh{color:var(--muted);font-size:14px}.st-zh b{color:var(--ink);font-size:17px;font-weight:600}
 .st-part.on{background:var(--surface-2);box-shadow:0 0 0 1px var(--pc)}
@@ -608,7 +609,7 @@ const Store = {
   save(key, obj){
     this.pending[key] = obj;
     clearTimeout(this.timers[key]);
-    this.timers[key] = setTimeout(() => this.flush(key), 600);
+    this.timers[key] = setTimeout(() => this.flush(key), 600); Sync.touch();
   },
   flush(key){
     if (!(key in this.pending)) return;
@@ -617,7 +618,7 @@ const Store = {
   },
   flushAll(){ for (const key of Object.keys(this.pending)) { clearTimeout(this.timers[key]); this.flush(key); } },
   remove(key){
-    delete this.pending[key];
+    delete this.pending[key]; Sync.touch();
     try { localStorage.removeItem("tingxie:"+key); } catch (e) {}
   }
 };
@@ -665,7 +666,7 @@ async function boot(){
   renderDeckSel();
   resetSession();
   render();
-  Book.init(); Rec.load();
+  Book.init(); Rec.load(); Sync.init();
   setTimeout(() => repairAllPinyin().catch(() => {}), 1500);
   fixSavedText();
 }
@@ -1711,7 +1712,7 @@ const Backup = {
   panelHTML(){
     const p = this.pending;
     return `<h3>Backup and restore</h3>
-    <p class="hint">Your decks, progress and textbooks are saved in this browser only. Safari may clear a website’s data after a few weeks without a visit, so keep a backup somewhere safe, like iCloud Drive.</p>
+    <p class="hint">${Sync.ses ? "Your textbook PDFs, exercise packs and recordings are saved in this browser only." : "Your decks, progress and textbooks are saved in this browser only."} Safari may clear a website’s data after a few weeks without a visit, so keep a backup somewhere safe, like iCloud Drive.</p>
     <div class="bk-kinds">
       <button class="btn" data-act="bexport" data-kind="progress"><b>Learning progress</b><small>.json · decks, cards, progress and settings</small></button>
       <button class="btn" data-act="bexport" data-kind="library"><b>Progress and textbook lessons</b><small>.json · adds each textbook’s lessons, character lists and cover, without the PDFs</small></button>
@@ -1728,6 +1729,373 @@ const Backup = {
     </div>` : ""}`;
   }
 };
+
+/* ---------- sync between devices ----------
+   Optional. Uses the owner's own free Firebase project: sign-in with email and password, and one private set of
+   documents per account in Firestore, reached over its web API. Synced: decks, cards, lessons, all progress, mistakes,
+   pinyin corrections, series headings and each textbook's details and lessons. Not synced: PDFs, covers, exercise packs,
+   recordings, page writing, and device settings such as voice and theme.
+
+   Everything is flattened into small items ("srs of card c5 in deck d1"). Each sync compares three versions of every
+   item: this device, online, and the last one both agreed on. That shows which side changed it, so deletions and edits
+   carry over. When both sides changed the same item, the newer progress wins. */
+const SYNC_PROJECT = null;   // {projectId, apiKey} of the site owner's Firebase project. These identify the project; they are not passwords.
+const SyncCore = {
+  SETTINGS: ["newPerDay", "retention", "autoStory", "quizMean"],
+  BOOK: ["title", "grade", "semester", "publisher", "edition", "pages", "name", "size", "archived"],
+  KEY: /^[^\u0000-\u001f]{1,300}$/, BADKEY: new Set(["__proto__", "constructor", "prototype"]),
+  canon(v){   // the same text for the same content, whatever order its fields are in
+    return JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(y => [y, x[y]])) : x);
+  },
+  eq(a, b){ return a === b || a !== undefined && b !== undefined && this.canon(a) === this.canon(b); },
+  swap(v, map){   // replace whole ids inside any value
+    if (!map.size) return v;
+    const go = x => typeof x === "string" ? map.has(x) ? map.get(x) : x : Array.isArray(x) ? x.map(go) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, y]) => [map.has(k) ? map.get(k) : k, go(y)])) : x;
+    return go(v);
+  },
+  bookKey: b => b.hash ? "bk_" + (/^[0-9a-f]{64}$/.test(b.hash) ? b.hash.slice(0, 32) : b.id) : "bk_" + b.id,
+  // {meta, decks, prog} and textbook records -> Map of item key -> value. Keys are parts joined by a tab.
+  flatten(st, books, ids){
+    const m = new Map(), put = (...a) => { const v = a.pop(); if (v !== undefined) m.set(a.join("\t"), v); };
+    put("decks", st.meta.decks.map(d => d.id));
+    for (const k of this.SETTINGS) put("set", k, (st.meta.settings || {})[k]);
+    for (const f of st.meta.pyfix || []) put("fix", [f.w, f.from, f.ctx || ""].join("|"), f);
+    for (const s of st.meta.series || []) if (s && s.name) put("ser", s.name, s);
+    for (const {id, name} of st.meta.decks) {
+      const d = st.decks[id]; if (!d) continue;
+      const {cards, lessons, nextId, bookId, ...rest} = d;   // which textbook is open for a deck is each device's own choice
+      put("deck", id, this.swap({...rest, name}, ids));
+      put("cards", id, (cards || []).map(c => c.id)); put("lessons", id, (lessons || []).map(l => l.id));
+      for (const c of cards || []) put("card", id, c.id, this.swap(c, ids));
+      for (const l of lessons || []) put("les", id, l.id, this.swap(l, ids));
+      for (const [k, v] of Object.entries(st.prog[id] || {})) {
+        if (k === "errSeed" || v === undefined) continue;
+        if (k === "daily" || !v || typeof v !== "object" || Array.isArray(v)) { put("p", id, k, v); continue; }
+        for (const [x, y] of Object.entries(v)) if (k === "srs" && y) for (const [z, w] of Object.entries(y)) put("p", id, k, x, z, w); else put("p", id, k, x, y);
+      }
+    }
+    for (const b of books) { const B = this.bookKey(b); put("book", B, {hash: b.hash || "", ...Object.fromEntries(this.BOOK.filter(f => b[f] !== undefined).map(f => [f, b[f]]))});
+      if (b.structure) put("toc", B, this.swap({structure: b.structure, notebook: b.notebook, deckId: b.deckId || ""}, ids)); }
+    return m;
+  },
+  deckOf(k){ const a = k.split("\t"); return ["deck", "cards", "lessons", "card", "les", "p"].includes(a[0]) ? a[1] : null; },
+  // Both sides changed the same item (or both have it and this is the first sync)
+  resolve(key, l, r){
+    if (l === undefined) return r; if (r === undefined) return l;
+    const a = key.split("\t"), t = a[0] === "p" ? a[2] : a[0], n = (x, f) => +(x && x[f]) || 0, later = f => n(r, f) > n(l, f) ? r : l;
+    if (t === "decks" || t === "cards" || t === "lessons") return [...new Set([...r, ...l])];
+    if (t === "srs" || t === "dict" || t === "ex") return l && typeof l === "object" ? later("last") : l || r;
+    if (t === "err") return Math.max(n(r, "t"), n(r, "done"), n(r, "right") > 1e9 ? n(r, "right") : 0) > Math.max(n(l, "t"), n(l, "done"), n(l, "right") > 1e9 ? n(l, "right") : 0) ? r : l;
+    if (t === "mix") return later("n");
+    if (t === "read") return Math.max(l, r) || l;
+    if (t === "daily") { if (l.date !== r.date) return String(r.date || "") > String(l.date || "") ? r : l;
+      const o = {...l}; for (const f of ["new", "extra"]) { o[f] = {...(l[f] || {})}; for (const [k, v] of Object.entries(r[f] || {})) o[f][k] = Math.max(o[f][k] || 0, v); } return o; }
+    if (t === "fix") return later("t");
+    if (t === "toc") { const at = x => Math.max(n(x.structure, "savedAt"), n(x.notebook, "builtAt")); return at(r) > at(l) ? r : l; }
+    return l;
+  },
+  merge(base, loc, rem){
+    const out = new Map(), gone = new Set();
+    for (const k of base.keys()) if (k.startsWith("deck\t") && (!loc.has(k) || !rem.has(k))) gone.add(k.slice(5));   // a deleted deck stays deleted
+    for (const k of new Set([...base.keys(), ...loc.keys(), ...rem.keys()])) {
+      const D = this.deckOf(k); if (D && gone.has(D)) continue;
+      const b = base.get(k), l = loc.get(k), r = rem.get(k);
+      if (/^(book|toc)\t/.test(k) && (l === undefined || r === undefined)) { out.set(k, l ?? r ?? b); continue; }   // removing a textbook from one device leaves the others alone
+      const v = this.eq(l, r) ? l : !base.size && r !== undefined && /^(set|deck|book)\t/.test(k) ? r : this.eq(l, b) ? r : this.eq(r, b) ? l : this.resolve(k, l, r);
+      if (v !== undefined) out.set(k, v);
+    }
+    // No items without their deck, and lists that name exactly what exists
+    const decks = new Set([...out.keys()].filter(k => k.startsWith("deck\t")).map(k => k.slice(5))), have = {};
+    for (const k of [...out.keys()]) { const a = k.split("\t"), D = this.deckOf(k); if (D && !decks.has(D)) out.delete(k); else if (a[0] === "card" || a[0] === "les") ((have[a[0] + a[1]]) ||= []).push(a[2]); }
+    const list = (key, all) => { const s = new Set(all), o = [...new Set(out.get(key) || [])].filter(x => s.has(x)), t = new Set(o); out.set(key, o.concat(all.filter(x => !t.has(x)))); };
+    list("decks", [...decks]); for (const D of decks) { list("cards\t" + D, have["card" + D] || []); list("lessons\t" + D, have["les" + D] || []); }
+    return out;
+  },
+  // How much of what was agreed on last time is missing from one side: a device that lost its data must not empty the others
+  lost(base, side){ const ks = [...base.keys()].filter(k => /^(card|p)\t/.test(k)), n = ks.filter(k => !side.has(k)).length; return ks.length >= 20 && n > ks.length / 2 ? n : 0; },
+  // The same deck, card or lesson made separately on two devices has different ids. Returns this device's ids to change:
+  // {drop: untouched sample decks, decks: Map, books/lessons: Map of unique ids, cards: {deck: Map}}
+  align(base, st, books, ids, rem, keyOf, seed){
+    const out = {drop: [], ids: new Map(), cards: {}}, R = {}, rb = new Map();
+    for (const [k, v] of rem) { const a = k.split("\t"); if (a[0] === "deck") (R[a[1]] ||= {cards: new Map(), ids: new Map()}).d = v; else if (a[0] === "card") { const x = (R[a[1]] ||= {cards: new Map(), ids: new Map()}); x.ids.set(a[2], v); x.cards.set(keyOf(v), a[2]); } else if (a[0] === "toc") rb.set(a[1], v); }
+    const taken = new Set();
+    // textbooks analysed on both devices: match their lessons by first page and title
+    for (const b of books) { const B = ids.get(b.id), r = rb.get(B); if (!b.structure || !r || base.has("toc\t" + B)) continue;
+      const les = s => (s.units || []).flatMap(u => u.lessons || []), by = new Map(les(r.structure).map(L => [L.from + "|" + L.title, L.id])), byP = new Map(les(r.structure).map(L => [L.from, L.id])), used = new Set(les(r.structure).map(L => L.id)), done = new Set(les(b.structure).map(L => L.id).filter(x => used.has(x)));
+      for (const L of les(b.structure)) { if (used.has(L.id)) continue; const to = by.get(L.from + "|" + L.title) || byP.get(L.from); if (to && !done.has(to)) { done.add(to); out.ids.set(L.id, to); out.ids.set("b" + L.id, "b" + to); } } }
+    for (const {id, name} of st.meta.decks) {
+      const d = st.decks[id]; if (!d) continue; let to = id;
+      if (!base.has("deck\t" + id) && !R[id]) {
+        const from = d.fromBook && ids.get(d.fromBook);
+        const hit = Object.entries(R).find(([x, r]) => r.d && !st.decks[x] && !taken.has(x) && !base.has("deck\t" + x) && (from ? r.d.fromBook === from : !r.d.fromBook && r.d.name === name));
+        if (hit) { to = hit[0]; out.ids.set(id, to); }
+        else if (!base.size && seed(d, st.prog[id])) { out.drop.push(id); continue; }
+      }
+      taken.add(to); const r = R[to]; if (!r) continue;
+      const map = new Map(), mine = new Set(d.cards.map(c => c.id)), keys = new Set(d.cards.map(keyOf)), used = new Set();
+      let n = Math.max(-1, ...[...mine, ...r.ids.keys()].map(x => +(/^c(\d+)$/.exec(x) || [])[1]).filter(Number.isFinite));
+      for (const c of d.cards) {
+        if (base.has(`card\t${id}\t${c.id}`)) continue;
+        const o = r.ids.get(c.id); let t = r.cards.get(keyOf(c));
+        if (o && (keyOf(o) === keyOf(c) || !t && o.w === c.w && !keys.has(keyOf(o)))) t = c.id;
+        if (t && (used.has(t) || t !== c.id && base.has(`card\t${to}\t${t}`) && mine.has(t))) t = null;
+        if (!t) t = o ? "c" + ++n : c.id;
+        used.add(t); if (t !== c.id) map.set(c.id, t);
+      }
+      // a card that keeps its id must not meet another one moved onto it
+      const stay = new Set(d.cards.filter(c => !map.has(c.id)).map(c => c.id)); for (const [a, b] of map) if (stay.has(b)) { stay.delete(b); map.set(b, "c" + ++n); }
+      if (map.size) out.cards[id] = map;
+    }
+    return out;
+  },
+  // Apply align() to this device's data, in place. Returns the textbook records that changed.
+  rename(st, books, al){
+    const touched = new Set();
+    for (const [id, map] of Object.entries(al.cards)) {
+      const d = st.decks[id], p = st.prog[id] || {}, mv = (o, pre = "") => { if (!o) return; const e = Object.entries(o); for (const [k] of e) delete o[k]; for (const [k, v] of e) { const c = k.startsWith(pre) ? k.slice(pre.length) : null; o[c !== null && map.has(c) ? pre + map.get(c) : k] = v; } };
+      for (const c of d.cards) if (map.has(c.id)) c.id = map.get(c.id);
+      mv(p.srs); mv(p.dict); mv(p.err, "d:");
+      for (const b of books) if (b.deckId === id && b.structure) { touched.add(b); for (const u of b.structure.units || []) for (const L of u.lessons || []) if (L.cards) for (const k of Object.keys(L.cards)) L.cards[k] = L.cards[k].map(x => map.get(x) || x); }
+    }
+    if (al.ids.size) {
+      const sw = v => this.swap(v, al.ids);
+      st.meta.decks = sw(st.meta.decks); if (al.ids.has(st.meta.current)) st.meta.current = al.ids.get(st.meta.current);
+      for (const o of [st.decks, st.prog]) for (const [k, v] of Object.entries(o)) { delete o[k]; o[al.ids.get(k) || k] = sw(v); }
+      for (const b of books) { const s = sw({structure: b.structure, deckId: b.deckId}); if (!this.eq(s.deckId, b.deckId) || !this.eq(s.structure, b.structure)) { touched.add(b); Object.assign(b, s); } }
+    }
+    return touched;
+  },
+  // What came from online is checked before it is used
+  clean(obj){
+    const m = new Map(), id = x => /^[\w-]{1,60}$/.test(x) && !this.BADKEY.has(x);
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) throw new Error("bad");
+    for (const [k, v] of Object.entries(obj)) {
+      const a = k.split("\t"); if (!k || k.length > 700 || a.some(x => !this.KEY.test(x) || this.BADKEY.has(x)) || v === undefined || v === null && a[0] !== "p") continue;
+      const arr = Array.isArray(v), ob = v && typeof v === "object" && !arr;
+      const ok = {decks: () => arr && v.every(id), set: () => this.SETTINGS.includes(a[1]) && typeof v !== "object", fix: () => ob, ser: () => ob, deck: () => id(a[1]) && ob && typeof v.name === "string",
+        cards: () => id(a[1]) && arr && v.every(id), lessons: () => id(a[1]) && arr && v.every(x => typeof x === "string"), card: () => id(a[1]) && id(a[2]) && ob && v.id === a[2] && typeof v.w === "string",
+        les: () => id(a[1]) && ob && v.id === a[2] && Array.isArray(v.passages), p: () => id(a[1]) && a.length > 2, book: () => id(a[1]) && ob && typeof v.title === "string", toc: () => id(a[1]) && ob && v.structure && Array.isArray(v.structure.units)}[a[0]];
+      if (ok && ok()) m.set(k, v);
+    }
+    return m;
+  }
+};
+const Sync = {
+  cfg: null, ses: null, state: "", err: "", busy: false, again: false, timer: null, ask: null, confirm: null, applying: false, lastTry: 0, email: "",
+  MAX: 9e6, CHUNK: 700000,
+  init(){
+    try { this.cfg = SYNC_PROJECT || JSON.parse(localStorage.getItem("tingxie:sync-project") || "null"); this.ses = JSON.parse(localStorage.getItem("tingxie:sync") || "null"); } catch (e) {}
+    if (this.ses && (!this.cfg || this.ses.project !== this.cfg.projectId)) this.ses = null;
+    window.addEventListener("online", () => this.soon(500));
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { if (this.timer) this.run(); } else if (Date.now() - this.lastTry > 30000) this.soon(300); });
+    if (this.ses) this.soon(1200);
+  },
+  keep(){ try { if (this.ses) localStorage.setItem("tingxie:sync", JSON.stringify(this.ses)); else localStorage.removeItem("tingxie:sync"); } catch (e) {} },
+  touch(){ if (this.ses && !this.applying) this.soon(12000, true); },
+  soon(ms, slow){ if (!this.ses || slow && this.timer) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), ms); },
+  // The project's settings, pasted from the Firebase page in whatever form
+  parse(t){ const g = k => (new RegExp(`["']?${k}["']?\\s*[:=]\\s*["']([\\w.-]{4,120})["']`).exec(t) || [])[1]; const p = g("projectId"), a = g("apiKey"); return p && a && /^[a-z0-9-]{4,40}$/.test(p) ? {projectId: p, apiKey: a} : null; },
+  async call(url, opt){
+    let r; const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 45000);
+    try { r = await fetch(url, {...opt, signal: ctl.signal}); } catch (e) { throw Object.assign(new Error("offline"), {code: "offline"}); } finally { clearTimeout(t); }
+    const j = await r.json().catch(() => null);
+    if (!r.ok) { const e = (Array.isArray(j) ? j[0] : j || {}).error || {}; throw Object.assign(new Error(e.message || "http " + r.status), {code: String(e.status && !/^INVALID_ARGUMENT$/.test(e.status) ? e.status : e.message || r.status), http: r.status}); }
+    return j;
+  },
+  async auth(path, body){ return this.call(`https://identitytoolkit.googleapis.com/v1/accounts:${path}?key=${encodeURIComponent(this.cfg.apiKey)}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); },
+  async token(){
+    const s = this.ses; if (s.token && s.exp > Date.now() + 60000) return s.token;
+    let j; try { j = await this.call(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(this.cfg.apiKey)}`, {method: "POST", headers: {"Content-Type": "application/x-www-form-urlencoded"}, body: new URLSearchParams({grant_type: "refresh_token", refresh_token: s.refresh}).toString()}); }
+    catch (e) { if (e.http === 400 || e.http === 403) e.code = "signin"; throw e; }
+    if (this.ses !== s) throw Object.assign(new Error("stopped"), {code: "stopped"});
+    Object.assign(s, {token: j.id_token, refresh: j.refresh_token, exp: Date.now() + j.expires_in * 1000}); this.keep(); return s.token;
+  },
+  get root(){ return `projects/${this.cfg.projectId}/databases/(default)/documents`; },
+  async db(path, body){ return this.call(`https://firestore.googleapis.com/v1/${this.root}:${path}`, {method: "POST", headers: {"Content-Type": "application/json", Authorization: "Bearer " + await this.token()}, body: JSON.stringify(body)}); },
+  doc(n){ return `${this.root}/users/${this.ses.uid}/sync/${n}`; },
+  async read(){   // the online copy, or null. A change halfway through reading it means starting again.
+    for (let i = 0; i < 4; i++) {
+      const h = (await this.db("batchGet", {documents: [this.doc("head")]}))[0]; if (!h || !h.found) return null;
+      const f = h.found.fields, n = +f.n.integerValue, rev = f.rev.stringValue, at = h.found.updateTime;
+      if (rev === this.ses.rev) return {rev, at, same: true, n};
+      const got = n ? await this.db("batchGet", {documents: Array.from({length: n}, (_, k) => this.doc("c" + k))}) : [];
+      const parts = []; let ok = got.length >= n; for (const g of got) { if (!g.found || g.found.fields.rev.stringValue !== rev) { ok = false; break; } parts[+g.found.name.split("/c").pop()] = g.found.fields.d.bytesValue; }
+      if (ok) return {rev, at, n, data: SyncCore.clean(await this.unpack(parts, f.z.booleanValue))};
+      await new Promise(r => setTimeout(r, 400 * (i + 1)));
+    }
+    throw Object.assign(new Error("busy"), {code: "busy"});
+  },
+  async write(map, old){
+    const {parts, z} = await this.pack(map), rev = uid() + uid(), str = v => ({stringValue: v});
+    const w = [{update: {name: this.doc("head"), fields: {rev: str(rev), n: {integerValue: String(parts.length)}, z: {booleanValue: z}, v: {integerValue: "1"}}}, currentDocument: old ? {updateTime: old.at} : {exists: false}}];
+    parts.forEach((d, i) => w.push({update: {name: this.doc("c" + i), fields: {rev: str(rev), d: {bytesValue: d}}}}));
+    for (let i = parts.length; i < (old ? old.n : 0); i++) w.push({delete: this.doc("c" + i)});
+    await this.db("commit", {writes: w}); return rev;
+  },
+  async pack(map){
+    let b = new Blob([JSON.stringify(Object.fromEntries(map))]), z = false;
+    if (typeof CompressionStream !== "undefined") { b = await new Response(b.stream().pipeThrough(new CompressionStream("gzip"))).blob(); z = true; }
+    if (b.size > this.MAX * 0.7) throw Object.assign(new Error("size"), {code: "size"});
+    const parts = []; for (let i = 0; i < b.size || !i; i += this.CHUNK) parts.push((await blobToDataURL(b.slice(i, i + this.CHUNK))).split(",")[1] || "");
+    return {parts, z};
+  },
+  async unpack(parts, z){
+    const b = new Blob(parts.map(p => Uint8Array.from(atob(p), c => c.charCodeAt(0))));
+    if (z && typeof DecompressionStream === "undefined") throw Object.assign(new Error("old"), {code: "old"});
+    return JSON.parse(await (z ? new Response(b.stream().pipeThrough(new DecompressionStream("gzip"))) : b).text());
+  },
+  ids(){ const m = new Map(Object.entries(this.ses.books || {})); for (const b of Library.books) m.set(b.id, SyncCore.bookKey(b)); this.ses.books = Object.fromEntries(m); return m; },
+  flat(){ return new Map(JSON.parse(JSON.stringify([...SyncCore.flatten(S, Library.books, this.ids())]))); },   // a copy: study can go on while this is sent
+  async base(){ const b = this.ses.rev ? await Files.get("sync-base") : null; return b && b.uid === this.ses.uid && b.rev === this.ses.rev ? new Map(b.items) : null; },
+  // Something is open that must not change under the learner
+  open(){ return Q.phase === "run" || sess.phase === "run" || !!R.edit || !!Analyzer.view || !!(typeof Ex !== "undefined" && Ex.view) || !!(Library.busy || Notebook.busy || Backup.busy || Analyzer.busy); },
+  seed(d, p){ return d.name === SEED_DECK.name && !d.fromBook && d.cards.length === SEED_DECK.cards.length && !Object.keys((p && p.srs) || {}).length && !Object.keys((p && p.dict) || {}).length && !(d.lessons || []).some(l => l.scanned || l.plain); },
+  async run(choice){
+    clearTimeout(this.timer); this.timer = null; if (!this.ses) return; if (this.busy) { this.again = true; return; }
+    if (this.ask && !choice) return;
+    this.busy = true; this.lastTry = Date.now(); this.err = ""; this.ask = null; this.show(); const ses = this.ses, alive = () => { if (this.ses !== ses) throw Object.assign(new Error("stopped"), {code: "stopped"}); };
+    try {
+      await Library.init();
+      for (let i = 0; ; i++) {
+        const old = await this.read(); alive();
+        let base = await this.base();
+        if (!old && ses.rev && choice !== "again") { this.ask = {kind: "gone"}; break; }
+        if (!old) base = null;
+        if (old && old.same && !base) { ses.rev = ""; continue; }   // the last agreed copy is missing here: read everything and combine
+        const first = !base, B = base || new Map(); let rem = !old ? new Map() : old.same ? B : old.data;
+        if (first && !(await Files.get("sync-before"))) { Store.flushAll(); await Files.set("sync-before", {at: Date.now(), json: JSON.stringify({...Backup.base("library"), books: Library.books})}); }
+        const al = old && !old.same ? SyncCore.align(B, S, Library.books, this.ids(), rem, c => cardKey(c.w, c.p), (d, p) => this.seed(d, p)) : null;
+        if (al && (al.ids.size || Object.keys(al.cards).length)) { if (this.open()) { this.state = "wait"; break; } await this.rename(al); }
+        const loc = this.flat(), mine = new Map([...loc].filter(([k]) => !al || !al.drop.includes(SyncCore.deckOf(k))));
+        if (!first && choice !== "delete") {
+          const a = SyncCore.lost(B, loc), b = SyncCore.lost(B, rem);
+          if (a || b) { if (choice === "keep") { const m = SyncCore.merge(new Map(), loc, rem); await this.finish(m, loc, rem, old, ses, alive, B); break; } this.ask = {kind: a ? "here" : "there", n: a || b}; break; }
+        }
+        const m = SyncCore.merge(B, mine, rem);
+        try { await this.finish(m, loc, rem, old, ses, alive, B); break; }
+        catch (e) { if (/FAILED_PRECONDITION|ALREADY_EXISTS|ABORTED/.test(e.code) && i < 4) continue; throw e; }   // the other device saved first: take its changes in and try again
+      }
+    } catch (e) {
+      if (e.code !== "stopped") { if (e.code !== "offline") console.warn("sync", e.code, e.message); this.err = e.code || "unknown"; }
+    } finally { this.busy = false; this.show(); if (this.again) { this.again = false; this.soon(1500); } else if (this.state === "wait") { this.state = ""; this.soon(60000); } }
+  },
+  async finish(m, loc, rem, old, ses, alive, B){
+    let rev = ses.rev; const same = old && m.size === rem.size && [...m].every(([k, v]) => SyncCore.eq(v, rem.get(k)));
+    if (!same) { rev = await this.write(m, old); } else rev = old.rev;
+    alive(); await this.apply(m, loc, B);
+    if (rev !== ses.rev) await Files.set("sync-base", {uid: ses.uid, rev, items: [...m]});
+    alive(); ses.rev = rev; ses.at = Date.now(); this.keep();
+  },
+  async rename(al){
+    this.applying = true;
+    try {
+      const old = S.meta.decks.map(d => d.id), t = SyncCore.rename(S, Library.books, al); for (const id of old) if (!S.decks[id]) { Store.remove("deck-" + id); Store.remove("prog-" + id); }
+      for (const b of t) await Files.set(b.id, b, "books");
+      if (S.decks[S.meta.current] === undefined && S.meta.decks[0]) S.meta.current = S.meta.decks[0].id;
+      for (const d of S.meta.decks) { saveDeck(d.id); saveProg(d.id); } saveMeta(); Store.flushAll();
+      Focus = null; R.lesson = null; R.sel = null; resetSession(); Q.phase = "setup";
+    } finally { this.applying = false; }
+  },
+  // Put the combined version into this device. Only items that differ are touched, so anything open keeps working.
+  async apply(m, loc, base){
+    const now = this.flat(), ch = [];
+    for (const k of new Set([...m.keys(), ...now.keys()])) {
+      const a = m.get(k), b = now.get(k), was = loc.get(k); if (SyncCore.eq(a, b)) continue;
+      if (SyncCore.eq(b, was)) ch.push([k, a]); else if (a !== undefined && !SyncCore.eq(a, was)) ch.push([k, SyncCore.resolve(k, b, a)]);   // changed here while syncing
+    }
+    if (!ch.length) return; this.applying = true;
+    try {
+      // textbooks first: their ids differ on each device
+      const newB = [], byB = new Map(Library.books.map(b => [SyncCore.bookKey(b), b]));
+      for (const [k, v] of ch) { const [t, B] = k.split("\t"); if (t === "book" && v && !byB.has(B) && !base.has(k)) { const r = {id: "b" + uid(), hash: v.hash, added: Date.now(), order: Library.books.length + newB.length, archived: false}; byB.set(B, r); newB.push(r); } }
+      const back = new Map([...Object.entries(this.ses.books || {}).map(([x, y]) => [y, x]), ...[...byB].map(([B, b]) => [B, b.id])]), sw = v => structuredClone(SyncCore.swap(v, back)), books = new Set(newB), decks = new Set(), progs = new Set(); let meta = false;
+      const P = D => S.prog[D] ||= {srs: {}, daily: {}};
+      for (const [k, v] of ch.filter(([k]) => k.startsWith("deck\t"))) { const D = k.split("\t")[1];
+        if (v === undefined) { if (S.meta.decks.length < 2) continue; S.meta.decks = S.meta.decks.filter(d => d.id !== D); delete S.decks[D]; delete S.prog[D]; Store.remove("deck-" + D); Store.remove("prog-" + D); meta = true; continue; }
+        const d = S.decks[D] ||= {name: "", cards: [], nextId: 0, lessons: []}; for (const f of Object.keys(d)) if (!["cards", "lessons", "nextId", "bookId"].includes(f)) delete d[f]; Object.assign(d, sw(v)); if (!d.bookId && d.fromBook && [...byB.values()].some(b => b.id === d.fromBook)) d.bookId = d.fromBook;
+        const e = S.meta.decks.find(x => x.id === D); if (e) e.name = v.name; else S.meta.decks.push({id: D, name: v.name}); P(D); decks.add(D); progs.add(D); meta = true; }
+      const put = (list, id, v) => { const i = list.findIndex(x => x.id === id); if (v === undefined) { if (i >= 0) list.splice(i, 1); } else if (i < 0) list.push(v); else { for (const f of Object.keys(list[i])) if (!(f in v)) delete list[i][f]; Object.assign(list[i], v); } };
+      for (const [k, v] of ch) { const a = k.split("\t"), D = a[1], d = S.decks[D];
+        if (a[0] === "card" && d) { put(d.cards, a[2], v && sw(v)); decks.add(D); }
+        else if (a[0] === "les" && d) { put(d.lessons ||= [], a[2], v && sw(v)); delete Book.map[a[2]]; for (const x of [...Book.els.keys()]) if (x.startsWith(a[2] + ":")) Book.els.delete(x); decks.add(D); }
+        else if (a[0] === "p" && S.prog[D]) { let o = P(D); const last = a[a.length - 1]; for (const x of a.slice(2, -1)) { if (!Object.hasOwn(o, x) || !o[x] || typeof o[x] !== "object") o[x] = {}; o = o[x]; } if (v === undefined) delete o[last]; else o[last] = structuredClone(v); delete P(D).errSeed; progs.add(D); }
+        else if (a[0] === "set") { if (v !== undefined) S.meta.settings[D] = v; meta = true; }
+        else if (a[0] === "fix" || a[0] === "ser") meta = true;
+        else if (a[0] === "book") { const b = byB.get(D); if (b && v) { for (const f of SyncCore.BOOK) if (v[f] !== undefined) b[f] = v[f]; books.add(b); } else if (b) books.delete(b); }
+        else if (a[0] === "toc") { const b = byB.get(D); if (b && v) { Object.assign(b, sw(v)); books.add(b); } } }
+      const list = p => [...m].filter(([k]) => k.startsWith(p)).map(x => x[1]);
+      if (ch.some(([k]) => k.startsWith("fix\t"))) S.meta.pyfix = PyFix.clean(list("fix\t"));
+      if (ch.some(([k]) => k.startsWith("ser\t"))) S.meta.series = Series.clean(list("ser\t"));
+      const sort = (l, ids) => { const at = new Map((ids || []).map((x, i) => [x, i])); l.sort((x, y) => (at.get(x.id) ?? 1e9) - (at.get(y.id) ?? 1e9)); };
+      for (const [k] of ch) { const [t, D] = k.split("\t"); if ((t === "cards" || t === "lessons") && S.decks[D]) decks.add(D); if (t === "decks") meta = true; }
+      sort(S.meta.decks, m.get("decks"));
+      for (const D of decks) { const d = S.decks[D]; if (!d) continue; sort(d.cards, m.get("cards\t" + D)); sort(d.lessons ||= [], m.get("lessons\t" + D));
+        d.nextId = Math.max(d.nextId || 0, d.cards.length, ...d.cards.map(c => +(/^c(\d+)$/.exec(c.id) || [0, -1])[1] + 1)); saveDeck(D); }
+      for (const D of progs) if (S.prog[D]) saveProg(D);
+      for (const b of books) { await Files.set(b.id, b, "books"); if (newB.includes(b)) Library.books.push(b); }
+      const moved = !S.decks[S.meta.current]; if (moved && S.meta.decks[0]) S.meta.current = S.meta.decks[0].id;
+      if (meta || moved) saveMeta(); syncKnown(); Store.flushAll(); renderDeckSel();
+      if (!this.open()) { if (moved) { Focus = null; R.lesson = null; R.sel = null; } resetSession(); if (!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")) render(); }
+    } finally { this.applying = false; }
+  },
+  async signIn(email, password){
+    this.email = email; this.err = ""; this.busy = true; this.show();
+    try {
+      const j = await this.auth("signInWithPassword", {email, password, returnSecureToken: true});
+      this.ses = {project: this.cfg.projectId, uid: j.localId, email: j.email || email, token: j.idToken, refresh: j.refreshToken, exp: Date.now() + j.expiresIn * 1000, rev: "", at: 0};
+      this.keep(); await Files.del("sync-base"); await Files.del("sync-before"); this.busy = false; await this.run();
+    } catch (e) { this.err = e.code || "unknown"; } finally { this.busy = false; this.show(); }
+  },
+  async reset(email){ try { await this.auth("sendOobCode", {requestType: "PASSWORD_RESET", email}); toast("If that email has an account, a reset link is on its way."); } catch (e) { this.err = e.code; this.show(); } },
+  async signOut(){ clearTimeout(this.timer); this.timer = null; this.ses = null; this.ask = null; this.err = ""; this.keep(); await Files.del("sync-base").catch(() => {}); this.show(); },
+  async wipe(){
+    if (this.busy) return; this.busy = true; this.show();
+    try { const h = (await this.db("batchGet", {documents: [this.doc("head")]}))[0], n = h && h.found ? +h.found.fields.n.integerValue : 0;
+      await this.db("commit", {writes: [{delete: this.doc("head")}, ...Array.from({length: n}, (_, i) => ({delete: this.doc("c" + i)}))]});
+      await this.signOut(); toast("Online data deleted. What’s on this device is unchanged."); }
+    catch (e) { this.err = e.code || "unknown"; } finally { this.busy = false; this.show(); }
+  },
+  say(c){
+    if (/EMAIL_NOT_FOUND|INVALID_PASSWORD|INVALID_LOGIN_CREDENTIALS|INVALID_EMAIL|MISSING_PASSWORD/.test(c)) return "That email and password don’t match. Check them and try again.";
+    if (/TOO_MANY_ATTEMPTS/.test(c)) return "Too many tries. Wait a few minutes, then try again.";
+    if (/signin|USER_DISABLED|USER_NOT_FOUND|TOKEN_EXPIRED|UNAUTHENTICATED/.test(c)) return "Please sign out and sign in again.";
+    if (/PERMISSION_DENIED/.test(c)) return "Firebase refused access. Check that the access rules were published.";
+    if (/CONFIGURATION_NOT_FOUND|OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/.test(c)) return "Email sign-in isn’t switched on in the Firebase project yet.";
+    if (/API key|API_KEY/i.test(c)) return "The project’s API key isn’t right. Paste the settings again.";
+    if (/NOT_FOUND/.test(c)) return "The Firebase project has no Firestore database yet.";
+    if (/RESOURCE_EXHAUSTED/.test(c)) return "Today’s free limit is used up. Sync will go on tomorrow.";
+    return {offline: "No connection. Your work is saved here and will sync later.", size: "Your decks are too big to sync. Nothing was changed.", old: "This browser is too old to sync. Update it first.", busy: "Another device is syncing. Trying again soon."}[c] || "Sync didn’t work this time. It will try again. Nothing was lost.";
+  },
+  when(){ const t = this.ses && this.ses.at; if (!t) return "Not synced yet"; const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? "Synced just now" : m < 60 ? `Synced ${m} minute${m === 1 ? "" : "s"} ago` : `Last synced ${new Date(t).toLocaleString()}`; },
+  show(){ const el = $("#syncbox"); if (el && !(el.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && !this.err && !this.ses)) el.innerHTML = this.inner(); },
+  panelHTML(){ return `<h3>Sync</h3><div id="syncbox">${this.inner()}</div>`; },
+  inner(){
+    const err = this.err ? `<p class="odd-note" role="alert">${this.say(this.err)}</p>` : "";
+    if (!this.cfg) return `<p class="hint">Keep your decks, lessons and progress the same on your iPad and MacBook, through your own free Firebase project. Paste its settings (the part with <b>apiKey</b> and <b>projectId</b>) here.</p>
+      <textarea id="synccfg" rows="4" class="sync-in" placeholder='apiKey: "…", projectId: "…"' aria-label="Firebase settings" spellcheck="false"></textarea>${err}<div class="row"><button class="btn" data-sync="cfg">Use these settings</button></div>`;
+    if (!this.ses) return `<p class="hint">Sign in with the account you made in Firebase to keep your decks, lessons and progress the same on all your devices. The first sync combines what’s here with what’s online; nothing is replaced.</p>
+      <form id="syncform" class="sync-form"><input class="sync-in" type="email" name="email" autocomplete="username" placeholder="Email" aria-label="Email" required value="${esc(this.email)}"><input class="sync-in" type="password" name="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+      <div class="row"><button class="btn primary" ${this.busy ? "disabled" : ""}>${this.busy ? "Signing in…" : "Sign in and sync"}</button><button type="button" class="linkish" data-sync="forgot">Forgot password</button>${SYNC_PROJECT ? "" : `<button type="button" class="linkish" data-sync="uncfg">Change project</button>`}</div></form>${err}`;
+    const a = this.ask, ask = !a ? "" : `<div class="panel restore">${a.kind === "gone" ? `<p>The online copy was deleted, so syncing is paused. This device still has everything.</p><div class="row"><button class="btn primary" data-sync="again">Put this device’s data online</button></div>`
+      : `<p>${a.kind === "here" ? "This device is missing" : "The online copy is missing"} ${a.n} cards and results that were there at the last sync. Did you delete them on purpose?</p><div class="row"><button class="btn primary" data-sync="keep">No, bring them back</button><button class="btn danger" data-sync="delete">Yes, delete them everywhere</button></div>`}</div>`;
+    return `<p><b>${this.busy ? "Syncing…" : this.when()}</b> <span class="hint">${esc(this.ses.email)}</span></p>${ask}${err}
+      <p class="hint">Syncs when you open the app, shortly after you study, and when you’re back online. Textbook PDFs, exercise packs and recordings aren’t synced: move those once with a Complete library backup.</p>
+      <div class="row"><button class="btn" data-sync="now" ${this.busy ? "disabled" : ""}>Sync now</button><button class="btn" data-sync="before">Save a copy from before the first sync</button><button class="btn" data-sync="out">Sign out</button><button class="btn danger" data-sync="wipe">${this.confirm ? "Tap again to delete the online copy" : "Delete my online data"}</button></div>`;
+  },
+  async action(a){
+    if (a !== "wipe") this.confirm = null;
+    if (a === "cfg") { const c = this.parse($("#synccfg").value); if (!c) return toast("That doesn’t have an apiKey and a projectId in it. Copy the whole firebaseConfig part."); this.cfg = c; localStorage.setItem("tingxie:sync-project", JSON.stringify(c)); this.err = ""; document.activeElement.blur(); return this.show(); }
+    if (a === "uncfg") { this.cfg = null; this.err = ""; localStorage.removeItem("tingxie:sync-project"); return this.show(); }
+    if (a === "forgot") { const e = $("#syncform").elements.email.value.trim(); return e ? this.reset(e) : toast("Type your email first."); }
+    if (a === "now") { Store.flushAll(); return this.run(); }
+    if (a === "keep" || a === "delete" || a === "again") return this.run(a);
+    if (a === "before") { const b = await Files.get("sync-before").catch(() => null); return b ? saveBlob(new Blob([b.json], {type: "application/json"}), `tingxie-before-sync-${new Date(b.at).toISOString().slice(0, 10)}.json`) : toast("There’s no copy from before the first sync on this device."); }
+    if (a === "out") { await this.signOut(); return toast("Signed out. Everything stays on this device."); }
+    if (a === "wipe") { if (!this.confirm) { this.confirm = true; return this.show(); } this.confirm = null; return this.wipe(); }
+  }
+};
+document.addEventListener("submit", e => { if (e.target.id !== "syncform") return; e.preventDefault(); const f = e.target.elements; document.activeElement.blur(); Sync.signIn(f.email.value.trim(), f.password.value); });
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-sync]"); if (b) Sync.action(b.dataset.sync); });
 
 /* ---------- textbook pages as images (printing and split view) ---------- */
 const PageImg = {
@@ -4923,7 +5291,7 @@ const Library = {
     navigator.storage?.persist?.().catch(() => {});   // ask the browser to keep the files when space runs low
     return report;
   },
-  async update(id, fields){ const b = this.get(id); if (!b) return; Object.assign(b, fields); await Files.set(id, b, "books"); },
+  async update(id, fields){ const b = this.get(id); if (!b) return; Object.assign(b, fields); await Files.set(id, b, "books"); if (!fields.lastOpened) Sync.touch(); },
   async move(id, dir){
     const list = this.shelf(), i = list.findIndex(b => b.id === id), j = i + dir;
     if (i < 0 || j < 0 || j >= list.length) return;
@@ -5341,6 +5709,7 @@ function renderDecks(){
     <div class="seg" role="group" aria-label="Theme">${[["auto","System"],["light","Light"],["dark","Dark"]].map(([v,l])=>`<button type="button" data-theme-set="${v}" aria-pressed="${S.meta.settings.theme===v}">${l}</button>`).join("")}</div>
     <p class="hint">System follows your device's light or dark setting.</p>
     ${PyFix.panelHTML()}
+    ${Sync.panelHTML()}
     ${Backup.panelHTML()}`;
   const pf = $("#pdffile");
   if (pf) pf.onchange = async () => {

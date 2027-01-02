@@ -299,7 +299,7 @@ After that, intervals adapt to how each word goes. **Again** also brings the wor
 
 Decks and progress are saved in your browser's local storage on each device. Nothing is uploaded anywhere.
 
-Because of that, nothing syncs between devices automatically, and a browser can delete a website's data: Safari may clear it after a few weeks without a visit, and any browser may when the device runs low on space. Keep a backup somewhere safe, such as iCloud Drive. **Decks → Backup and restore** makes three kinds:
+Because of that, nothing syncs between devices unless you set up [sync](#sync-between-devices), and a browser can delete a website's data: Safari may clear it after a few weeks without a visit, and any browser may when the device runs low on space. Keep a backup somewhere safe, such as iCloud Drive. **Decks → Backup and restore** makes three kinds:
 
 1. **Learning progress** (.json): decks, cards, progress and settings. Small.
 2. **Progress and textbook lessons** (.json): adds each textbook's details, lessons, character lists, notebook and cover, but not the PDFs.
@@ -326,6 +326,20 @@ The app is `index.html` plus the `data/` folder for story cards.
 
 - **Locally:** Download both and open `index.html` in your browser. Browsers block a page opened straight from a file from reading `data/`, so story cards say "No story for this character yet" that way. Serve the folder instead, for example with `python3 -m http.server`, then open http://localhost:8000.
 - **On GitHub Pages:** Fork or copy this repository, then go to **Settings → Pages** and deploy from the `main` branch, `/ (root)` folder.
+
+## Sync between devices
+
+Optional, in **Decks → Sync**. Decks, cards, lessons, progress, mistakes, pinyin corrections and each textbook's lessons stay the same on every device you sign in on, through your own free Firebase project. Textbook PDFs, covers, exercise packs, recordings, page writing, voice and theme stay on each device; move files with a **Complete library** backup.
+
+**How it works:** the app syncs when it opens, shortly after you study, and when it's back online. It compares this device, the online copy and the last version both agreed on, so edits and deletions carry over and the newer progress wins. The first sync combines; nothing is replaced. If a device has lost most of its data, the app asks before deleting anything elsewhere.
+
+**Setup, once:**
+
+1. At https://console.firebase.google.com create a project (the free Spark plan, without Analytics).
+2. **Authentication → Sign-in method:** switch on **Email/Password**. Under **Users**, add yourself with an email and a new password. Under **Settings → User actions**, switch off **Enable create (sign-up)**.
+3. **Firestore Database:** create a database in production mode, then paste `firestore.rules` from this repository into **Rules** and publish. Only the signed-in owner can read or change their data.
+4. **Project settings → Your apps:** add a web app and copy its `firebaseConfig`.
+5. In the app, paste it into **Decks → Sync** on each device and sign in. Or put `projectId` and `apiKey` into `SYNC_PROJECT` in `index.html`, so only signing in is needed. They identify the project and aren't passwords.
 
 ## Words and phrases
 
