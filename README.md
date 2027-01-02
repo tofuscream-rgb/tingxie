@@ -327,6 +327,12 @@ The app is `index.html` plus the `data/` folder for story cards.
 - **Locally:** Download both and open `index.html` in your browser. Browsers block a page opened straight from a file from reading `data/`, so story cards say "No story for this character yet" that way. Serve the folder instead, for example with `python3 -m http.server`, then open http://localhost:8000.
 - **On GitHub Pages:** Fork or copy this repository, then go to **Settings → Pages** and deploy from the `main` branch, `/ (root)` folder.
 
+## Words and phrases
+
+Passages are split into words with the CC-CEDICT dictionary, your deck's words and a short list of set phrases in `index.html` (`PHRASES`), so 操场上 is 操场 + 上 while 而不是 stays whole. Scanned and pasted lessons saved earlier are split again when the app opens, keeping their text and pinyin. The dictionary has to be downloaded once, which happens the first time you tap a word.
+
+Dictation shows the English meaning with each word, to tell apart words that sound alike. Turn it off in the quiz settings.
+
 ## Credits
 
 - Scheduling algorithm: [FSRS](https://github.com/open-spaced-repetition) by the open-spaced-repetition project.
@@ -338,6 +344,7 @@ The app is `index.html` plus the `data/` folder for story cards.
 - Story card data (`data/`): copies of the files in the chinese-notebook app, which is the single source. Don't edit `data/` here: change or rebuild the data there with `tools/build_story.py`, then run its `tools/sync_story_data.py` with the path to this repo, which copies the files and checks that both repos match byte for byte. To give more of your characters a card, use **Decks → Story cards → Copy missing characters** and add them to that repo's `tools/story_extra_chars.txt` before rebuilding. The files:
   - `characters.json`: one entry per character, with `pinyin`, `hanViet`, `meaning_vi`, `parts` (`char`, `name_vi`, `role`), `hook_vi`, `story_vi`, `storyType` (`origin` or `mnemonic`), `vietWords`, `falseFriend_vi`, and `needsReview: true` when the reading, meaning or parts couldn't be taken from the sources.
   - `parts.json`: one fixed colour per part.
+  - `part-names.json`: this app's own file, not one of the copies. `names` gives each part's Chinese name and pinyin, by where it stands (`l` left, `r` right, `t` top, `b` bottom, `o` around, `*` anywhere, empty for its plain reading); `at` gives where each character's parts stand, worked out from Make Me a Hanzi.
   - `strokes/NN.json`: stroke shapes, each tagged with its part.
   - Sources: parts, roles, etymology type and stroke shapes from [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) (dictionary LGPL-3.0; stroke graphics from the Arphic PL fonts, Arphic Public License). Hán Việt readings come from [hanviet-pinyin-wordlist](https://github.com/ph0ngp/hanviet-pinyin-wordlist) by Phong Phan (MIT) and the Unicode [Unihan](https://www.unicode.org/charts/unihan.html) database (Unicode License). Vietnamese meanings and words come from [CVDICT](https://github.com/ph0ngp/CVDICT) (CC BY-SA 4.0).
   - Licence texts are in `data/LICENSES/`.

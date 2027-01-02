@@ -508,6 +508,8 @@ main.has-sheet{padding-bottom:48vh}
 .st-glyphbox .st-big{font-size:84px}
 .st-parts{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
 .st-part{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:10px;background:var(--surface);padding:5px 10px;color:var(--ink);font:inherit}
+.qmean{font-size:18px;text-align:center;max-width:36em}
+.st-pn{display:flex;flex-direction:column;min-width:0;line-height:1.35}.st-zh{color:var(--muted);font-size:14px}.st-zh b{color:var(--ink);font-size:17px;font-weight:600}
 .st-part.on{background:var(--surface-2);box-shadow:0 0 0 1px var(--pc)}
 .st-pc{color:var(--pc);font-size:24px;font-weight:700;line-height:1.1}
 .st-pn{flex:1;font-size:14px;min-width:0}
@@ -621,7 +623,7 @@ const Store = {
 };
 
 /* ---------- state ---------- */
-const DEFAULTS = {autoStory:true, newPerDay:15, rate:0.8, retention:0.9, sessKind:"srs", sessSize:20, theme:"auto", voice:"", readView:"text", readBook:""};
+const DEFAULTS = {autoStory:true, quizMean:true, newPerDay:15, rate:0.8, retention:0.9, sessKind:"srs", sessSize:20, theme:"auto", voice:"", readView:"text", readBook:""};
 const S = {
   meta: null,           // {decks:[{id,name}], current, settings}
   decks: {},            // id -> {name, cards, nextId}
@@ -1166,6 +1168,16 @@ function quizNext(){
   if (Q.i < Q.items.length - 1) { Q.i++; Ink.tool = "pen"; Q.check = null; Q.shown = false; Q.hint = false; Q.hooks = null; Q.pick = null; render(); quizSpeak(); }
   else { Q.phase = "done"; Ink.full = false; render(); }
 }
+// The English meaning shown during dictation, so words that sound alike can be told apart. Any character of the
+// answer inside it is hidden.
+function quizMeaning(it){
+  const hide = new Set(quizTarget(it)), m = it.phrase && it.phrase.en && !/^\(\?\)$/.test(it.phrase.en) ? it.phrase.en : it.phrase ? "" : it.card.m;
+  return [...String(m || "")].map(c => hasHan(c) && hide.has(c) ? "＿" : c).join("");
+}
+function quizMeanHTML(it){
+  if (S.meta.settings.quizMean === false && !Q.hint) return `<button class="linkish" data-act="qhint">Show meaning hint</button>`;
+  const m = quizMeaning(it); return m ? `<div class="qmean">${esc(m)}</div>` : `<span class="hint">No English meaning is saved for this ${it.phrase ? "phrase" : "word"}.</span>`;
+}
 function renderQuiz(){
   const app = $("#app"), deck = curDeck();
   if (!deck || !deck.cards.length) { app.innerHTML = `<div class="panel empty"><h2>This deck is empty</h2><p>Import words in Decks to start a quiz.</p><button class="btn primary" data-tab="decks">Go to Decks</button></div>`; return; }
@@ -1181,6 +1193,7 @@ function renderQuiz(){
         <div class="field"><label>Answer by</label><div class="seg">${opt("how","type","Typing")}${opt("how","paper","Writing on paper")}${opt("how","ink","Writing on screen")}</div></div>
       </div>
       <p class="hint">${Q.how === "paper" ? "Write each answer in your notebook, reveal it, then mark whether you got it right." : Q.how === "ink" ? "Write each answer on screen with your Apple Pencil or finger. Nothing is shown until you reveal the answer; then compare and mark whether you got it right." : "Type each answer with your Chinese keyboard."}</p>
+      <label class="tog" style="margin-bottom:12px"><input type="checkbox" data-tog="quizMean" ${S.meta.settings.quizMean === false ? "" : "checked"}>Show the English meaning, to tell apart words that sound alike</label>
       <div class="row"><button class="btn primary" data-act="qstart">Start quiz</button><button class="btn" data-er="open"><span class="han">错题本</span> Mistakes to review (${Err.due(S.meta.current).length})</button></div></div>`;
   } else if (Q.phase === "run") {
     const it = Q.items[Q.i], target = quizTarget(it), n = [...normalize(target)].length, N = Q.items.length;
@@ -1201,7 +1214,7 @@ function renderQuiz(){
       inner = !Q.check
         ? `<div class="tzg-row">${Array.from({length:n},()=>tzg("","xs")).join("")}</div>
            <div class="answer"><input id="qans" lang="zh-CN" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type what you hear" aria-label="Your answer"><button class="btn primary" data-act="qcheck">Check</button></div>
-           <div class="row" style="justify-content:center">${Q.hint ? `<span class="hint">${esc(it.phrase ? it.phrase.en : it.card.m)}</span>` : `<button class="linkish" data-act="qhint">Show meaning hint</button>`}${Q.hooks ? "" : hookBtn}</div>${Q.hooks ? hookBtn : ""}`
+           <div class="row" style="justify-content:center">${Q.hooks ? "" : hookBtn}</div>${Q.hooks ? hookBtn : ""}`
         : `<div class="verdict ${Q.check.correct?"ok":"bad"}">${Q.check.correct ? "Correct" : "Not quite"}</div>${diffHTML(Q.check)}
            <div class="py" style="font-size:20px">${esc(it.phrase && it.phrase.py || it.card.p)}</div><div class="mean">${esc(it.phrase ? it.phrase.en : it.card.m)}</div>
            <div class="row">${storyBtn}<button class="btn primary" data-act="qnext">${Q.i < N-1 ? "Next word (Enter)" : "See results (Enter)"}</button></div>`;
@@ -1232,7 +1245,7 @@ function renderQuiz(){
     html = `<div class="row" style="justify-content:space-between"><b>Word ${Q.i+1} of ${N}</b><span class="hint">${answered ? `${right} of ${answered} right` : ""}</span><button class="linkish" data-act="qend">End quiz</button></div>
       <div class="qbar"><span style="width:${(Q.i/N)*100}%"></span></div>
       <div class="card enter${Q.how === "ink" && Ink.full && !it.ss ? " ink-full" : ""}" style="min-height:320px"><span class="cardtag">${it.ss ? it.ss.gap ? "Extra practice" : "Same sound" : it.phrase ? "Phrase" : "Word"}</span>
-        ${it.ss ? "" : `<div class="row" style="margin-top:10px"><button type="button" class="big-play" data-act="qplay" aria-label="Play again">${ICON_PLAY}</button><button class="btn" data-act="qslow">Slower</button></div>`}
+        ${it.ss ? "" : `<div class="row" style="margin-top:10px"><button type="button" class="big-play" data-act="qplay" aria-label="Play again">${ICON_PLAY}</button><button class="btn" data-act="qslow">Slower</button></div>${Q.check || Q.shown ? "" : `<div class="row" style="justify-content:center">${quizMeanHTML(it)}</div>`}`}
         ${inner}
       </div>
       <p class="keys">${it.ss ? "<kbd>1</kbd>–<kbd>4</kbd> pick, then <kbd>Enter</kbd> for the next word." : Q.how === "type" ? "<kbd>Enter</kbd> check, then <kbd>Enter</kbd> for the next word. <kbd>Esc</kbd> then <kbd>R</kbd> replays." : Q.how === "ink" ? "<kbd>R</kbd> replay, <kbd>Space</kbd> show answer, <kbd>1</kbd> missed, <kbd>2</kbd> got it, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo." : "<kbd>R</kbd> replay, <kbd>Space</kbd> show answer, <kbd>1</kbd> missed, <kbd>2</kbd> got it."}</p>`;
@@ -1966,8 +1979,8 @@ const Story = {
   WARN: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3 2 21h20L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   hanOf(w){ return [...String(w || "")].filter(c => this.HAN.test(c)); },
   load(){
-    if (!this.loading) this.loading = Promise.all([fetch("data/characters.json").then(r => r.json()), fetch("data/parts.json").then(r => r.json())])
-      .then(([c, p]) => { this.data = c; this.parts = p; return c; })
+    if (!this.loading) this.loading = Promise.all([fetch("data/characters.json").then(r => r.json()), fetch("data/parts.json").then(r => r.json()), fetch("data/part-names.json").then(r => r.ok ? r.json() : null).catch(() => null)])
+      .then(([c, p, n]) => { this.data = c; this.parts = p; this.names = n; return c; })
       .catch(e => { this.loading = null; throw e; });
     return this.loading;
   },
@@ -1975,6 +1988,12 @@ const Story = {
     const n = String(c.codePointAt(0) % 64).padStart(2, "0");
     if (!this.strokeShards[n]) this.strokeShards[n] = fetch(`data/strokes/${n}.json`).then(r => r.ok ? r.json() : {}).catch(() => { delete this.strokeShards[n]; return {}; });
     return this.strokeShards[n].then(d => d[c] || null);
+  },
+  // A component's Chinese name where it stands in this character (阝 is 左耳旁 on the left, 右耳旁 on the right), with
+  // pinyin. A part that is there for its sound goes by its own reading, as does one without a special name.
+  partName(c, i, p){
+    const o = this.names && this.names.names[p.char]; if (!o) return null; const at = ((this.names.at[c] || "")[i]) || "";
+    return (at && at !== "-" && !(p.role === "sound" && o[""]) && o[at]) || o["*"] || o[""] || null;
   },
   entry(c){ return (this.data && this.data[c]) || null; },
   color(p){ return (this.parts && this.parts[p]) || "var(--muted)"; },
@@ -2015,7 +2034,7 @@ const Story = {
       const parts = e.parts || [];
       l2 = `<div class="st-l2">
         <div class="st-art"><div class="st-glyphbox" data-glyph><span class="st-big han">${esc(c)}</span></div>
-          <div class="st-parts">${parts.map((p, i) => `<button type="button" class="st-part ${st.part === i ? "on" : ""}" data-part="${i}" style="--pc:${this.color(p.char)}"><span class="st-pc han">${esc(p.char)}</span><span class="st-pn">${esc(p.name_vi || "")}</span><span class="st-role">${p.role === "sound" ? "sound" : "meaning"}</span></button>`).join("") || `<span class="hint">This character doesn’t split into parts.</span>`}</div></div>
+          <div class="st-parts">${parts.map((p, i) => `<button type="button" class="st-part ${st.part === i ? "on" : ""}" data-part="${i}" style="--pc:${this.color(p.char)}"><span class="st-pc han">${esc(p.char)}</span><span class="st-pn">${(n => n ? `<span class="st-zh"><b class="han">${esc(n[0])}</b> ${esc(n[1])}</span>` : "")(this.partName(c, i, p))}<span>${esc(p.name_vi || "")}</span></span><span class="st-role">${p.role === "sound" ? "sound" : "meaning"}</span></button>`).join("") || `<span class="hint">This character doesn’t split into parts.</span>`}</div></div>
         ${e.hook_vi ? `<h3 class="st-hook">${esc(e.hook_vi)}</h3>` : ""}
         ${e.story_vi ? `<p class="st-story"><span class="st-tag ${e.storyType === "origin" ? "origin" : "mnemonic"}">${e.storyType === "origin" ? "origin" : "memory trick"}</span>${esc(e.story_vi)}</p>` : `<div class="st-empty">No story for this character yet.</div>`}
         ${(e.vietWords || []).length ? `<div class="st-row"><div class="st-eye">Vietnamese words</div><ul class="st-words">${e.vietWords.map(w => `<li><b>${esc(w.viet)}</b> <span class="han">${esc(w.hanzi)}</span></li>`).join("")}</ul></div>` : ""}
@@ -2141,21 +2160,28 @@ function markPinyin(p){
     return s.slice(0, i) + (s[i] !== low[i] ? mark.toUpperCase() : mark) + s.slice(i + 1);
   }).join(" ");
 }
+// After a passage is split again, keep the same place selected: 操场上 becomes 操场
+function reselect(s){
+  const m = /^(\d+):(\d+):(\d+)$/.exec(s.key || ""), L = m && curLesson(), para = L && L.passages[m[1]] && L.passages[m[1]].paras[m[2]]; if (!para) return;
+  const all = para.map((t, i) => [t, i]).filter(([t]) => t.length > 1), hit = all.filter(([t]) => t[0] === s.w || s.w.startsWith(t[0]) && t[0].length > 1 || s.w.startsWith(t[0]));
+  if (!hit.length) return; const [t, i] = hit.sort((a, b) => Math.abs(a[1] - m[3]) - Math.abs(b[1] - m[3]))[0];
+  Object.assign(s, {key: `${m[1]}:${m[2]}:${i}`, w: t[0], p: t[1], m: t[2] || "", say: wordSpeech(para, i)});
+}
 function dictHTML(s){
   if (!hasHan(s.w)) return "";
   if (!Dict.map) {
     if (Dict.failed) return `<p class="hint" style="margin:0">Couldn’t load the dictionary. Check your internet connection and tap the word again.</p>`;
-    Dict.load().then(() => { const d = curDeck(); if (d && repairLessonPinyin(d.lessons)) saveDeck(S.meta.current); if (R.sel === s) render(); });
+    Dict.load().then(() => { const d = curDeck(); if (d && repairLessonPinyin(d.lessons, d)) { saveDeck(S.meta.current); reselect(s); } if (R.sel === s) render(); });
     return `<p class="hint" style="margin:0">Looking it up… (the first time downloads the dictionary, about 4 MB)</p>`;
   }
   const entry = (w, list) => list.map(x => `<div class="dict"><b class="han">${esc(w)}</b> <span class="dpy">${esc(x.p)}</span> ${esc(x.defs.slice(0, 6).join("; "))}</div>`).join("");
   const whole = Dict.lookup(s.w, s.p);
-  let out = whole.length ? entry(s.w, whole) : "";
-  if (!whole.length) {   // not a dictionary word: look up each character
-    const syl = String(s.p || "").split(/\s+/);
-    out = [...s.w].filter(ch => hasHan(ch)).map((ch, i) => entry(ch, Dict.lookup(ch, syl[i]).slice(0, 1))).join("");
+  const ph = PHRASES.get(s.w); let out = ph ? entry(s.w, [{p: ph.p, defs: [ph.m]}]) : whole.length ? entry(s.w, whole) : "";
+  if (!out) {   // not a dictionary word: look up the words in it
+    const syl = String(s.p || "").split(/\s+/), seen = new Set(); let i = 0;
+    for (const w of splitWords(s.w).flatMap(w => Dict.lookup(w).length ? [w] : [...w])) { const n = [...w].length, y = syl.slice(i, i + n).join(" "); i += n; if (!hasHan(w) || seen.has(w)) continue; seen.add(w); out += entry(w, Dict.lookup(w, y).slice(0, 1)); }
   }
-  return (out || `<p class="hint" style="margin:0">Not in the dictionary.</p>`) + `<p class="hint" style="margin:0;font-size:12px">Dictionary: CC-CEDICT</p>`;
+  return (out || `<p class="hint" style="margin:0">Not in the dictionary.</p>`) + `<p class="hint" style="margin:0;font-size:12px">${ph ? "Set phrase, explained by the app" : "Dictionary: CC-CEDICT"}</p>`;
 }
 function sheetHTML(){
   const s = R.sel; if (!s) return "";
@@ -3199,8 +3225,7 @@ function dictWordsWith(ch){
   return (DICT_WORDS.get(ch) || []).slice().sort((a, b) => [...a].length - [...b].length || (b.startsWith(ch) - a.startsWith(ch)));
 }
 function segmentWords(text){
-  const seg = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("zh", {granularity:"word"}) : null;
-  return seg ? uniq([...seg.segment(text)].map(x => x.segment).filter(w => [...w].length > 1 && [...w].every(ch => hasHan(ch)))) : [];
+  return text ? uniq(splitWords(text).filter(w => [...w].length > 1 && [...w].every(ch => hasHan(ch)))) : [];
 }
 
 // Studying part of a deck: Review and Quiz use only these cards until "Whole deck"
@@ -3435,10 +3460,10 @@ const Ex = {
   },
   // Pinyin is worked out once and kept with the pack, so exercises work offline
   async addPinyin(pack){
-    const pp = await loadPinyin(), tok = {};
+    const pp = await loadPinyin(), tok = {}; await Dict.load();
     const add = t => { if (typeof t === "string" && hasHan(t)) for (const seg of t.split("{}")) if (hasHan(seg) && !tok[seg]) tok[seg] = this.fixPy(tokenizePara(seg, pp), pack.py || {}); };
     for (const e of pack.exercises) { add(e.name); add(e.instr); for (const p of e.parts) { add(p.q); add(p.text); for (const k of ["opts", "left", "right", "bank", "items", "cats"]) (p[k] || []).forEach(add); } }
-    pack.tok = tok; return pack;
+    pack.tok = tok; if (Dict.map) pack.tokV = 2; return pack;
   },
   // The pack's own readings for words the pinyin library gets wrong here
   fixPy(toks, fixes){
@@ -3449,7 +3474,7 @@ const Ex = {
     let p = null; try { p = (await Files.get("ex-" + id)) || null; } catch (e) {}
     this.packs.set(id, p);
     if (!this.ink.has(id)) { let k = null; try { k = await Files.get("exink-" + id); } catch (e) {} this.ink.set(id, k || {}); }
-    if (p && !p.tok) this.addPinyin(p).then(() => Files.set("ex-" + id, p)).then(() => render()).catch(() => {});
+    if (p && (!p.tok || p.tokV !== 2)) this.addPinyin(p).then(() => Files.set("ex-" + id, p)).then(() => render()).catch(() => {});
     return p;
   },
   async importFile(file, b){
@@ -4214,9 +4239,9 @@ function particles(chars, py){
 const LIGHT = {故事:"gù shi", 东西:"dōng xi", 告诉:"gào su", 意思:"yì si", 姑娘:"gū niang", 粽子:"zòng zi"};
 function wordReadings(chars, py){
   if (!Dict.map || chars.length < 2) return py;
-  const text = chars.join(""), seg = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("zh", {granularity:"word"}) : null;
+  const text = chars.join("");
   const edge = new Set([0, chars.length]);
-  if (seg) { let i = 0; for (const x of seg.segment(text)) { i += [...x.segment].length; edge.add(i); } } else for (let i = 0; i <= chars.length; i++) edge.add(i);
+  { let i = 0; for (const x of splitWords(text)) { i += [...x].length; edge.add(i); } }
   const out = py.slice();
   for (let i = 0; i < chars.length; ) {
     let took = 0;
@@ -4235,9 +4260,9 @@ function wordReadings(chars, py){
   return out;
 }
 // Fix the pinyin of lessons saved before dictReadings existed. Returns true if anything changed.
-function repairLessonPinyin(lessons){
+function repairLessonPinyin(lessons, deck){
   if (!Dict.map) return false;
-  let changed = false;
+  let changed = resplitLessons(lessons, deck);
   for (const L of lessons || []) for (const pa of L.passages || []) for (const para of pa.paras || []) {
     const chars = para.flatMap(t => [...t[0]]), old = para.flatMap(t => t.length >= 2 ? (t[1] ? t[1].split(" ") : [...t[0]].map(() => "")) : [...t[0]].map(() => ""));
     if (old.length !== chars.length) continue;
@@ -4392,15 +4417,172 @@ async function repairAllPinyin(){
   if (!cached) return;   // never download the dictionary just for this
   await Dict.load(); if (!Dict.map) return;
   let any = false;
-  for (const [id, d] of Object.entries(S.decks)) if (d && d.lessons && repairLessonPinyin(d.lessons)) { saveDeck(id); any = true; }
-  if (any && S.tab === "read") render();
+  for (const [id, d] of Object.entries(S.decks)) if (d && d.lessons && repairLessonPinyin(d.lessons, d)) { saveDeck(id); any = true; }
+  if (any && S.tab === "reading" && !R.edit) { if (R.sel) reselect(R.sel); render(); }
+}
+/* ---------- splitting text into words ----------
+   The browser's own splitter glues some words together (操场上, 都在) and differs between browsers. This one looks for
+   the split that uses dictionary words, your deck's words and the fixed phrases below, and follows the browser's where it makes sense. */
+const PHRASES = (t => new Map(t.trim().split("\n").map(l => { const [w, p, m] = l.split("|"); return [w, {p, m}]; })))(`
+而不是|ér bú shì|rather than; instead of; and not
+也不是|yě bú shì|nor is it; it isn’t … either
+是不是|shì bú shì|is it or isn’t it?; whether or not
+要不是|yào bú shì|if it weren’t for; but for
+还不是|hái bú shì|isn’t it just…; still isn’t
+就是说|jiù shì shuō|that is to say; in other words
+也就是|yě jiù shì|that is; in other words
+不只是|bù zhǐ shì|not only; not just
+不仅仅|bù jǐn jǐn|not only; not just
+只不过|zhǐ bú guò|only; just; nothing more than
+好不好|hǎo bù hǎo|is it good?; okay?
+对不对|duì bú duì|is that right?; right?
+行不行|xíng bù xíng|is that all right?; will it do?
+能不能|néng bù néng|can or can’t; could (you)…?
+会不会|huì bú huì|will it or won’t it?; can or can’t
+要不要|yào bú yào|want to or not?; should (we)…?
+有没有|yǒu méi yǒu|is there?; do you have?; whether there is
+去不去|qù bú qù|going or not?
+想不想|xiǎng bù xiǎng|want to or not?
+可不可以|kě bù kě yǐ|may (I)…?; is it okay to…?
+可不是|kě bú shì|exactly!; that’s just how it is
+多不多|duō bù duō|is it a lot?; are there many?
+大不大|dà bú dà|is it big?
+有一天|yǒu yì tiān|one day; once
+有一次|yǒu yí cì|once; on one occasion
+第一次|dì yī cì|the first time
+这一次|zhè yí cì|this time
+每一天|měi yì tiān|every single day
+不一会儿|bù yí huìr|before long; after a little while
+过一会儿|guò yí huìr|in a little while
+很多|hěn duō|many; much; a lot of
+很少|hěn shǎo|few; little; rarely
+太多|tài duō|too many; too much
+越来越|yuè lái yuè|more and more
+一边|yì biān|(一边…一边…) while doing one thing, do another; one side
+不得不|bù dé bù|have no choice but to; must
+不能不|bù néng bù|have to; can’t but
+不会不|bú huì bù|will surely
+从来不|cóng lái bù|never (does)
+从来没有|cóng lái méi yǒu|have never
+并不是|bìng bú shì|is not at all; isn’t actually
+并没有|bìng méi yǒu|did not (contrary to what one might think)
+不再|bú zài|no longer; not any more
+再也不|zài yě bù|never again; no longer
+再也没有|zài yě méi yǒu|never … again
+一点也不|yì diǎn yě bù|not at all
+一点儿也不|yì diǎnr yě bù|not at all
+怎么办|zěn me bàn|what should (I) do?; what’s to be done?
+怎么了|zěn me le|what’s wrong?; what happened?
+怎么回事|zěn me huí shì|what’s going on?
+为什么|wèi shén me|why
+什么时候|shén me shí hou|when?; at what time?
+的时候|de shí hou|when; at the time of
+这时候|zhè shí hou|at this moment; then
+那时候|nà shí hou|at that time; back then
+小时候|xiǎo shí hou|in one’s childhood; when young
+就这样|jiù zhè yàng|just like this; and so
+这么多|zhè me duō|so many; so much
+那么多|nà me duō|so many; so much (as that)
+多么|duō me|how…!; so very
+看起来|kàn qǐ lái|it looks as if; seems
+听起来|tīng qǐ lái|it sounds as if
+想起来|xiǎng qǐ lái|to remember; to call to mind
+站起来|zhàn qǐ lái|to stand up
+跳起来|tiào qǐ lái|to jump up
+笑起来|xiào qǐ lái|to start laughing
+哭起来|kū qǐ lái|to start crying
+走过来|zǒu guò lái|to walk over (towards here)
+走过去|zǒu guò qù|to walk over (away from here)
+跑过来|pǎo guò lái|to run over (towards here)
+跑过去|pǎo guò qù|to run over (away from here)
+飞过来|fēi guò lái|to fly over (towards here)
+飞过去|fēi guò qù|to fly over (away from here)
+看见|kàn jiàn|to see; to catch sight of
+听见|tīng jiàn|to hear
+看不见|kàn bú jiàn|cannot see; invisible
+听不见|tīng bú jiàn|cannot hear
+找不到|zhǎo bú dào|cannot find
+看不到|kàn bú dào|cannot see
+想不到|xiǎng bú dào|unexpected; never imagined
+做不到|zuò bú dào|unable to do
+忍不住|rěn bú zhù|cannot help (doing something)
+来不及|lái bù jí|there’s not enough time
+来得及|lái de jí|there’s still time
+舍不得|shě bù dé|to hate to part with; to begrudge
+不由得|bù yóu de|cannot help; can’t but
+日出|rì chū|sunrise
+日落|rì luò|sunset
+雨声|yǔ shēng|the sound of rain
+好像|hǎo xiàng|as if; to seem like
+不但|bú dàn|not only (… but also)
+而且|ér qiě|and also; moreover
+因为|yīn wèi|because
+所以|suǒ yǐ|so; therefore
+如果|rú guǒ|if
+虽然|suī rán|although
+但是|dàn shì|but; however
+的话|de huà|if (after a condition)
+没有人|méi yǒu rén|nobody; no one
+没关系|méi guān xi|it doesn’t matter; never mind
+对不起|duì bu qǐ|sorry; excuse me
+了不起|liǎo bu qǐ|amazing; outstanding
+`);
+const LITTLE = "的了在是不有我你他她它们都也就很里把和着过这那又还会能要想去给让被跟吧呢吗啊得地";   // small words that usually stand alone
+const SPLIT_SEG = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("zh", {granularity:"word"}) : null;
+// Text -> pieces. extra (a Map or Set) holds more words to keep whole, such as the deck's.
+function splitWords(text, extra){
+  const segs = SPLIT_SEG ? [...SPLIT_SEG.segment(text)].map(x => x.segment) : [...text];
+  const out = []; let run = [];
+  const flush = () => { if (run.length) out.push(...splitRun(run, extra)); run = []; };
+  for (const s of segs) if ([...s].every(c => hasHan(c))) run.push(s); else { flush(); out.push(s); }
+  flush(); return out;
+}
+function splitRun(segs, extra){
+  const C = [...segs.join("")], n = C.length; if (n < 2) return segs;
+  const fixed = w => PHRASES.has(w) || !!(extra && extra.has(w)), dict = w => !!(Dict.map && Dict.map.has(w));
+  const twice = w => { const c = [...w]; return c.length === 2 && c[0] === c[1] || c.length === 4 && c[0] === c[1] && c[2] === c[3] && c[0] !== c[2]; };   // 大大, 平平安安
+  const name = w => dict(w) && Dict.map.get(w).every(l => /^[A-Z]/.test(l.split("\t")[1] || ""));   // 美的 and 上都 are only names
+  // An edge of the browser's split is trusted when the pieces on both sides are words; so is the inside of a word
+  const ok = segs.map(s => [...s].length === 1 || fixed(s) || dict(s) || twice(s) || !Dict.map), edge = new Array(n + 1).fill(0), whole = new Array(n + 1).fill(false); let at = 0;
+  segs.forEach((s, i) => { const L = [...s].length; if (ok[i]) for (let k = 1; k < L; k++) whole[at + k] = true; if (at) edge[at] = ok[i] && ok[i - 1] ? 2 : 1; at += L; });
+  const best = new Array(n + 1).fill(null); best[n] = {c: 0, L: 0};
+  for (let i = n - 1; i >= 0; i--) for (let L = Math.min(8, n - i); L >= 1; L--) {
+    const w = C.slice(i, i + L).join(""), fx = L > 1 && fixed(w);
+    if (L > 1 && !fx && !dict(w) && !twice(w) && !(whole[i + 1] && segs.includes(w))) continue;
+    let c = L === 1 ? (LITTLE.includes(w) ? 0.9 : 1.2) : fx ? 0.9 : 1;
+    if (L > 1 && !fx) {
+      const mine = !edge.slice(i + 1, i + L).some(Boolean) && (i === 0 || edge[i]) && (i + L === n || edge[i + L]);   // the browser has this word too
+      if (!(twice(w) && (L === 4 || /[的地]/.test(C[i + L] || "")))) for (let k = i + 1; k < i + L; k++) if (edge[k]) c += L > 2 ? 0.6 : edge[k] === 2 ? 1.6 : 0.8;   // joining two of the browser's words
+      if (!mine && L === 2) c += (LITTLE.includes(C[i]) ? 0.6 : 0) + (name(w) ? 0.7 : 0);   // 不知|道, 在外|婆家
+    }
+    if (whole[i + L]) c += fx ? 0.3 : 0.8;   // cutting one of them
+    const t = c + best[i + L].c; if (!best[i] || t < best[i].c - 1e-9) best[i] = {c: t, L};
+  }
+  const out = []; for (let i = 0; i < n; i += best[i].L) out.push(C.slice(i, i + best[i].L).join("")); return out;
+}
+// Lessons saved with the browser's split: split them again, keeping every character's pinyin. Lessons whose words
+// came from a lesson pack, and 生字 and 词语 lists, stay as they are. Returns true if anything changed.
+function resplitLessons(lessons, deck){
+  if (!Dict.map) return false; let changed = false;
+  const words = new Map((deck && deck.cards || []).filter(c => [...c.w].length > 1).map(c => [c.w, c.m || ""]));
+  for (const L of lessons || []) { if (!L.scanned && !L.plain) continue; let any = false;
+    for (const pa of L.passages || []) pa.paras = (pa.paras || []).map(para => {
+      if (para.some(t => t[0] === "　")) return para;
+      const py = []; for (const t of para) { const n = [...t[0]].length, y = t.length > 1 && t[1] ? t[1].split(" ") : []; if (t.length > 1 && t[1] && y.length !== n) return para; for (let k = 0; k < n; k++) py.push(y[k] || ""); }
+      const text = paraText(para), ws = splitWords(text, words); if (ws.length === para.length && ws.every((w, i) => w === para[i][0])) return para;
+      const old = new Map(para.filter(t => t[2]).map(t => [t[0], t[2]])); let i = 0; any = true;
+      return ws.map(w => { const n = [...w].length, y = py.slice(i, i + n); i += n; return isHan(w) ? [w, y.every(Boolean) ? y.join(" ") : y.filter(Boolean).length ? y.join(" ").trim() : "", old.get(w) || words.get(w) || ""] : [w]; });
+    });
+    if (any) { changed = true; delete Book.map[L.id]; for (const k of [...Book.els.keys()]) if (k.startsWith(L.id + ":")) Book.els.delete(k); }
+  }
+  if (changed) for (const L of lessons) for (const pa of L.passages || []) for (const para of pa.paras || []) PyFix.para(para);
+  return changed;
 }
 // One paragraph -> the lesson-pack token list: [word, pinyin, meaning] for words, [text] for everything else.
 // meanings (optional) maps a deck word to its meaning.
 function tokenizePara(text, pp, meanings){
   text = fixHan(text);
-  const py = pinyinOf(text, pp), seg = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("zh", {granularity:"word"}) : null;
-  const parts = seg ? [...seg.segment(text)].map(x => x.segment) : [...text];
+  const py = pinyinOf(text, pp), parts = splitWords(text, meanings);
   const out = []; let i = 0;
   for (const w of parts) {
     const n = [...w].length;
